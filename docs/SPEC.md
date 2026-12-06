@@ -24,9 +24,22 @@ pdfjs-dist (resume match, in the browser) · tsx (scripts) · server-only · Clo
 
 ## 3. Users and flows
 **Seeker (no account needed to browse or apply)**
-1. Browse `/`: newest first. Search box + filters, all stored in the URL (shareable, back button works):
+1. Browse `/`: newest first (see the concentration rule below). Search box + filters, all stored in the URL (shareable, back button works):
    role family, territory (North America, EMEA, APAC, LATAM, global), workplace (remote, hybrid, onsite),
    founding roles only, salary disclosed only, company category. Counts next to each option.
+   **Visa sponsorship is never a filter.** Only ~1% of postings state it (11 yes / 4 no of 1,400), so a filter would hide
+   almost everything and imply "no" for jobs that simply do not say. It shows only as a fact chip on a card and job page
+   when the posting states it ("Visa sponsorship" / "No visa sponsorship"); silent postings show nothing.
+   **Concentration rule (one company must not own the feed).** Live data: Cloudflare 266 and Datadog 183 of 1,261 cards
+   (35%); the top 5 companies are 53%. A card is one `dedupe_key`, so the same role in many cities is already one card
+   (Cloudflare 292 raw jobs -> 266 cards, Datadog 252 -> 183).
+   - Applies to the default feed and the role-family views. A page is 20 cards; per page, at most **2 cards per company**.
+     The rest of that company's matching cards collapse into one row, "+N more roles at Cloudflare", which opens the
+     company's filtered list (`/?company=cloudflare`, keeping the active role family).
+   - When a **company filter or a search query** is active, show everything, no cap and no collapse row.
+   - Sort: `first_seen_at` descending; ties (a whole board first seen in one run shares a timestamp) are broken by
+     company diversity, round-robin across companies, then by `posted_at`. Reopened roles keep their original
+     `first_seen_at`, so they never jump to the top as "new".
 2. **Quick match from your resume** (the HiringCafe-style shortcut, done privately): drop a PDF, it is read
    **in the browser** (pdfjs-dist), never uploaded. Simple rules map it to filters: most recent job titles ->
    role family, total years from date ranges -> seniority, location -> territory, plus up to 5 keywords
