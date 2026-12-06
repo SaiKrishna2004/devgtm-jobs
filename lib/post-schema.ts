@@ -34,11 +34,13 @@ export const companySchema = z.object({
   website: z.string().trim().max(200).optional().or(z.literal("").transform(() => undefined)),
 });
 
-/** Personal mailbox providers. Nobody "owns" these domains: never match them to a company, never accept them as one. */
+/** Personal mailbox providers. Must match public.is_free_email_domain() in supabase/migrations/0006_freemail.sql.
+ *  (lib/post-schema.test.ts fails if the two lists differ.)
+ *   Nobody "owns" these domains: never match them to a company, never accept them as one. */
 export const FREE_MAIL = new Set([
   "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com", "ymail.com", "icloud.com", "me.com",
   "mac.com", "proton.me", "protonmail.com", "pm.me", "aol.com", "gmx.com", "gmx.net", "mail.com", "zoho.com", "yandex.com", "hey.com",
-  "fastmail.com", "tutanota.com", "qq.com", "163.com", "126.com", "naver.com",
+  "fastmail.com", "tutanota.com", "qq.com", "163.com", "126.com", "naver.com", "rediffmail.com",
 ]);
 export const isFreeMailDomain = (d: string) => FREE_MAIL.has(d.toLowerCase());
 

@@ -1,0 +1,116 @@
+# Build journal: DevGTM Jobs (Reo.dev take-home)
+
+The full story of the build: every decision, error, fix and lesson, written so I can explain it in the review.
+BUILD_LOG.md is the one-line-per-phase summary; FIX_QUEUE.md is the live to-do list. This file is the story.
+
+How to read an entry: **What happened → Why → Fix → Lesson / what I'd say in the interview.**
+
+---
+
+## 0. How the build was run
+
+- Split of work: I (Sai) planned with Claude (chat) and Claude Code built. Claude Code ran in the repo with CLAUDE.md as its brain, docs/SPEC.md as the spec, docs/PLAN.md as 7 phases, plus slash commands (/phase, /verify-sources, /ingest, /ship-check) and two review agents (security-reviewer, design-critic).
+- Guardrails for Claude Code: .claude/settings.json allow and deny lists. It can't read .env files, node_modules or .next. Keys were never pasted into any chat; I typed them into the dashboards myself.
+- Budget constraint: Claude Pro plan limits and a 24 hour window, so the plan was phased, with one context window per 1-2 phases.
+
+## 1. Planning decisions (before any code)
+
+- Sourcing: no scraping of job boards. I pull from the companies' own ATS (Ashby, Greenhouse, Lever) public JSON APIs. That makes every job real, live and from the company itself, and it is legal and stable.
+- Accuracy in 5 layers: (1) curated and verified dev-tool company list, (2) company's own ATS only plus an apply-URL domain check, (3) deterministic GTM title classifier, (4) daily liveness check where only a successful fetch can close jobs, (5) "Report this job".
+- Never twice rules (suppression): one application per email per job, alert_sends and email_suppression tables, dedupe_key = company + normalized title + workplace, a hold on duplicate direct posts, company opt-out, max 10 posts per day.
+- Security first: the anon key is read-only, all public writes go through Server Actions with Turnstile, zod validation and a Postgres rate limiter. Service role key is used only in lib/supabase/admin.ts. RLS on every table, with a test for each.
+- Cron on GitHub Actions (not Vercel cron): free, logs, manual re-run, commits data/last-run.json as proof.
+- Interview line: "I treated accuracy and security as product features, not afterthoughts, and wrote them down before writing code."
+
+## 2. Setup problems
+
+| Problem | Why | Fix | Lesson |
+|---|---|---|---|
+| Could not read the Notion brief from the cloud session | Notion blocked from that network | Read it through the in-app browser on my Mac | Have a fallback path to the source of truth |
+| .claude/ and .github/ could not be written remotely | Those folders are protected from remote writes | Shipped them in _setup/, I moved them with one command | Know your tool's permission model |
+| GitHub repo creation from the AI session failed | Session not authorised for new repos | Created the repo manually | Some steps should stay human |
+| gh login did not persist | ~/.config not writable | export GH_CONFIG_DIR="$HOME/.gh" in .zshrc, then gh auth login + gh auth setup-git | Read the actual error, fix the root cause |
+| `supabase login` failed inside Claude Code's "!" shell | No TTY for the interactive prompt | Ran it in a normal Terminal | Interactive logins need a real terminal |
+| GitHub Actions secret name error | Secret names can't start with NEXT_PUBLIC; mapped SUPABASE_URL -> NEXT_PUBLIC_SUPABASE_URL in the workflow | Fixed workflow env mapping | Keep env names consistent across Vercel, Actions and local |
+
+## 3. Database bugs caught by local SQL tests (before production)
+
+- Company opt-out leaked: the check could not see the company row because RLS hid it. Fix: a security definer function company_listed().
+- Duplicate hold did not fire: a generated column is not filled yet inside a BEFORE trigger. Fix: compute it with job_dedupe_key() inside the trigger.
+- Employers at already-listed companies could not post. Fix: poster_owns_domain() plus a guard trigger.
+- Admin opt-out test failed: a stale JWT claim in the test only.
+- 03_security_checks.sql: 11 attack attempts, all refused, 0 failures.
+- Interview line: "I wrote attack tests before shipping. They caught four real bugs that would have reached production."
+
+## 4. Sourcing and data quality
+
+- Wrong-company ATS boards: the slug "axiom" was Axiom Law, not Axiom (logs); "neon" was Neon Pay; "warp" was an HR company. Fix: Layer 1d board identity check (the board's own name and domain must match the company). PostHog and StackBlitz needed manual overrides.
+- Lever: only Sysdig qualified among the candidates.
+- Greenhouse pay: only available with ?pay_transparency=true (pay_input_ranges in cents).
+- Result: 45 verified companies, about 1,400 live jobs, 1,261 cards. The daily ingest runs green on GitHub.
+- Concentration problem: Cloudflare and Datadog were about 39% of all jobs, so the feed felt like two companies. Fix: max 2 cards per company per 20-card page plus a "+N more roles at X" row. The cap turns off when filtering by company or searching.
+- Interview line: "Accuracy isn't just 'is the job real'. It's also 'is the feed useful'. Two companies at 39% of jobs is a product problem."
+
+## 5. CI
+
+- The secret-leak grep falsely matched error messages. Fix: a stricter regex that only matches real NEXT_PUBLIC_*SERVICE / *SECRET env names.
+
+## 6. Design review fixes (my manual review at 375 and 1280 px, light and dark)
+
+Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the hero was too big; mobile titles were truncated; Reo branding was missing on mobile and job pages (fixed with an inline SVG); no Apply button above the fold on mobile (fixed with a sticky bar); long semicolon locations; workplace shown twice; the search placeholder was cut off; the "new" dot was wrong (now only within 48 h of posted_at).
+- Unknown job ids returned HTTP 200 instead of 404. Why: the root loading.tsx wrapped every route in Suspense, so the status was sent before notFound(). Fix: moved the feed into an app/(browse) route group.
+
+## 7. Phase 5 live testing (7 Dec 2026)
+
+### 7.1 Feed cache lag
+- New posts could take up to an hour to show. Why: revalidateTag with "max" serves stale data first. Fix: refreshJobs() with updateTag("jobs") plus revalidatePath on post, edit and close. Phase 7 admin approve and reject must call it too.
+
+### 7.2 Sign-in emails only reached team members
+- Why: Supabase's built-in email only sends to project members. Reviewers could not sign in. Fix: custom SMTP.
+
+### 7.3 Brevo SMTP broke magic links
+- Symptom: "That link didn't work" on the first click.
+- Why: Brevo rewrites every link into a click-tracking redirect (sendibt3.com). Links work once, and the tracker or scanners can use them before the user does. It also sent sign-in tokens through a third-party tracker.
+- Checked: Brevo does not allow turning click tracking off for transactional email (only Enterprise, on request).
+- Fix: switched Supabase SMTP to Gmail SMTP with an app password. Deleted the Brevo SMTP key.
+- Lesson: "Email providers add tracking by default. For auth emails that is both a reliability bug and a security leak."
+
+### 7.4 Sign-in email went to spam, link not clickable
+- Why: a new sender with no reputation. Gmail disables links in spam.
+- Fix: "Report as not spam". Then sign-in worked and landed on the dashboard. To do: a "check your spam folder" line on the login page. Long term: a custom domain with SPF, DKIM and DMARC.
+
+### 7.5 Email templates
+- Magic Link and Confirm signup templates point at {{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email, because the redirect already contains ?next=. Redirect URLs allow https://devgtm-jobs.vercel.app/** so ?next= survives. OTP expiry is 900 s.
+
+### 7.6 Publish button did nothing
+- Symptom: after Preview, tapping Publish did nothing and showed no error.
+- Likely why: the form resets fields after an action (React 19), so a required field went empty and the browser blocked the submit with a hidden bubble.
+- Confirmed cause: React 19 resets a form after each action, and <select defaultValue> does not come back, so role and workplace were empty and the browser silently blocked the submit.
+- Fix (a092b0e): the form remounts on each result (key={state.n}), noValidate so our zod errors always show, a FormError component that focuses and scrolls to the error. Same fix on the edit and apply forms. A Playwright test on iPhone WebKit covers Preview then Publish and fails without the fix.
+- Lesson: "Desktop worked, mobile Safari didn't. Test on the device your users use, and turn the bug into a test."
+
+### 7.7 SECURITY: Gmail posts went live without review
+- Symptom: posting from a Gmail account went live.
+- Why: the form prefilled the company domain with the email domain (gmail.com). The ownership rule saw an email at gmail.com and a company at gmail.com and decided it was owned.
+- Impact: anyone with a free email could publish live jobs.
+- Fix part 1 (a092b0e, app layer): free-mail list (about 28 providers) in lib/post-schema.ts; never matched to a company, rejected as a company domain, removed from the /post company list.
+- Fix part 2 (queued, database layer): the app fix alone is not enough. A user can call Supabase directly with their own session and skip our server code, so the rule must live in Postgres too (migration 0006).
+- Fix part 2 (migration 0006, written, not yet applied): `is_free_email_domain()` (same list as the app plus rediffmail.com; a unit test fails if the two lists differ), `poster_owns_domain()` returns false for free-mail on either side, a trigger refuses any company insert or domain edit to a free-mail domain (for every role, service role included; existing rows stay editable so an admin can still opt them out). Cleanup sets direct jobs of free-mail companies to 'pending' and annotates the company row; nothing is deleted. Found in production: exactly one such company ("TEST- IGNORE", gmail.com) and one live job ("TEST"). SQL test 05 covers: Gmail user cannot create a gmail.com company (also upper case, domain edit, server-side), new company -> pending, the legacy gmail.com row -> pending, a work-domain user still goes live. I ran 0001-0006 and the tests on PGlite (Postgres in WASM) because there is no local Postgres; cleanup verified on a seeded copy of the production state (live -> pending).
+- Original plan: block free-mail domains in the database (ownership + company domain), in the server schema and in the form; no prefill; a clear note; SQL tests; take the test job down.
+- Interview line: "My tests checked rules on paper. A real user path found a gap the tests missed. Now there's a test for exactly that path."
+
+### 7.8 Usability gaps I found as a user
+- No sort control. Filters hidden on mobile. No required-field markers. The mobile header wraps.
+- Process failure: I was sending fixes from two places (Claude chat and Claude Code) at once and lost track.
+- Fix: docs/FIX_QUEUE.md as the single list. One Claude Code task at a time. Check git before every prompt.
+- Lesson: "AI builds fast, so the bottleneck becomes coordination. One queue, one task at a time, verify after each."
+
+---
+
+## Prompt log (Phase 5 onward)
+
+- P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
+- P5-b: mobile header wrap fix. Status: drafted, queued (FIX_QUEUE #6).
+- P5-c: docs for the SMTP move. Status: queued (#8).
+- P5-d: Publish button bug + Playwright test. Result: pushed a092b0e. Claude Code also added the app-layer free-mail fix.
+- P5-e: free-mail security fix (migration 0006). Prompt: "FIX_QUEUE item 2: write 0006_freemail.sql (is_free_email_domain, poster_owns_domain false for free-mail, companies reject free-mail domains, cleanup without deletes), test 05, do NOT apply, tell me the command, journal + tick, commit and push." Result: written and tested locally, not applied (commit below in git log).
