@@ -17,11 +17,30 @@ data/companies.seed.json  --(npm run verify-sources)-->  data/companies.verified
 
 ## Five layers of accuracy (this is the answer to "how do you check this")
 **Layer 1: Is this a genuine dev-tool or infra company?** (`scripts/verify-sources.ts`, run on demand)
-A company is admitted only if it is on the curated list AND has a **live ATS board (mandatory, because that is
-where jobs come from) PLUS at least one dev-tool signal** (GitHub org or docs site). Checks:
+A company is admitted only if it is on the curated list AND has a **live ATS board that belongs to it (mandatory, because
+that is where jobs come from; see 1d) PLUS at least one dev-tool signal** (GitHub org or docs site). Checks:
 - GitHub org exists (`api.github.com/orgs/<org>`), record public repos and followers
 - Docs site responds 200 (`docs_url`), a strong sign the product is built for developers
 - ATS board is live (mandatory): the slug returns jobs on Ashby, Greenhouse or Lever (auto-detected)
+**Layer 1d: Does the board belong to this company?** (the 4th check, mandatory)
+An ATS slug is first come, first served, so "a live board exists" proves nothing about who owns it.
+Example: the Greenhouse slug `axiom` is **Axiom Law** (a legal-talent marketplace, `axiomlaw.com`), not Axiom the
+observability company (`axiom.co`). The board name even matches ("Axiom"), so name alone is not enough. Rules:
+- **Ashby:** the public org lookup (`jobs.ashbyhq.com/api/non-user-graphql`, the one the hosted page itself calls) returns
+  the org name and website. Name must match ours AND the website must be on our domain.
+- **Greenhouse:** `GET /v1/boards/<slug>` returns the board name. Name must match AND any job link on a custom domain
+  (not `job-boards.greenhouse.io`) must be on our domain.
+- **Lever:** no org endpoint, so at least 3 of the first 10 postings must name the company.
+- **Second evidence** when the first fails (renames, missing website): job texts on the board cite our domain or GitHub org
+  (Railway moved `railway.app` -> `railway.com`; Ollama has no website on its board).
+- **Manual override** (`identity_override` in `companies.seed.json`, printed in the report as MANUALLY REVIEWED) for the rest:
+  PostHog (org lookup returns nothing) and StackBlitz (board is named Bolt.new). Each carries the evidence and date.
+- First run of this check rejected three boards that Layer 1 had admitted: **Axiom** (Axiom Law), **Neon**
+  (`neonpay.com`, a payments platform for game publishers) and **Warp** (`warp.co`, an HR/payroll platform, not the
+  `warp.dev` terminal). Their jobs are closed and `devtool_verified` set to false.
+`upsert-companies` deactivates any company that falls out of the verified file, and ingest closes the live jobs of any
+company that is not verified or has opted out.
+
 Output: `data/companies.verified.json` plus `data/verify-report.md` (pass/fail per check, kept in git as proof).
 
 **Layer 2: Is the job real and live?**
@@ -77,6 +96,15 @@ Unit-test the classifier with ~30 real titles (`lib/classify.test.ts`).
 | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true` | id, title, location.name, updated_at / first_published, content (HTML-escaped: unescape then sanitize), absolute_url. Salary: `GET .../jobs/<id>?pay_transparency=true` -> pay_input_ranges (only for GTM matches) |
 | Lever | `https://api.lever.co/v0/postings/<slug>?mode=json` | id, text, categories.location, workplaceType, createdAt, descriptionHtml + lists, hostedUrl, applyUrl, salaryRange |
 Verify field names against one live response before writing the parser (log one sample per ATS).
+
+Verified against live responses (2026-12-06): Ashby `compensation.summaryComponents[]` (`compensationType: "Salary"`,
+`interval: "1 YEAR"`, `minValue`, `maxValue`, `currencyCode`) and Greenhouse `pay_input_ranges[]`
+(`min_cents`, `max_cents`, `currency_type`, `title`, `blurb`; confirmed on GitLab, "United States Salary Range" 5900000-8400000 cents).
+Many Greenhouse companies return an empty array (Vercel, for one); the description regex then fills the gap.
+Greenhouse pay is fetched only for GTM matches, and only for jobs that have no salary stored yet. If a posting lists
+several regional ranges, the first one is stored.
+Lever: **Sysdig** is the only Lever company in the current set (probed ~110 dev-tool slugs; almost none use Lever).
+Its mapper is unit-tested against a real saved posting (`lib/ats/fixtures/lever-sysdig.json`).
 
 Salary: use the structured field when present; else regex the description for a currency range;
 else null and show "Not disclosed". Store min/max as integers in the stated currency and period.

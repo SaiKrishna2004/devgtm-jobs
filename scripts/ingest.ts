@@ -54,13 +54,33 @@ async function main() {
     .eq("opted_out", false)
     .in("ats", ["ashby", "greenhouse", "lever"]);
   if (cErr) throw new Error(`companies query failed: ${cErr.message}`);
+  let closedUnlisted = 0;
   const companies = (dbCompanies ?? []).filter((c) => verifiedSlugs.has(c.slug) && c.ats_slug);
+
+  // Companies no longer verified (or opted out): their ATS jobs must not stay live.
+  {
+    const listed = new Set(companies.map((c) => c.id));
+    const { data: allCo } = await supabase.from("companies").select("id");
+    const unlisted = (allCo ?? []).map((c) => c.id).filter((id) => !listed.has(id));
+    if (unlisted.length) {
+      const { data: shut, error } = await supabase
+        .from("jobs")
+        .update({ status: "closed", closed_at: new Date().toISOString() })
+        .in("company_id", unlisted)
+        .neq("source", "direct")
+        .eq("status", "live")
+        .select("id");
+      if (error) console.warn("  ! closing unlisted companies failed:", error.message);
+      else if (shut?.length) console.log(`  closed ${shut.length} jobs from companies no longer verified`);
+      closedUnlisted = shut?.length ?? 0;
+    }
+  }
 
   const { data: run, error: rErr } = await supabase.from("ingest_runs").insert({}).select("id").single();
   if (rErr || !run) throw new Error(`ingest_runs insert failed: ${rErr?.message}`);
 
   const errors: { company: string; error: string }[] = [];
-  const stats = { checked: 0, listings: 0, seen: 0, new: 0, closed: 0, rejectedUrl: 0, rejectedTitle: 0 };
+  const stats = { checked: 0, listings: 0, seen: 0, new: 0, closed: closedUnlisted,  rejectedUrl: 0, rejectedTitle: 0 };
   const rejected: { company: string; title: string; url: string | null }[] = [];
 
   for (const [i, c] of companies.entries()) {
@@ -209,6 +229,28 @@ async function main() {
     console.log(`  ${f.padEnd(18)} ${count ?? 0}`);
   }
   console.log(`  ${"total".padEnd(18)} ${total}`);
+
+  const live = () => supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live");
+  const [{ count: visaYes }, { count: visaNo }, { count: salaryN }, { count: foundingN }, { count: yearsN }, { count: regionN }] = await Promise.all([
+    live().eq("visa_sponsorship", true), live().eq("visa_sponsorship", false), live().not("salary_min", "is", null),
+    live().eq("is_founding", true), live().not("years_min", "is", null), live().not("region", "is", null),
+  ]);
+  console.log(`\nFact coverage of ${total} live jobs: salary ${salaryN}, years_min ${yearsN}, region ${regionN}, founding ${foundingN}, visa ${visaYes} yes / ${visaNo} no`);
+
+  // How lopsided is the board? Live jobs per company, paged past the 1000-row API cap.
+  const perCompany = new Map<string, number>();
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabase.from("jobs").select("companies(name)").eq("status", "live").order("id").range(from, from + 999);
+    for (const r of data ?? []) {
+      const n = (r.companies as unknown as { name: string } | null)?.name ?? "?";
+      perCompany.set(n, (perCompany.get(n) ?? 0) + 1);
+    }
+    if ((data?.length ?? 0) < 1000) break;
+  }
+  const top = [...perCompany.entries()].sort((a, b) => b[1] - a[1]);
+  console.log(`Top companies by live jobs (of ${perCompany.size} with any):`);
+  for (const [n, k] of top.slice(0, 5)) console.log(`  ${n.padEnd(14)} ${String(k).padStart(4)}  ${((100 * k) / total).toFixed(1)}%`);
+  console.log(`  top 5 together ${((100 * top.slice(0, 5).reduce((a, [, k]) => a + k, 0)) / total).toFixed(1)}%`);
 
   if (total === 0) {
     console.error("HEALTH: 0 live jobs");

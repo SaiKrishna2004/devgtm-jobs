@@ -13,17 +13,17 @@ const HARD_EXCLUDE =
 const HARD_EXCLUDE_CASED = /\b(IT|HR)\b/; // case-sensitive so "it" in prose never matches
 // Any "engineer" title is dropped unless it is one of the GTM engineering roles.
 const ENGINEER_OK =
-  /\b(solutions?|sales|pre-?sales|forward[- ]deployed|customer|field|gtm|go-to-market|developer relations|devrel|developer advocate)\b/i;
+  /\b(solutions?|sales|pre-?sales|forward[- ]deployed|deployed|customer|field|gtm|go-to-market|developer relations|devrel|developer advocate)\b/i;
 const ENGINEERING_WORDS =
   /\b(software|backend|back-end|frontend|front-end|full[- ]?stack|machine learning|ml|security engineer|platform engineer|site reliability|sre|devops)\b/i;
 
 // Order matters: the more specific family is checked first.
 const RULES: Array<[RoleFamily, RegExp]> = [
-  ["solutions", /\b(solutions? (engineer\w*|architect\w*|consultant\w*)|sales engineer\w*|pre-?sales|forward[- ]deployed|customer engineer\w*|field engineer\w*)\b/i],
+  ["solutions", /\b(solutions? (engineer\w*|architect\w*|consultant\w*)|sales engineer\w*|pre-?sales|forward[- ]deployed|deployed engineer\w*|customer engineer\w*|field engineer\w*)\b/i],
   ["devrel", /\b(developer (advocate|relations|advocacy|evangelist)|devrel|evangelist|community (manager|lead|director|programs?)|head of community|(manager|lead|director|head)[ ,]+(of )?(developer )?community)\b|^community$/i],
-  ["revops", /\b(revenue operations|sales operations|sales ops|revops|gtm (engineer|operations|systems|ops|strategy|enablement|planning)|go-to-market (engineer|operations|systems)|marketing operations|marketing ops|deal desk|deal strategy|(sales|field|technical gtm) enablement|sales strategy|commercial operations|field operations|gtm\b.*\b(?:strateg\w*|planning|ops|operations))\b/i],
+  ["revops", /\b(revenue operations|sales operations|sales ops|revops|gtm (engineer|operations|systems|ops|strategy|enablement|planning)|go-to-market (engineer|operations|systems)|marketing operations|marketing ops|deal desk|deal strategy|(sales|field|technical gtm) enablement|sales strategy|commercial operations|field operations|revenue strateg\w*|gtm\b.*\b(?:strateg\w*|planning|ops|operations))\b/i],
   ["customer_success", /\b(customer success|technical account manage\w*|onboarding|implementation|customer experience)\b/i],
-  ["partnerships", /\b(partnerships?|partner (manager|development|alliances?|success|lead|director|sales|gtm|programs?)|alliances?|channel)\b/i],
+  ["partnerships", /\b(partnerships?|partner (manager|development|alliances?|success|lead|director|sales|gtm|programs?)|alliances?|channel|(?:cloud )?marketplace (?:lead|manager|director))\b/i],
   ["marketing", /\b(marketing|public relations|analyst relations|new media|storytelling|customer advocacy)\b/i],
   ["sales", /\b(account executive|accounts executive|ae|sdr|bdr|sales development|account development|business development|account manager|account management|account director|sales|enterprise (?:account|rep)|key accounts?|mid[- ]market|regional (?:director|vp|vice president)|rvp|renewals?|developer gtm|go-to-market)\b/i],
   ["marketing", /\b(growth|content|brand|demand gen\w*|seo|lifecycle|events?|communications|comms|copywriter|editor)\b/i],

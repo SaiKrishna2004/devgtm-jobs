@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T17:04:51.920Z",
+  "generated_at": "2026-12-06T17:55:50.854Z",
   "companies": [
     {
       "name": "Supabase",
@@ -13,9 +13,9 @@
       "ats": "ashby",
       "ats_slug": "supabase",
       "live_jobs_total": 83,
-      "github_stars": 115928,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:00.806Z"
+      "github_stars": 115931,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:34.252Z"
     },
     {
       "name": "Vercel",
@@ -29,9 +29,9 @@
       "ats": "greenhouse",
       "ats_slug": "vercel",
       "live_jobs_total": 81,
-      "github_stars": 143974,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:03.261Z"
+      "github_stars": 143975,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:37.366Z"
     },
     {
       "name": "ClickHouse",
@@ -45,9 +45,9 @@
       "ats": "ashby",
       "ats_slug": "clickhouse",
       "live_jobs_total": 215,
-      "github_stars": 51401,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:06.319Z"
+      "github_stars": 51402,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:40.530Z"
     },
     {
       "name": "Temporal",
@@ -62,8 +62,8 @@
       "ats_slug": "temporal",
       "live_jobs_total": 96,
       "github_stars": 24900,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:08.868Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:43.411Z"
     },
     {
       "name": "CodeRabbit",
@@ -78,8 +78,8 @@
       "ats_slug": "coderabbit",
       "live_jobs_total": 61,
       "github_stars": 1816,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:10.610Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:45.228Z"
     },
     {
       "name": "LangChain",
@@ -93,9 +93,9 @@
       "ats": "ashby",
       "ats_slug": "langchain",
       "live_jobs_total": 103,
-      "github_stars": 150448,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:13.069Z"
+      "github_stars": 150449,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:48.463Z"
     },
     {
       "name": "Replit",
@@ -110,8 +110,8 @@
       "ats_slug": "replit",
       "live_jobs_total": 38,
       "github_stars": 2729,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:15.934Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:51.066Z"
     },
     {
       "name": "Modal",
@@ -126,8 +126,8 @@
       "ats_slug": "modal",
       "live_jobs_total": 54,
       "github_stars": 1300,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:18.534Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:53.774Z"
     },
     {
       "name": "LiveKit",
@@ -142,8 +142,8 @@
       "ats_slug": "livekit",
       "live_jobs_total": 30,
       "github_stars": 22543,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:21.178Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:56.845Z"
     },
     {
       "name": "Vapi",
@@ -158,8 +158,8 @@
       "ats_slug": "vapi",
       "live_jobs_total": 5,
       "github_stars": 129,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:23.650Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:53:59.125Z"
     },
     {
       "name": "Exa",
@@ -174,8 +174,8 @@
       "ats_slug": "exa",
       "live_jobs_total": 78,
       "github_stars": 5304,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:25.987Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:01.536Z"
     },
     {
       "name": "n8n",
@@ -189,9 +189,9 @@
       "ats": "ashby",
       "ats_slug": "n8n",
       "live_jobs_total": 87,
-      "github_stars": 213298,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:27.833Z"
+      "github_stars": 213303,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:03.853Z"
     },
     {
       "name": "Linear",
@@ -206,8 +206,8 @@
       "ats_slug": "linear",
       "live_jobs_total": 30,
       "github_stars": 1698,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:29.331Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:05.735Z"
     },
     {
       "name": "Resend",
@@ -222,8 +222,8 @@
       "ats_slug": "resend",
       "live_jobs_total": 8,
       "github_stars": 20040,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:31.815Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:08.837Z"
     },
     {
       "name": "Railway",
@@ -238,8 +238,8 @@
       "ats_slug": "railway",
       "live_jobs_total": 7,
       "github_stars": 3561,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:33.500Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:11.015Z"
     },
     {
       "name": "Browserbase",
@@ -254,24 +254,8 @@
       "ats_slug": "browserbaseinc",
       "live_jobs_total": 16,
       "github_stars": 26272,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:36.275Z"
-    },
-    {
-      "name": "Neon",
-      "slug": "neon",
-      "domain": "neon.tech",
-      "website": "https://neon.tech",
-      "category": "Database",
-      "github_org": "neondatabase",
-      "docs_url": "https://neon.tech/docs",
-      "one_liner": "Serverless Postgres",
-      "ats": "ashby",
-      "ats_slug": "neon",
-      "live_jobs_total": 1,
-      "github_stars": 23472,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:39.002Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:13.284Z"
     },
     {
       "name": "turbopuffer",
@@ -286,8 +270,8 @@
       "ats_slug": "turbopuffer",
       "live_jobs_total": 8,
       "github_stars": 193,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:43.466Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:24.917Z"
     },
     {
       "name": "Inngest",
@@ -302,8 +286,8 @@
       "ats_slug": "inngest",
       "live_jobs_total": 3,
       "github_stars": 6103,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:45.575Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:27.547Z"
     },
     {
       "name": "Pinecone",
@@ -318,8 +302,8 @@
       "ats_slug": "pinecone",
       "live_jobs_total": 9,
       "github_stars": 3046,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:48.187Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:30.073Z"
     },
     {
       "name": "Weaviate",
@@ -334,8 +318,8 @@
       "ats_slug": "weaviate",
       "live_jobs_total": 2,
       "github_stars": 16984,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:51.093Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:32.328Z"
     },
     {
       "name": "Semgrep",
@@ -350,8 +334,8 @@
       "ats_slug": "semgrep",
       "live_jobs_total": 14,
       "github_stars": 18217,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:53.608Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:35.124Z"
     },
     {
       "name": "Firecrawl",
@@ -365,25 +349,9 @@
       "ats": "ashby",
       "ats_slug": "firecrawl",
       "live_jobs_total": 12,
-      "github_stars": 217493,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:03:56.453Z"
-    },
-    {
-      "name": "Axiom",
-      "slug": "axiom",
-      "domain": "axiom.co",
-      "website": "https://axiom.co",
-      "category": "Observability",
-      "github_org": "axiomhq",
-      "docs_url": "https://axiom.co/docs",
-      "one_liner": "Event data and observability platform",
-      "ats": "greenhouse",
-      "ats_slug": "axiom",
-      "live_jobs_total": 14,
-      "github_stars": 1060,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:01.028Z"
+      "github_stars": 217513,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:37.700Z"
     },
     {
       "name": "MotherDuck",
@@ -398,8 +366,8 @@
       "ats_slug": "motherduck",
       "live_jobs_total": 5,
       "github_stars": 547,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:03.072Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:44.837Z"
     },
     {
       "name": "Render",
@@ -414,8 +382,8 @@
       "ats_slug": "render",
       "live_jobs_total": 39,
       "github_stars": 27,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:04.592Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:46.692Z"
     },
     {
       "name": "OpenRouter",
@@ -430,8 +398,8 @@
       "ats_slug": "openrouter",
       "live_jobs_total": 27,
       "github_stars": 701,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:06.529Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:48.657Z"
     },
     {
       "name": "RunPod",
@@ -446,8 +414,8 @@
       "ats_slug": "runpod",
       "live_jobs_total": 18,
       "github_stars": 474,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:08.689Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:50.891Z"
     },
     {
       "name": "Unstructured",
@@ -462,8 +430,8 @@
       "ats_slug": "unstructured",
       "live_jobs_total": 4,
       "github_stars": 15821,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:10.637Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:53.145Z"
     },
     {
       "name": "Ollama",
@@ -477,25 +445,9 @@
       "ats": "ashby",
       "ats_slug": "ollama",
       "live_jobs_total": 6,
-      "github_stars": 189359,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:11.791Z"
-    },
-    {
-      "name": "Warp",
-      "slug": "warp",
-      "domain": "warp.dev",
-      "website": "https://warp.dev",
-      "category": "Developer productivity",
-      "github_org": "warpdotdev",
-      "docs_url": "https://docs.warp.dev",
-      "one_liner": "Agentic terminal",
-      "ats": "ashby",
-      "ats_slug": "warp",
-      "live_jobs_total": 17,
-      "github_stars": 66221,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:13.928Z"
+      "github_stars": 189360,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:54.575Z"
     },
     {
       "name": "StackBlitz",
@@ -508,10 +460,11 @@
       "one_liner": "Bolt.new and browser IDE",
       "ats": "greenhouse",
       "ats_slug": "stackblitz",
+      "identity_override": "Board is named Bolt.new; job text says \"we're bolt.new by StackBlitz\" and cites WebContainers (checked 2026-12-06).",
       "live_jobs_total": 3,
       "github_stars": 16625,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:15.663Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:54:59.286Z"
     },
     {
       "name": "PlanetScale",
@@ -526,8 +479,8 @@
       "ats_slug": "planetscale",
       "live_jobs_total": 6,
       "github_stars": 1205,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:18.153Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:01.877Z"
     },
     {
       "name": "Chainguard",
@@ -542,8 +495,8 @@
       "ats_slug": "chainguard",
       "live_jobs_total": 102,
       "github_stars": 1716,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:20.729Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:04.672Z"
     },
     {
       "name": "Datadog",
@@ -558,8 +511,8 @@
       "ats_slug": "datadog",
       "live_jobs_total": 392,
       "github_stars": 3785,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:23.091Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:07.384Z"
     },
     {
       "name": "Cloudflare",
@@ -574,8 +527,8 @@
       "ats_slug": "cloudflare",
       "live_jobs_total": 540,
       "github_stars": 28345,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:25.604Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:10.254Z"
     },
     {
       "name": "GitLab",
@@ -590,8 +543,8 @@
       "ats_slug": "gitlab",
       "live_jobs_total": 231,
       "github_stars": 24578,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:27.505Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:12.145Z"
     },
     {
       "name": "Airbyte",
@@ -606,8 +559,8 @@
       "ats_slug": "airbyte",
       "live_jobs_total": 11,
       "github_stars": 22490,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:29.666Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:14.474Z"
     },
     {
       "name": "Nango",
@@ -622,8 +575,8 @@
       "ats_slug": "nango",
       "live_jobs_total": 3,
       "github_stars": 13392,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:31.837Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:16.204Z"
     },
     {
       "name": "LocalStack",
@@ -638,8 +591,8 @@
       "ats_slug": "localstack",
       "live_jobs_total": 9,
       "github_stars": 65095,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:33.917Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:19.670Z"
     },
     {
       "name": "Teleport",
@@ -654,8 +607,8 @@
       "ats_slug": "goteleport",
       "live_jobs_total": 29,
       "github_stars": 21165,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:36.418Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:22.328Z"
     },
     {
       "name": "LaunchDarkly",
@@ -670,8 +623,8 @@
       "ats_slug": "launchdarkly",
       "live_jobs_total": 36,
       "github_stars": 290,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:39.313Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:25.114Z"
     },
     {
       "name": "PostHog",
@@ -684,10 +637,11 @@
       "one_liner": "Product tools for engineers",
       "ats": "ashby",
       "ats_slug": "posthog",
+      "identity_override": "Ashby org lookup returns nothing; job text describes PostHog's product analytics/session replay platform (checked 2026-12-06).",
       "live_jobs_total": 10,
       "github_stars": 41401,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:41.456Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:27.756Z"
     },
     {
       "name": "Sentry",
@@ -701,9 +655,9 @@
       "ats": "ashby",
       "ats_slug": "sentry",
       "live_jobs_total": 39,
-      "github_stars": 45945,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:43.820Z"
+      "github_stars": 45946,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:30.475Z"
     },
     {
       "name": "Grafana Labs",
@@ -717,9 +671,9 @@
       "ats": "greenhouse",
       "ats_slug": "grafanalabs",
       "live_jobs_total": 137,
-      "github_stars": 78478,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:46.380Z"
+      "github_stars": 78477,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:33.054Z"
     },
     {
       "name": "Fireworks AI",
@@ -734,8 +688,8 @@
       "ats_slug": "fireworks",
       "live_jobs_total": 104,
       "github_stars": 0,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:50.054Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:37.480Z"
     },
     {
       "name": "Factory",
@@ -750,8 +704,24 @@
       "ats_slug": "factory",
       "live_jobs_total": 71,
       "github_stars": 278,
-      "checks_passed": 3,
-      "verified_at": "2026-12-06T17:04:51.619Z"
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:39.419Z"
+    },
+    {
+      "name": "Sysdig",
+      "slug": "sysdig",
+      "domain": "sysdig.com",
+      "website": "https://sysdig.com",
+      "category": "Cloud security",
+      "github_org": "sysdiglabs",
+      "docs_url": "https://docs.sysdig.com",
+      "one_liner": "Cloud runtime security, creators of Falco",
+      "ats": "lever",
+      "ats_slug": "sysdig",
+      "live_jobs_total": 38,
+      "github_stars": 383,
+      "checks_passed": 4,
+      "verified_at": "2026-12-06T17:55:50.553Z"
     }
   ]
 }

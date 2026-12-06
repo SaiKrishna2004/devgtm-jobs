@@ -407,7 +407,8 @@
       "docs_url": "https://developer.stackblitz.com",
       "one_liner": "Bolt.new and browser IDE",
       "ats": "auto",
-      "ats_slug": "stackblitz"
+      "ats_slug": "stackblitz",
+      "identity_override": "Board is named Bolt.new; job text says \"we're bolt.new by StackBlitz\" and cites WebContainers (checked 2026-12-06)."
     },
     {
       "name": "PlanetScale",
@@ -539,7 +540,8 @@
       "docs_url": "https://posthog.com/docs",
       "one_liner": "Product tools for engineers",
       "ats": "auto",
-      "ats_slug": "posthog"
+      "ats_slug": "posthog",
+      "identity_override": "Ashby org lookup returns nothing; job text describes PostHog's product analytics/session replay platform (checked 2026-12-06)."
     },
     {
       "name": "Sentry",
@@ -600,6 +602,18 @@
       "one_liner": "AI coding agents",
       "ats": "auto",
       "ats_slug": "factory"
+    },
+    {
+      "name": "Sysdig",
+      "slug": "sysdig",
+      "domain": "sysdig.com",
+      "website": "https://sysdig.com",
+      "category": "Cloud security",
+      "github_org": "sysdiglabs",
+      "docs_url": "https://docs.sysdig.com",
+      "one_liner": "Cloud runtime security, creators of Falco",
+      "ats": "lever",
+      "ats_slug": "sysdig"
     }
   ]
 }

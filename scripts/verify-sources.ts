@@ -1,6 +1,6 @@
 /**
  * Layer 1 of docs/SOURCING.md: is this a genuine dev-tool company with a live ATS board?
- * Reads data/companies.seed.json, runs 3 checks per company (GitHub org, docs site, ATS board),
+ * Reads data/companies.seed.json, runs 4 checks per company (GitHub org, docs site, ATS board, board identity),
  * admits a company only with a live ATS board (mandatory: that is where jobs come from) PLUS at least one
  * dev-tool signal (GitHub org or docs site). Writes data/companies.verified.json + data/verify-report.md.
  * Only public endpoints. GITHUB_TOKEN (optional, local only) raises the GitHub rate limit.
@@ -26,6 +26,7 @@ type Seed = {
   one_liner: string;
   ats: string;
   ats_slug: string;
+  identity_override?: string; // human-reviewed evidence that the board is ours despite a name/site mismatch (shown in the report)
 };
 
 const UA = "DevGTM-Jobs/1.0 (source verification; +https://github.com)";
@@ -124,6 +125,94 @@ async function checkDocs(url: string | null) {
   }
 }
 
+// ---- Board identity (layer 1d) ----------------------------------------------
+// A slug on an ATS is first come, first served: the "axiom" Greenhouse board is Axiom Law, not axiom.co.
+// So the board must prove it belongs to THIS company: its name matches AND its own links point at our domain.
+const ATS_HOSTS = new Set(["jobs.ashbyhq.com", "boards.greenhouse.io", "job-boards.greenhouse.io", "jobs.lever.co"]);
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const hostOn = (host: string, domain: string) => host === domain || host.endsWith("." + domain);
+function nameMatches(boardName: string, ours: string) {
+  const a = norm(boardName), b = norm(ours);
+  return a.length > 0 && b.length > 0 && (a === b || a.includes(b) || b.includes(a));
+}
+
+// Do the board's own job texts point at our domain or GitHub org? (Axiom Law's never mention axiom.co.)
+async function ownMentions(c: Seed, ats: Ats): Promise<number> {
+  const url = ats === "ashby" ? `${ATS_URLS.ashby(c.ats_slug)}` : ats === "greenhouse" ? `${ATS_URLS.greenhouse(c.ats_slug)}?content=true` : ATS_URLS.lever(c.ats_slug);
+  const body = ((await (await get(url)).text()) ?? "").toLowerCase();
+  const jobs = (JSON.parse(body.length ? body : "{}") as { jobs?: unknown[] } | unknown[]);
+  const list = Array.isArray(jobs) ? jobs : jobs.jobs ?? [];
+  const needles = [c.domain.toLowerCase(), c.github_org ? `github.com/${c.github_org.toLowerCase()}` : ""].filter(Boolean);
+  return list.filter((j) => needles.some((n) => JSON.stringify(j).includes(n))).length;
+}
+
+async function checkIdentityCore(c: Seed, ats: Ats | null): Promise<{ ok: boolean; note: string; nameOk?: boolean }> {
+  if (!ats) return { ok: false, note: "no board" };
+  try {
+    if (ats === "ashby") {
+      const res = await fetch("https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiOrganizationFromHostedJobsPageName", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": UA },
+        body: JSON.stringify({
+          operationName: "ApiOrganizationFromHostedJobsPageName",
+          variables: { organizationHostedJobsPageName: c.ats_slug, searchContext: "JobBoard" },
+          query:
+            "query ApiOrganizationFromHostedJobsPageName($organizationHostedJobsPageName: String!, $searchContext: OrganizationSearchContext) { organization: organizationFromHostedJobsPageName(organizationHostedJobsPageName: $organizationHostedJobsPageName, searchContext: $searchContext) { name publicWebsite } }",
+        }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      const org = ((await res.json()) as { data?: { organization?: { name?: string; publicWebsite?: string } | null } }).data?.organization;
+      if (!org?.name) return { ok: false, nameOk: true, note: "Ashby org lookup returned nothing" };
+      let site = "";
+      try { site = new URL(org.publicWebsite ?? "").hostname.replace(/^www\./, ""); } catch { /* none */ }
+      const nameOk = nameMatches(org.name, c.name);
+      const siteOk = site !== "" && hostOn(site, c.domain);
+      return {
+        ok: nameOk && siteOk,
+        nameOk,
+        note: `board "${org.name}", site ${site || "none"}${nameOk && siteOk ? "" : ` (expected ${c.name} / ${c.domain})`}`,
+      };
+    }
+    if (ats === "greenhouse") {
+      const [b, j] = await Promise.all([
+        get(`https://boards-api.greenhouse.io/v1/boards/${c.ats_slug}`),
+        get(`https://boards-api.greenhouse.io/v1/boards/${c.ats_slug}/jobs`),
+      ]);
+      const name = ((await b.json()) as { name?: string }).name ?? "";
+      const jobs = ((await j.json()) as { jobs?: { absolute_url?: string }[] }).jobs ?? [];
+      const hosts = new Set<string>();
+      for (const x of jobs) { try { hosts.add(new URL(x.absolute_url ?? "").hostname.toLowerCase()); } catch { /* skip */ } }
+      const custom = [...hosts].filter((h) => !ATS_HOSTS.has(h));
+      const offDomain = custom.filter((h) => !hostOn(h, c.domain));
+      const nameOk = nameMatches(name, c.name);
+      // Custom-domain job links must be ours. ATS-hosted links alone are accepted on the name match.
+      const ok = nameOk && offDomain.length === 0;
+      return { ok, nameOk, note: `board "${name}", job links ${[...hosts].join("/") || "none"}${ok ? "" : ` (expected ${c.name} / ${c.domain})`}` };
+    }
+    // Lever: names are in the page title only; require our domain or name in the posting links/text.
+    const res = await get(`https://api.lever.co/v0/postings/${c.ats_slug}?mode=json`);
+    const posts = (await res.json()) as { hostedUrl?: string; descriptionPlain?: string }[];
+    const mentions = posts.slice(0, 10).filter((p) => norm(p.descriptionPlain ?? "").includes(norm(c.name))).length;
+    return { ok: mentions >= Math.min(3, posts.length), note: `${mentions}/10 postings name ${c.name}` };
+  } catch {
+    return { ok: false, note: "identity check error" };
+  }
+}
+
+async function checkIdentity(c: Seed, ats: Ats | null) {
+  const r = await checkIdentityCore(c, ats);
+  if (r.ok || !ats) return r;
+  // Second evidence: the board's own job texts link to our domain or GitHub org (covers renames like railway.app -> railway.com).
+  if (r.nameOk !== false) {
+    try {
+      const n = await ownMentions(c, ats);
+      if (n > 0) return { ok: true, note: `${r.note}; but ${n} job text(s) cite ${c.domain} or our GitHub org` };
+    } catch { /* fall through */ }
+  }
+  if (c.identity_override) return { ok: true, note: `${r.note}; MANUALLY REVIEWED: ${c.identity_override}` };
+  return r;
+}
+
 // ---- Main ----------------------------------------------------------------
 async function main() {
   const seed = JSON.parse(readFileSync("data/companies.seed.json", "utf8")) as { companies: Seed[] };
@@ -140,15 +229,17 @@ async function main() {
       checkDocs(c.docs_url),
       detectAts(c.ats_slug, c.ats),
     ]);
-    const passed = [gh.ok, docs.ok, ats.ats !== null].filter(Boolean).length;
+    const identity = await checkIdentity(c, ats.ats);
+    const passed = [gh.ok, docs.ok, ats.ats !== null, identity.ok].filter(Boolean).length;
     // Admission rule: live ATS board (mandatory) AND at least one dev-tool signal (GitHub org or docs site).
     const signals = [gh.ok, docs.ok].filter(Boolean).length;
-    const admitted = ats.ats !== null && signals >= 1;
-    const verdict = admitted ? "PASS" : ats.ats === null ? "NO-ATS" : "NO-SIGNAL";
+    // Layer 1d: the board must belong to this company (identity), not just exist.
+    const admitted = ats.ats !== null && signals >= 1 && identity.ok;
+    const verdict = admitted ? "PASS" : ats.ats === null ? "NO-ATS" : !identity.ok ? "WRONG-BOARD" : "NO-SIGNAL";
     if (admitted && signals === 1) weak.push(c.name);
     const mark = (b: boolean) => (b ? "✅" : "❌");
     rows.push(
-      `| ${c.name} | ${mark(gh.ok)} ${gh.note} | ${mark(docs.ok)} ${docs.note} | ${mark(ats.ats !== null)} ${ats.ats ?? "none"} (${ats.note}) | ${verdict} |`,
+      `| ${c.name} | ${mark(gh.ok)} ${gh.note} | ${mark(docs.ok)} ${docs.note} | ${mark(ats.ats !== null)} ${ats.ats ?? "none"} (${ats.note}) | ${mark(identity.ok)} ${identity.note} | ${verdict} |`,
     );
     if (admitted) {
       verified.push({
@@ -162,7 +253,7 @@ async function main() {
     } else {
       rejected.push(c.name);
     }
-    console.log(`${verdict.padEnd(6)} ${c.name} (${passed}/3)`);
+    console.log(`${verdict.padEnd(6)} ${c.name} (${passed}/4)`);
     await sleep(DELAY_MS);
   }
 
@@ -175,11 +266,11 @@ async function main() {
     [
       "# Source verification report",
       "",
-      `Generated ${new Date().toISOString()}. Rule: a live ATS board (mandatory) AND at least one dev-tool signal (GitHub org or docs site).`,
+      `Generated ${new Date().toISOString()}. Rule: a live ATS board that belongs to the company (identity, mandatory) AND at least one dev-tool signal (GitHub org or docs site).`,
       `**${verified.length} of ${seed.companies.length} admitted.**`,
       "",
-      "| Company | GitHub org | Docs site | ATS board | Verdict |",
-      "|---|---|---|---|---|",
+      "| Company | GitHub org | Docs site | ATS board | Board identity | Verdict |",
+      "|---|---|---|---|---|---|",
       ...rows,
       "",
       weak.length ? `Admitted with only one dev-tool signal (review): ${weak.join(", ")}` : "Every admitted company has both dev-tool signals.",

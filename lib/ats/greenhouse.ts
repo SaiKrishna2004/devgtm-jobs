@@ -29,14 +29,19 @@ export async function fetchGreenhouse(slug: string): Promise<RawJob[]> {
   }));
 }
 
-type PayRange = { min_cents?: number; max_cents?: number; currency_type?: string };
+export type PayRange = { min_cents?: number; max_cents?: number; currency_type?: string };
 
 /** Called only for GTM matches. Returns null when the company publishes no range. */
 export async function fetchGreenhousePay(slug: string, id: string): Promise<Salary | null> {
   const data = (await fetchJson(
     `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(id)}?pay_transparency=true`,
   )) as { pay_input_ranges?: PayRange[] };
-  const r = data.pay_input_ranges?.find((x) => x.min_cents && x.max_cents && x.currency_type);
+  return payFromRanges(data.pay_input_ranges);
+}
+
+/** Verified against a live GitLab response (2026-12-06): { min_cents, max_cents, currency_type, title, blurb }. First range wins. */
+export function payFromRanges(ranges: PayRange[] | undefined): Salary | null {
+  const r = ranges?.find((x) => x.min_cents && x.max_cents && x.currency_type);
   if (!r) return null;
   return { min: Math.round(r.min_cents! / 100), max: Math.round(r.max_cents! / 100), currency: r.currency_type!, period: "year" };
 }

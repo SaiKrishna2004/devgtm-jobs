@@ -47,13 +47,28 @@ async function main() {
     ats_slug: c.ats_slug,
     github_stars: c.github_stars,
     devtool_verified: true,
-    verification_notes: `${c.checks_passed}/3 checks passed on ${c.verified_at.slice(0, 10)} (see data/verify-report.md)`,
+    verification_notes: `${c.checks_passed}/4 checks passed on ${c.verified_at.slice(0, 10)} (see data/verify-report.md)`,
   }));
 
   const { error } = await supabase.from("companies").upsert(rows, { onConflict: "slug" });
   if (error) {
     console.error("Upsert failed:", error.message);
     process.exit(1);
+  }
+  // A company that no longer passes verification must stop being listed (e.g. Axiom: the "axiom" board is Axiom Law).
+  const keep = new Set(companies.map((c) => c.slug));
+  const { data: all } = await supabase.from("companies").select("slug").eq("devtool_verified", true);
+  const drop = (all ?? []).map((r) => r.slug).filter((s) => !keep.has(s));
+  if (drop.length) {
+    const { error: dErr } = await supabase
+      .from("companies")
+      .update({ devtool_verified: false, verification_notes: "Failed board identity check (layer 1d), see data/verify-report.md" })
+      .in("slug", drop);
+    if (dErr) {
+      console.error("Deactivate failed:", dErr.message);
+      process.exit(1);
+    }
+    console.log(`Deactivated ${drop.length}: ${drop.join(", ")}`);
   }
   const { count } = await supabase
     .from("companies")
