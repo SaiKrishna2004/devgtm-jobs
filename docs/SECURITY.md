@@ -50,6 +50,7 @@ Free tiers only: Supabase, Vercel, GitHub, Cloudflare Turnstile.
 Content-Security-Policy (self, Supabase, Turnstile, Vercel Analytics only; `frame-ancestors 'none'`),
 Strict-Transport-Security, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin,
 Permissions-Policy (camera, microphone, geolocation off). External links open with `noopener noreferrer`.
+Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a nonce-based CSP is the next step, traded off against static rendering.
 
 ## 9. Supply chain and CI
 - `.github/workflows/ci.yml` on every push: typecheck, lint, unit tests, `npm audit --audit-level=high`, secret-in-client grep.
