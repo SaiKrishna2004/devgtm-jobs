@@ -8,7 +8,8 @@
     "verify-sources": "tsx scripts/verify-sources.ts",
     "upsert-companies": "tsx scripts/upsert-companies.ts",
     "ingest": "tsx scripts/ingest.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test lib/*.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.1",
