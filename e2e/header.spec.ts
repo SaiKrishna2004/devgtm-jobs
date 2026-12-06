@@ -1,0 +1,49 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Read-only. The signed-in states use a FAKE browser session plus stubbed profile/count responses, so no real account
+// or write is involved; the server never trusts any of it (it only drives what the header shows).
+try { process.loadEnvFile(".env.local"); } catch {}
+const REF = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://x.supabase.co").hostname.split(".")[0];
+
+async function fakeSession(page: Page, role: "user" | "admin") {
+  const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "x@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+  const session = { access_token: "a.b.c", refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user };
+  const value = "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url");
+  await page.context().addCookies([{ name: `sb-${REF}-auth-token`, value, url: "http://localhost:3100" }]);
+  await page.route(/\/rest\/v1\/profiles/, (r) => r.fulfill({ json: [{ role }], headers: { "content-type": "application/json" } }));
+  await page.route(/\/rest\/v1\/rpc\/admin_pending_count/, (r) => r.fulfill({ json: 3 }));
+}
+
+for (const w of [360, 390]) {
+  for (const state of ["signed out", "signed in", "admin"] as const) {
+    test(`header at ${w}px, ${state}: one line, nothing touches, nothing overflows`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      if (state !== "signed out") await fakeSession(page, state === "admin" ? "admin" : "user");
+      await page.goto("/");
+      if (state === "admin") await expect(page.getByRole("button", { name: /^Menu/ })).toBeVisible();
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      await expect(nav.getByRole("link", { name: "Post" })).toBeVisible();
+
+      const header = page.locator("header").first();
+      expect((await header.boundingBox())!.height).toBeLessThan(64); // one line
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+      // Every adjacent pair of header items (brand block, then nav items) keeps a visible gap.
+      const boxes = await header.locator("a:visible, button:visible").evaluateAll((els) =>
+        els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: e.getAttribute("href") ?? e.getAttribute("aria-label") ?? "button" }; }).sort((a, b) => a.l - b.l));
+      const reo = boxes.find((b) => b.t.includes("reo.dev"))!;
+      const post = boxes.find((b) => b.t === "/post")!;
+      expect(post.l - reo.r, "gap between the Reo mark and Post").toBeGreaterThanOrEqual(8);
+      for (let i = 1; i < boxes.length; i++) expect(boxes[i].l, `${boxes[i - 1].t} overlaps ${boxes[i].t}`).toBeGreaterThanOrEqual(boxes[i - 1].r - 1);
+
+      if (state === "admin") {
+        await page.getByRole("button", { name: /^Menu/ }).click();
+        await expect(page.getByRole("menuitem", { name: "Dashboard" })).toBeVisible();
+        await expect(page.getByRole("menuitem", { name: "Admin (3)" })).toBeVisible();
+      } else {
+        await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
+        await expect(page.getByRole("link", { name: /^Admin/ })).toHaveCount(0);
+      }
+    });
+  }
+}

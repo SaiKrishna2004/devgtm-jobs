@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { jobPath } from "@/components/job-row";
 import { FlashToast } from "@/components/flash-toast";
 import { Button } from "@/components/ui/button";
+import { QueryError } from "@/components/query-error";
+import { queryState } from "@/lib/query-state";
 import { FAMILY_LABELS, ago } from "@/lib/format";
 
 const posted = (iso: string) => (Date.now() - new Date(iso).getTime() < 60_000 ? "Posted just now" : `Posted ${ago(iso)}`);
@@ -27,18 +29,22 @@ export default async function Dashboard() {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims?.sub) redirect("/login?next=/dashboard");
 
-  const { data } = await supabase
+  const res = await supabase
     .from("jobs")
     .select("id, title, role_family, status, rejection_reason, created_at, company:companies!inner(name)")
     .eq("posted_by", auth.claims.sub)
     .eq("source", "direct")
     .order("created_at", { ascending: false })
     .limit(100);
-  const jobs = (data ?? []) as unknown as Row[];
+  // A failed query must never look like "no roles yet" (it did once: the deploy ran before migration 0009).
+  const state = queryState(res as unknown as { data: Row[] | null; error: unknown });
+  const jobs = state.kind === "rows" ? state.rows : [];
   const ids = jobs.map((j) => j.id);
   const counts = new Map<string, number>();
+  let failed = state.kind === "error";
   if (ids.length) {
-    const { data: apps } = await supabase.from("applications").select("job_id").in("job_id", ids);
+    const { data: apps, error: appsErr } = await supabase.from("applications").select("job_id").in("job_id", ids);
+    if (appsErr) failed = true;
     for (const a of apps ?? []) counts.set(a.job_id, (counts.get(a.job_id) ?? 0) + 1);
   }
   const active = jobs.filter((j) => j.status === "live" || j.status === "pending");
@@ -80,7 +86,9 @@ export default async function Dashboard() {
         <Button asChild className="h-11 md:h-9"><Link href="/post">Post a role</Link></Button>
       </div>
 
-      {jobs.length === 0 ? (
+      {failed ? (
+        <div className="mt-8"><QueryError what="your roles" /></div>
+      ) : jobs.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed px-6 py-12 text-center">
           <h2 className="text-base font-medium">No roles yet</h2>
           <p className="mt-1 text-sm text-muted-foreground">Post a GTM role and it shows up here with its applicants.</p>

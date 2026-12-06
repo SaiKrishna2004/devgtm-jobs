@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WORKPLACE_LABELS, FAMILY_LABELS, ago, formatSalary, hasSalary } from "@/lib/format";
+import { LocalTime } from "@/components/local-time";
+import { QueryError } from "@/components/query-error";
+import { queryState } from "@/lib/query-state";
 import { sanitizeJobHtml } from "@/lib/sanitize";
 import { jobPath } from "@/components/job-row";
 import { requireAdmin } from "./gate";
@@ -34,7 +37,7 @@ type Queue = {
 const Empty = ({ title, hint }: { title: string; hint: string }) => (
   <div className="rounded-lg border border-dashed px-6 py-12 text-center"><h2 className="text-base font-medium">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{hint}</p></div>
 );
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = (iso: string) => <LocalTime iso={iso} />;
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string }> }) {
   const { db } = await requireAdmin();
@@ -50,9 +53,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   let body: React.ReactNode = null;
 
   if (tab === "review") {
-    const { data } = await db.rpc("admin_review_queue");
-    const rows = (data ?? []) as Queue[];
-    body = rows.length === 0 ? <Empty title="Nothing to review" hint="New roles from unverified posters show up here, oldest first." /> : (
+    const res = await db.rpc("admin_review_queue");
+    const st = queryState<Queue>(res as { data: Queue[] | null; error: unknown });
+    const rows = st.kind === "rows" ? st.rows : [];
+    body = st.kind === "error" ? <QueryError what="the review queue" /> : rows.length === 0 ? <Empty title="Nothing to review" hint="New roles from unverified posters show up here, oldest first." /> : (
       <ul className="space-y-6">
         {rows.map((r) => (
           <li key={r.id} className="rounded-lg border">
@@ -82,11 +86,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   if (tab === "reports") {
-    const { data } = await db.from("job_reports")
+    const res = await db.from("job_reports")
       .select("id, reason, note, created_at, job:jobs(id, title, status, company:companies(name))")
       .is("resolved_at", null).order("created_at", { ascending: true }).limit(100);
-    const rows = (data ?? []) as { id: number; reason: string; note: string | null; created_at: string; job: { id: string; title: string; status: string; company: { name: string } } }[];
-    body = rows.length === 0 ? <Empty title="No open reports" hint="Reports from job pages show up here." /> : (
+    type Rep = { id: number; reason: string; note: string | null; created_at: string; job: { id: string; title: string; status: string; company: { name: string } } };
+    const st = queryState<Rep>(res);
+    const rows = st.kind === "rows" ? st.rows : [];
+    body = st.kind === "error" ? <QueryError what="the reports" /> : rows.length === 0 ? <Empty title="No open reports" hint="Reports from job pages show up here." /> : (
       <ul className="divide-y divide-border/60 rounded-lg border">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
@@ -102,12 +108,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   if (tab === "ingest") {
-    const { data } = await db.from("ingest_runs").select("id, started_at, finished_at, companies_checked, jobs_seen, jobs_new, jobs_closed, errors").order("started_at", { ascending: false }).limit(14);
-    const rows = (data ?? []) as { id: number; started_at: string; finished_at: string | null; companies_checked: number | null; jobs_seen: number | null; jobs_new: number | null; jobs_closed: number | null; errors: unknown }[];
+    const res = await db.from("ingest_runs").select("id, started_at, finished_at, companies_checked, jobs_seen, jobs_new, jobs_closed, errors").order("started_at", { ascending: false }).limit(14);
+    type Run = { id: number; started_at: string; finished_at: string | null; companies_checked: number | null; jobs_seen: number | null; jobs_new: number | null; jobs_closed: number | null; errors: unknown };
+    const st = queryState<Run>(res);
+    const rows = st.kind === "rows" ? st.rows : [];
     const last = rows[0];
     const stale = !last || Date.now() - new Date(last.started_at).getTime() > STALE_MS;
     const nErr = (e: unknown) => (Array.isArray(e) ? e.length : 0);
-    body = rows.length === 0 ? <Empty title="No ingest runs yet" hint="The daily GitHub Action records each run here." /> : (
+    body = st.kind === "error" ? <QueryError what="the ingest runs" /> : rows.length === 0 ? <Empty title="No ingest runs yet" hint="The daily GitHub Action records each run here." /> : (
       <>
         {stale && <p role="alert" className="mb-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">The last ingest started {ago(last?.started_at)}. It should run every 24 hours. Check the GitHub Action.</p>}
         <div className="overflow-x-auto rounded-lg border">
@@ -139,8 +147,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     let query = db.from("companies").select("id, name, domain, opted_out").order("name").limit(60);
     // Escape the LIKE wildcards so the search is a plain "contains".
     if (q) query = query.or(`name.ilike.%${q.replace(/[%_\\,()]/g, " ")}%,domain.ilike.%${q.replace(/[%_\\,()]/g, " ")}%`);
-    const { data } = await query;
-    const rows = (data ?? []) as { id: string; name: string; domain: string; opted_out: boolean }[];
+    const res = await query;
+    type Co = { id: string; name: string; domain: string; opted_out: boolean };
+    const st = queryState<Co>(res);
+    const rows = st.kind === "rows" ? st.rows : [];
     body = (
       <>
         <form action="/admin" className="mb-4 flex gap-2" role="search">
@@ -149,7 +159,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <input id="q" name="q" defaultValue={q} placeholder="Search by name or domain" maxLength={60} className="h-11 w-full max-w-sm rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9" />
           <button className="inline-flex h-11 items-center rounded-lg border px-4 text-sm font-medium hover:bg-accent md:h-9">Search</button>
         </form>
-        {rows.length === 0 ? <Empty title="No company matches" hint="Try a shorter name or the domain." /> : (
+        {st.kind === "error" ? <QueryError what="the companies" /> : rows.length === 0 ? <Empty title="No company matches" hint="Try a shorter name or the domain." /> : (
           <ul className="divide-y divide-border/60 rounded-lg border">
             {rows.map((c) => (
               <li key={c.id} className="flex items-center gap-3 px-4 py-3">
@@ -165,9 +175,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   if (tab === "audit") {
-    const { data } = await db.rpc("admin_audit_log", { p_limit: 100 });
-    const rows = (data ?? []) as { id: number; created_at: string; admin_email: string | null; action: string; target_id: string | null; target_label: string | null; note: string | null }[];
-    body = rows.length === 0 ? <Empty title="No admin actions yet" hint="Approvals, rejections, closures and opt-outs are logged here." /> : (
+    const res = await db.rpc("admin_audit_log", { p_limit: 100 });
+    type Log = { id: number; created_at: string; admin_email: string | null; action: string; target_id: string | null; target_label: string | null; note: string | null };
+    const st = queryState<Log>(res as { data: Log[] | null; error: unknown });
+    const rows = st.kind === "rows" ? st.rows : [];
+    body = st.kind === "error" ? <QueryError what="the audit log" /> : rows.length === 0 ? <Empty title="No admin actions yet" hint="Approvals, rejections, closures and opt-outs are logged here." /> : (
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full min-w-[620px] text-left text-sm">
           <caption className="sr-only">The latest 100 admin actions</caption>
@@ -192,11 +204,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <main className="mx-auto max-w-[1000px] px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
-      <nav aria-label="Admin sections" className="-mx-4 mt-5 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <nav aria-label="Admin sections" className="mt-5 flex flex-wrap gap-1 rounded-lg border bg-muted/40 p-1">
         {TABS.map(([k, label]) => (
           <Link
             key={k} href={`/admin?tab=${k}`} aria-current={k === tab ? "page" : undefined}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 ${k === tab ? "bg-accent font-medium" : "text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:flex-none ${k === tab ? "bg-background font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}{badge(k) > 0 && <span className="rounded-full bg-brand px-1.5 text-xs font-medium text-brand-foreground">{badge(k)}</span>}
           </Link>

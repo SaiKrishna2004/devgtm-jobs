@@ -26,3 +26,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - UX pass part 2 (login, post, dashboard): toasts, confirm dialogs, Reopen decided by the DB (0007, not applied), inline errors, check-email state; source-column guard bypass found and fixed in 0007.
 - Part 2 follow-up: e2e write specs opt-in (E2E_ALLOW_WRITES=1); edits to live roles go through the guard trigger (0008, not applied); sign-in link from NEXT_PUBLIC_SITE_URL; 30/h per-user budget on close/reopen/edit.
 - Admin console (/admin): review/reject with reason, reports, ingest runs, companies, audit log; every action is a security definer function that checks is_admin() and writes the audit row (0009, not applied).
+- Fix 19: failed queries show an error state with retry (never empty); admin collapses into a Menu on mobile; admin tabs wrap; full dates in viewer time zone.

@@ -41,6 +41,14 @@ Rules
 
 - [ ] 18. From the admin security review (not blocking): (a) posters can write title/location/salary straight through the API, skipping zod: add DB CHECKs (lengths, salary ranges) in a later migration; (b) closing an ATS job from a report is undone by the next ingest if the job is still on the board: add a `closed_by_admin` flag or document it.
 
+- [x] 19. (done, see journal 7.18; apply nothing, no migration) Found in live admin test (Claude chat, 7 Dec, iPhone):
+  - (a) BUG: dashboard showed "No roles yet" for saidata2004 while the admin queue shows TESTJOB posted by that same account. Find why (failed query swallowed?). A failed query must show an error state, never the empty state.
+  - (b) Mobile header with "Admin (n)": the Reo mark touches "Post". Needs a layout for 4 nav items at 360-390 px (e.g. move Admin into a menu, or icons).
+  - (c) Admin tabs: the first tab ("Review") is scrolled off the left edge on load. The active tab must be visible; consider a select on mobile.
+  - (d) Times show UTC ("6 Dec 2026, 21:27" when it was 3:00 AM IST on 7 Dec). Show the viewer's local time, or say "UTC".
+
+- [ ] 20. Header leftovers from the design-critic (part 3, job page/header polish): (a) signed-out header shows "Dashboard", SPEC §5 says "Sign in": SPEC and UX_STANDARD disagree, decide first; (b) banner wraps to 3 lines at 360 px; (c) "by" hidden next to the Reo mark on mobile and the mark's tap target is ~14 px; (d) uneven gaps/active-route state in the nav. /admin itself could not be screenshotted (needs a real admin session): check it by hand at 390 px.
+
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match
 - [ ] Phase 7: admin, audit log, sitemap, about, privacy, Security Advisor, ship-check, README

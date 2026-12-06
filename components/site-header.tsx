@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ReoMark } from "@/components/reo-mark";
-import { AdminLink } from "@/components/admin-link";
+import { AccountNav } from "@/components/account-nav";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { REO_URL } from "@/lib/format";
 
@@ -27,8 +27,7 @@ export function SiteHeader() {
           </div>
           <nav aria-label="Primary" className="flex shrink-0 items-center text-sm">
             <Link href="/post" className="inline-flex min-h-11 items-center whitespace-nowrap rounded px-2 text-foreground/70 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-2.5"><span className="sm:hidden">Post</span><span className="hidden sm:inline">Post a job</span></Link>
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center whitespace-nowrap rounded px-2 text-foreground/70 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-2.5">Dashboard</Link>
-            <AdminLink />
+            <AccountNav />
             <ThemeSwitcher />
           </nav>
         </div>

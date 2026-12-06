@@ -174,6 +174,18 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Tests: SQL 08 (16 cases: non-admin cannot approve, reject, resolve, opt out, read queue or audit log; anon has no execute; approve and reject write audit rows; poster cannot set the reason; report close/dismiss; opt-out) on PGlite; read-only Playwright checks that /admin redirects when signed out and the header shows no Admin link.
 - Lesson: "A comment saying 'sanitized on write' is a claim about the app, not about the database. Anything a user can write through the API must be treated as untrusted where it is rendered."
 
+- 7 Dec: made saidata2004@gmail.com an admin with one SQL update in the SQL Editor (a data change, not schema), verified with a select (role = admin). Admin rights come from profiles.role checked by is_admin() in the database, not from the email domain.
+
+- Decision (Sai, 7 Dec): keep saidata2004@gmail.com as the single admin. Process note: Claude chat picked this account without asking first; caught and confirmed. For demos, use a separate account to post as an employer and this one to approve.
+
+### 7.18 Four issues from the live admin test (FIX_QUEUE 19)
+- (a) Empty dashboard. Checked against the real project: TESTJOB and TEST are posted_by the account (same id as the admin session), the account is admin, RLS lets a poster read their own rows, and `rejection_reason` exists now. So data and RLS were fine. The page did `data ?? []`, so any failed query looked like "No roles yet". The deploy that added `rejection_reason` to the dashboard query went out before migration 0009 added the column, so the query errored and the error was thrown away. I cannot prove the timing from logs (no Vercel log access here), but it is the only cause the evidence leaves. Fix: `queryState()` (error / empty / rows), an error card with Try again on the dashboard, applicants and every admin tab; a failed query can no longer render an empty state. Unit-tested (5 cases incl. the exact "column does not exist" error).
+- (b) Header: below sm an admin gets one "Menu" button (Dashboard + Admin (n)); everyone else keeps the Dashboard link. Playwright checks 360 and 390 px, signed out / signed in / admin (fake browser session, stubbed profile and count; read-only): one line, no overflow, 8 px+ gap after the Reo mark, no overlaps.
+- (c) /admin tabs are now a wrapping segmented control, so every tab is visible on load, no scrolling.
+- (d) Full dates render in the viewer's time zone via `LocalTime` (server output says "UTC" until the browser swaps in local time); relative times unchanged. Admin tables and the applicants date use it.
+- Design-critic (header only; it could not see /admin): fixed Menu label, 44 px width, badge size, menu width. Queued as item 20: sign-in link vs Dashboard for signed-out users (SPEC and UX_STANDARD disagree, needs your call), banner height, Reo mark tap target.
+- Lesson: "`data ?? []` turns an outage into an empty state. Treat 'no data' and 'failed' as different outcomes in the type, so the page cannot confuse them."
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -188,3 +200,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P5-h: FIX_QUEUE #12 part 2. Prompt: "Login, post and dashboard (A, D, E, F): toasts, confirm dialogs, dashboard with menu/Reopen/Closed section, applicants page, required markers + inline errors, step bar, login check-email state, skeletons; Playwright + SQL reopen test; design-critic and security-reviewer." Result: pushed (see git log); migration 0007 NOT applied.
 - P5-i: part 2 follow-up. Prompt: "0007 applied. Answer whether the e2e test role was ever live; e2e writes need E2E_ALLOW_WRITES=1; edits to live roles = new post in the guard trigger (0008) + SQL tests; fixed NEXT_PUBLIC_SITE_URL for emailRedirectTo; rate limit close/reopen 30/h per user; don't apply 0008." Result: pushed (see git log); 0008 not applied.
 - P5-j: Phase 7 part 1 (FIX_QUEUE 17). Prompt: "Admin console: review queue with approve/reject + reason, reports, ingest runs, companies opt-out, audit log, header Admin (n); migration 0009, SQL tests, Playwright redirect checks; security-reviewer and design-critic." Result: pushed; 0009 NOT applied.
+- P5-k: FIX_QUEUE 19. Prompt: "Four issues from live admin testing: dashboard empty state hiding a failed query; mobile header with Admin (n); admin tabs scrolled off; times in viewer local time. design-critic on header and admin." Result: pushed; no migration.
