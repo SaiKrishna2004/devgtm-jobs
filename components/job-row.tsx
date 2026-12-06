@@ -20,13 +20,13 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
     <li>
       <Link
         href={jobPath(card)}
-        className="group flex min-h-16 items-center gap-3 rounded-lg px-3 py-3 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
+        className="group flex min-h-16 items-start gap-3 rounded-lg px-3 py-3 md:items-center outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
       >
         <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            {isNew && <span className="size-1.5 shrink-0 rounded-full bg-brand" title="New in the last 48 hours" aria-label="New" />}
-            <h3 className="truncate text-[15px] font-medium leading-snug group-hover:text-brand">{card.title}</h3>
+          <div className="flex items-start gap-2 md:items-center">
+            {isNew && <span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand md:mt-0" title="New in the last 48 hours" aria-label="New" />}
+            <h3 className="text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">{card.title}</h3>
             {card.is_founding && <span className="hidden shrink-0 rounded border border-brand/40 px-1.5 text-[11px] font-medium text-brand sm:inline">Founding</span>}
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
@@ -39,8 +39,12 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
             {card.visa_sponsorship === true && <span className="rounded bg-muted px-1.5 text-[11px]">Visa sponsorship</span>}
             {card.visa_sponsorship === false && <span className="rounded bg-muted px-1.5 text-[11px]">No visa sponsorship</span>}
           </p>
+          <p className="mt-1 flex items-center gap-3 font-mono text-xs text-muted-foreground md:hidden">
+            {hasSalary(card) && <span className="text-foreground">{formatSalary(card)}</span>}
+            <span>Posted {ago(shownDate(card))}</span>
+          </p>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="hidden shrink-0 text-right md:block">
           {hasSalary(card) && <p className="font-mono text-[13px]">{formatSalary(card)}</p>}
           <p className="font-mono text-xs text-muted-foreground">Posted {ago(shownDate(card))}</p>
         </div>

@@ -7,7 +7,7 @@ export function SiteHeader() {
   return (
     <>
       <div className="border-b bg-brand-soft">
-        <p className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-2 px-4 py-2 text-[13px] sm:px-6">
+        <p className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-2 px-4 py-1.5 text-xs sm:px-6 sm:py-2 sm:text-[13px]">
           <span>Landed your next role at a top tech company? Try Reo free to sell better.</span>
           <a href={REO_URL("header")} target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-4">
             Try Reo free →
@@ -15,10 +15,10 @@ export function SiteHeader() {
         </p>
       </div>
       <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-12 sm:h-14 max-w-[1100px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" className="text-[15px] font-semibold tracking-tight">DevGTM Jobs</Link>
-            <a href={REO_URL("header")} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex">
+            <a href={REO_URL("header")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
               <span>by</span>
               <Image src="/reo-mark.svg" alt="" width={13} height={14} />
               <span className="font-medium">Reo.Dev</span>

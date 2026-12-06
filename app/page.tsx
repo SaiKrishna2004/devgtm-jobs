@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   let jobIndex = 0;
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-8 sm:px-6">
-      <section className="pb-4 pt-6 sm:pt-8">
+      <section className="pb-3 pt-4 sm:pb-4 sm:pt-8">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           GTM jobs at dev-tool and infra companies
         </h1>
@@ -46,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <MobileFilters active={n}><FilterPanel f={f} feed={feed} /></MobileFilters>
       </div>
 
-      <div className="mt-4 grid gap-8 lg:grid-cols-[230px_1fr]">
+      <div className="mt-3 grid gap-8 sm:mt-4 lg:grid-cols-[230px_1fr]">
         <aside aria-label="Filters" className="hidden lg:block">
           <FilterPanel f={f} feed={feed} />
         </aside>
