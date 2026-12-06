@@ -41,6 +41,23 @@ const dedupeKey = (companyId: string, title: string, workplace: string) =>
 const FETCHERS = { ashby: fetchAshby, greenhouse: fetchGreenhouse, lever: fetchLever } as const;
 const REJECTED_LOG = process.env.REJECTED_LOG; // optional: dump every rejected title for auditing
 
+/** Tell the site its cached feed is stale. Never fails the run: the cache expires on its own within an hour. */
+async function refreshSite() {
+  const site = process.env.SITE_URL?.replace(/\/+$/, "");
+  const secret = process.env.REVALIDATE_SECRET;
+  if (!site || !secret || !/^https?:\/\//.test(site)) {
+    console.warn("WARN: SITE_URL or REVALIDATE_SECRET not set, skipping cache refresh (feed updates within 1 h)");
+    return;
+  }
+  try {
+    const res = await fetch(`${site}/api/revalidate`, { method: "POST", headers: { "x-revalidate-secret": secret }, signal: AbortSignal.timeout(10_000) });
+    if (res.ok) console.log("Site cache refreshed");
+    else console.warn(`WARN: cache refresh returned HTTP ${res.status} (feed updates within 1 h)`);
+  } catch {
+    console.warn("WARN: cache refresh failed (feed updates within 1 h)");
+  }
+}
+
 async function main() {
   const { companies: verified } = JSON.parse(readFileSync("data/companies.verified.json", "utf8")) as {
     companies: { slug: string }[];
@@ -217,6 +234,8 @@ async function main() {
     "data/last-run.json",
     JSON.stringify({ finished_at: new Date().toISOString(), ...stats, errors: errors.length }, null, 2) + "\n",
   );
+
+  await refreshSite();
 
   console.log(`\nRun ${run.id}: ${stats.checked} boards, ${stats.listings} listings, kept ${stats.seen} GTM (${stats.new} new), closed ${stats.closed}`);
   console.log(`Rejected: ${stats.rejectedTitle} by title classifier, ${stats.rejectedUrl} by apply-URL check. Errors: ${errors.length}`);

@@ -105,6 +105,36 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Fix: docs/FIX_QUEUE.md as the single list. One Claude Code task at a time. Check git before every prompt.
 - Lesson: "AI builds fast, so the bottleneck becomes coordination. One queue, one task at a time, verify after each."
 
+### 7.9 `supabase db push` tried to re-run every migration
+- Symptom: `supabase` not found (CLI is run through npx); then `npx supabase db push` targeted a local Docker database (new CLI default); then with `--linked` it listed 0001-0006 as unapplied and 0001 failed: "relation profiles already exists".
+- Why: migrations 0001-0005 had been applied by pasting into the SQL Editor, so Supabase's migration history table was empty and the CLI thought nothing had run.
+- Impact: none. Each migration runs in a transaction; 0001 failed on its first statement and rolled back.
+- Fix: `npx supabase migration repair --status applied 0001 0002 0003 0004 0005 --linked` to record history, then push only 0006.
+- Lesson: "Pick one way to change the schema and stick to it. Mixing the SQL editor and the CLI breaks the migration history. Also read the confirmation list before saying yes."
+
+### 7.10 Live data changed but the feed didn't
+- Symptom: after 0006 moved "TEST" to pending, it still showed on the public feed.
+- Why: the feed is cached for 1 h (unstable_cache, tag "jobs"). The app clears the cache when a job changes through the app, but changes made straight in the database (migrations, SQL, the daily ingest on GitHub Actions) don't.
+- Fix (queued, item 11): a secured revalidate endpoint that ingest calls after each run.
+- Lesson: "Caching is a contract: every path that writes data must also invalidate the cache, not just the app's own forms."
+
+### 7.11 UI audit by using it as a seeker
+- Filters existed (role, territory, workplace, founding, salary shown, company) but on mobile they sat behind an icon with no selected state, no result count and no clear-all, so they felt missing. There was no sort and no "posted within" filter.
+- Lesson: "A feature that users can't find doesn't exist. I audited as a job seeker on a phone, not as the builder."
+
+### 7.12 No confirmation when closing a role
+- Symptom: Close on the dashboard acted immediately, with no confirm and no feedback.
+- Why: the plan specified features and security in detail, but never set a UX bar (feedback, confirmations, empty states, forms). Claude Code built the minimum each feature needed.
+- Fix: docs/UX_STANDARD.md, a written bar every page must meet, checked by the design-critic agent and /ship-check. The UX pass is split into three tasks by page group.
+- Lesson: "AI builds exactly what you specify. I specified the what and the security but not the quality bar for the experience. Now the bar is written down and tested."
+
+### 7.9 Feed cache did not see changes made outside the app
+- Symptom: after migration 0006 moved the "TEST" job to pending, it stayed on the public feed.
+- Why: the feed reads through `unstable_cache` (tag "jobs", 1 h). Only app actions cleared it, so ingest, migrations and SQL waited up to an hour.
+- Fix: `POST /api/revalidate` (secret in a header, constant-time compare, 30/h rate limit before the secret check, bare 401 otherwise, no GET). Route handlers cannot call `updateTag`, so it uses `revalidateTag("jobs", { expire: 0 })` (expires at once; the default "max" profile serves stale first) plus `revalidatePath`. `scripts/ingest.ts` calls it at the end of every run and only warns if it fails, so a site hiccup never fails the ingest.
+- Checked locally: GET 405, no header 401, wrong secret 401, secret in the query string 401, correct header 200.
+- Lesson: "A cache needs an invalidation path for every writer, not just the one you thought of first."
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -114,3 +144,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P5-c: docs for the SMTP move. Status: queued (#8).
 - P5-d: Publish button bug + Playwright test. Result: pushed a092b0e. Claude Code also added the app-layer free-mail fix.
 - P5-e: free-mail security fix (migration 0006). Prompt: "FIX_QUEUE item 2: write 0006_freemail.sql (is_free_email_domain, poster_owns_domain false for free-mail, companies reject free-mail domains, cleanup without deletes), test 05, do NOT apply, tell me the command, journal + tick, commit and push." Result: written and tested locally, not applied (commit below in git log).
+- P5-f: FIX_QUEUE #11, secured /api/revalidate + ingest call. Prompt: "Secured POST /api/revalidate (secret header, constant-time compare, rate limited), ingest calls it at the end of every run, workflow passes the secret, env example, SECURITY.md, journal; tell me where to put the secret, do not generate it." Result: pushed (see git log); needs the secret set in Vercel and GitHub.

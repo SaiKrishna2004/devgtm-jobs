@@ -50,3 +50,6 @@ Do not read the other docs unless the task needs them. Keep context small: we ar
 - Prefer editing existing files over creating new ones. No placeholder lorem ipsum in shipped UI.
 - When done with a phase, update the checkbox in `docs/PLAN.md` and write one line in `docs/BUILD_LOG.md`
   (what was built, any decision made and why). This log feeds the "How you built it" part of the review.
+
+## Journal rule (always)
+After every task, before committing: add an entry to docs/BUILD_JOURNAL.md (What happened, Why, Fix, Lesson) and a line in its Prompt log. Tick the item in docs/FIX_QUEUE.md. Never start a task that is not in FIX_QUEUE.md.

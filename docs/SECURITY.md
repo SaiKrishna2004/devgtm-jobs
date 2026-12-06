@@ -61,6 +61,16 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - Applications and resumes are deleted after 180 days (`purge_old_data`, run by the daily job).
 - Unsubscribe is one click and permanent. Companies can ask to be removed. `/privacy` says all of this in plain words.
 
+## 10b. Cache refresh endpoint
+- `POST /api/revalidate` expires the cached feed and job pages. The daily ingest calls it after every run, so changes
+  made outside the app (ingest, migrations, SQL) show up at once instead of after the 1 h cache.
+- POST only (GET returns 405). The secret travels only in the `x-revalidate-secret` header, never in the URL, and is never logged.
+- Compared in constant time (both sides SHA-256 hashed, then `timingSafeEqual`). Missing or wrong secret, or no
+  `REVALIDATE_SECRET` configured: a bare `401 {"ok":false}` with no detail (fails closed).
+- Rate limited before the secret is checked: 30 requests/hour per salted IP hash via `check_rate_limit`, so guessing is capped.
+- The worst a caller with the secret can do is make the next visitors wait for a fresh read. Nothing is written.
+- Secret lives only in Vercel (server env) and GitHub Actions secrets. Never `NEXT_PUBLIC_`.
+
 ## 11. Operations
 - The daily job fails loudly (GitHub emails the owner) if more than 30% of boards fail or a run finds 0 live jobs.
 - Supabase Security Advisor run before launch, all warnings fixed or explained.
