@@ -283,7 +283,7 @@
       "domain": "firecrawl.dev",
       "website": "https://firecrawl.dev",
       "category": "Data APIs",
-      "github_org": "mendableai",
+      "github_org": "firecrawl",
       "docs_url": "https://docs.firecrawl.dev",
       "one_liner": "Turn websites into LLM-ready data",
       "ats": "auto",

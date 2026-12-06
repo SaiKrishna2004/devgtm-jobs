@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T16:45:48.303Z",
+  "generated_at": "2026-12-06T17:04:51.920Z",
   "companies": [
     {
       "name": "Supabase",
@@ -15,7 +15,7 @@
       "live_jobs_total": 83,
       "github_stars": 115928,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:01.726Z"
+      "verified_at": "2026-12-06T17:03:00.806Z"
     },
     {
       "name": "Vercel",
@@ -31,7 +31,7 @@
       "live_jobs_total": 81,
       "github_stars": 143974,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:04.303Z"
+      "verified_at": "2026-12-06T17:03:03.261Z"
     },
     {
       "name": "ClickHouse",
@@ -45,9 +45,9 @@
       "ats": "ashby",
       "ats_slug": "clickhouse",
       "live_jobs_total": 215,
-      "github_stars": 51400,
+      "github_stars": 51401,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:06.891Z"
+      "verified_at": "2026-12-06T17:03:06.319Z"
     },
     {
       "name": "Temporal",
@@ -63,7 +63,7 @@
       "live_jobs_total": 96,
       "github_stars": 24900,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:09.768Z"
+      "verified_at": "2026-12-06T17:03:08.868Z"
     },
     {
       "name": "CodeRabbit",
@@ -79,7 +79,7 @@
       "live_jobs_total": 61,
       "github_stars": 1816,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:11.320Z"
+      "verified_at": "2026-12-06T17:03:10.610Z"
     },
     {
       "name": "LangChain",
@@ -93,9 +93,9 @@
       "ats": "ashby",
       "ats_slug": "langchain",
       "live_jobs_total": 103,
-      "github_stars": 150447,
+      "github_stars": 150448,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:13.653Z"
+      "verified_at": "2026-12-06T17:03:13.069Z"
     },
     {
       "name": "Replit",
@@ -111,7 +111,7 @@
       "live_jobs_total": 38,
       "github_stars": 2729,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:16.108Z"
+      "verified_at": "2026-12-06T17:03:15.934Z"
     },
     {
       "name": "Modal",
@@ -127,7 +127,7 @@
       "live_jobs_total": 54,
       "github_stars": 1300,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:18.631Z"
+      "verified_at": "2026-12-06T17:03:18.534Z"
     },
     {
       "name": "LiveKit",
@@ -143,7 +143,7 @@
       "live_jobs_total": 30,
       "github_stars": 22543,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:20.928Z"
+      "verified_at": "2026-12-06T17:03:21.178Z"
     },
     {
       "name": "Vapi",
@@ -159,7 +159,7 @@
       "live_jobs_total": 5,
       "github_stars": 129,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:22.861Z"
+      "verified_at": "2026-12-06T17:03:23.650Z"
     },
     {
       "name": "Exa",
@@ -175,7 +175,7 @@
       "live_jobs_total": 78,
       "github_stars": 5304,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:25.226Z"
+      "verified_at": "2026-12-06T17:03:25.987Z"
     },
     {
       "name": "n8n",
@@ -189,9 +189,9 @@
       "ats": "ashby",
       "ats_slug": "n8n",
       "live_jobs_total": 87,
-      "github_stars": 213296,
+      "github_stars": 213298,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:27.064Z"
+      "verified_at": "2026-12-06T17:03:27.833Z"
     },
     {
       "name": "Linear",
@@ -207,7 +207,7 @@
       "live_jobs_total": 30,
       "github_stars": 1698,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:28.601Z"
+      "verified_at": "2026-12-06T17:03:29.331Z"
     },
     {
       "name": "Resend",
@@ -223,7 +223,7 @@
       "live_jobs_total": 8,
       "github_stars": 20040,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:30.963Z"
+      "verified_at": "2026-12-06T17:03:31.815Z"
     },
     {
       "name": "Railway",
@@ -239,7 +239,7 @@
       "live_jobs_total": 7,
       "github_stars": 3561,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:32.797Z"
+      "verified_at": "2026-12-06T17:03:33.500Z"
     },
     {
       "name": "Browserbase",
@@ -255,7 +255,7 @@
       "live_jobs_total": 16,
       "github_stars": 26272,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:34.874Z"
+      "verified_at": "2026-12-06T17:03:36.275Z"
     },
     {
       "name": "Neon",
@@ -271,7 +271,7 @@
       "live_jobs_total": 1,
       "github_stars": 23472,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:38.271Z"
+      "verified_at": "2026-12-06T17:03:39.002Z"
     },
     {
       "name": "turbopuffer",
@@ -287,7 +287,7 @@
       "live_jobs_total": 8,
       "github_stars": 193,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:42.218Z"
+      "verified_at": "2026-12-06T17:03:43.466Z"
     },
     {
       "name": "Inngest",
@@ -303,7 +303,7 @@
       "live_jobs_total": 3,
       "github_stars": 6103,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:44.530Z"
+      "verified_at": "2026-12-06T17:03:45.575Z"
     },
     {
       "name": "Pinecone",
@@ -319,7 +319,7 @@
       "live_jobs_total": 9,
       "github_stars": 3046,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:46.730Z"
+      "verified_at": "2026-12-06T17:03:48.187Z"
     },
     {
       "name": "Weaviate",
@@ -335,7 +335,7 @@
       "live_jobs_total": 2,
       "github_stars": 16984,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:49.208Z"
+      "verified_at": "2026-12-06T17:03:51.093Z"
     },
     {
       "name": "Semgrep",
@@ -351,7 +351,7 @@
       "live_jobs_total": 14,
       "github_stars": 18217,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:52.040Z"
+      "verified_at": "2026-12-06T17:03:53.608Z"
     },
     {
       "name": "Firecrawl",
@@ -359,15 +359,15 @@
       "domain": "firecrawl.dev",
       "website": "https://firecrawl.dev",
       "category": "Data APIs",
-      "github_org": "mendableai",
+      "github_org": "firecrawl",
       "docs_url": "https://docs.firecrawl.dev",
       "one_liner": "Turn websites into LLM-ready data",
       "ats": "ashby",
       "ats_slug": "firecrawl",
       "live_jobs_total": 12,
-      "github_stars": null,
-      "checks_passed": 2,
-      "verified_at": "2026-12-06T16:44:53.077Z"
+      "github_stars": 217493,
+      "checks_passed": 3,
+      "verified_at": "2026-12-06T17:03:56.453Z"
     },
     {
       "name": "Axiom",
@@ -383,7 +383,7 @@
       "live_jobs_total": 14,
       "github_stars": 1060,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:57.485Z"
+      "verified_at": "2026-12-06T17:04:01.028Z"
     },
     {
       "name": "MotherDuck",
@@ -399,7 +399,7 @@
       "live_jobs_total": 5,
       "github_stars": 547,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:44:59.700Z"
+      "verified_at": "2026-12-06T17:04:03.072Z"
     },
     {
       "name": "Render",
@@ -415,7 +415,7 @@
       "live_jobs_total": 39,
       "github_stars": 27,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:01.200Z"
+      "verified_at": "2026-12-06T17:04:04.592Z"
     },
     {
       "name": "OpenRouter",
@@ -431,7 +431,7 @@
       "live_jobs_total": 27,
       "github_stars": 701,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:02.905Z"
+      "verified_at": "2026-12-06T17:04:06.529Z"
     },
     {
       "name": "RunPod",
@@ -447,7 +447,7 @@
       "live_jobs_total": 18,
       "github_stars": 474,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:04.819Z"
+      "verified_at": "2026-12-06T17:04:08.689Z"
     },
     {
       "name": "Unstructured",
@@ -463,7 +463,7 @@
       "live_jobs_total": 4,
       "github_stars": 15821,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:06.849Z"
+      "verified_at": "2026-12-06T17:04:10.637Z"
     },
     {
       "name": "Ollama",
@@ -477,9 +477,9 @@
       "ats": "ashby",
       "ats_slug": "ollama",
       "live_jobs_total": 6,
-      "github_stars": 189358,
+      "github_stars": 189359,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:08.002Z"
+      "verified_at": "2026-12-06T17:04:11.791Z"
     },
     {
       "name": "Warp",
@@ -493,9 +493,9 @@
       "ats": "ashby",
       "ats_slug": "warp",
       "live_jobs_total": 17,
-      "github_stars": 66220,
+      "github_stars": 66221,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:10.382Z"
+      "verified_at": "2026-12-06T17:04:13.928Z"
     },
     {
       "name": "StackBlitz",
@@ -511,7 +511,7 @@
       "live_jobs_total": 3,
       "github_stars": 16625,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:12.222Z"
+      "verified_at": "2026-12-06T17:04:15.663Z"
     },
     {
       "name": "PlanetScale",
@@ -527,7 +527,7 @@
       "live_jobs_total": 6,
       "github_stars": 1205,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:14.892Z"
+      "verified_at": "2026-12-06T17:04:18.153Z"
     },
     {
       "name": "Chainguard",
@@ -543,7 +543,7 @@
       "live_jobs_total": 102,
       "github_stars": 1716,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:17.475Z"
+      "verified_at": "2026-12-06T17:04:20.729Z"
     },
     {
       "name": "Datadog",
@@ -559,7 +559,7 @@
       "live_jobs_total": 392,
       "github_stars": 3785,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:20.224Z"
+      "verified_at": "2026-12-06T17:04:23.091Z"
     },
     {
       "name": "Cloudflare",
@@ -575,7 +575,7 @@
       "live_jobs_total": 540,
       "github_stars": 28345,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:22.926Z"
+      "verified_at": "2026-12-06T17:04:25.604Z"
     },
     {
       "name": "GitLab",
@@ -591,7 +591,7 @@
       "live_jobs_total": 231,
       "github_stars": 24578,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:24.779Z"
+      "verified_at": "2026-12-06T17:04:27.505Z"
     },
     {
       "name": "Airbyte",
@@ -607,7 +607,7 @@
       "live_jobs_total": 11,
       "github_stars": 22490,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:26.946Z"
+      "verified_at": "2026-12-06T17:04:29.666Z"
     },
     {
       "name": "Nango",
@@ -623,7 +623,7 @@
       "live_jobs_total": 3,
       "github_stars": 13392,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:29.030Z"
+      "verified_at": "2026-12-06T17:04:31.837Z"
     },
     {
       "name": "LocalStack",
@@ -639,7 +639,7 @@
       "live_jobs_total": 9,
       "github_stars": 65095,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:31.336Z"
+      "verified_at": "2026-12-06T17:04:33.917Z"
     },
     {
       "name": "Teleport",
@@ -655,7 +655,7 @@
       "live_jobs_total": 29,
       "github_stars": 21165,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:33.703Z"
+      "verified_at": "2026-12-06T17:04:36.418Z"
     },
     {
       "name": "LaunchDarkly",
@@ -671,7 +671,7 @@
       "live_jobs_total": 36,
       "github_stars": 290,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:35.937Z"
+      "verified_at": "2026-12-06T17:04:39.313Z"
     },
     {
       "name": "PostHog",
@@ -687,7 +687,7 @@
       "live_jobs_total": 10,
       "github_stars": 41401,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:38.214Z"
+      "verified_at": "2026-12-06T17:04:41.456Z"
     },
     {
       "name": "Sentry",
@@ -703,7 +703,7 @@
       "live_jobs_total": 39,
       "github_stars": 45945,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:40.759Z"
+      "verified_at": "2026-12-06T17:04:43.820Z"
     },
     {
       "name": "Grafana Labs",
@@ -719,7 +719,7 @@
       "live_jobs_total": 137,
       "github_stars": 78478,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:43.037Z"
+      "verified_at": "2026-12-06T17:04:46.380Z"
     },
     {
       "name": "Fireworks AI",
@@ -735,7 +735,7 @@
       "live_jobs_total": 104,
       "github_stars": 0,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:46.522Z"
+      "verified_at": "2026-12-06T17:04:50.054Z"
     },
     {
       "name": "Factory",
@@ -751,7 +751,7 @@
       "live_jobs_total": 71,
       "github_stars": 278,
       "checks_passed": 3,
-      "verified_at": "2026-12-06T16:45:48.002Z"
+      "verified_at": "2026-12-06T17:04:51.619Z"
     }
   ]
 }

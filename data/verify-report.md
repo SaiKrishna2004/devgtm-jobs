@@ -1,12 +1,12 @@
 # Source verification report
 
-Generated 2026-12-06T16:45:48.306Z. Rule: a live ATS board (mandatory) AND at least one dev-tool signal (GitHub org or docs site).
+Generated 2026-12-06T17:04:51.923Z. Rule: a live ATS board (mandatory) AND at least one dev-tool signal (GitHub org or docs site).
 **47 of 50 admitted.**
 
 | Company | GitHub org | Docs site | ATS board | Verdict |
 |---|---|---|---|---|
 | Supabase | ✅ 184 repos, 13358 followers | ✅ 200 | ✅ ashby (ashby:83 jobs) | PASS |
-| Vercel | ✅ 247 repos, 32556 followers | ✅ 200 | ✅ greenhouse (ashby:0 jobs, greenhouse:81 jobs) | PASS |
+| Vercel | ✅ 247 repos, 32557 followers | ✅ 200 | ✅ greenhouse (ashby:0 jobs, greenhouse:81 jobs) | PASS |
 | ClickHouse | ✅ 406 repos, 2169 followers | ✅ 200 | ✅ ashby (ashby:215 jobs) | PASS |
 | Temporal | ✅ 248 repos, 4178 followers | ✅ 200 | ✅ ashby (ashby:96 jobs) | PASS |
 | CodeRabbit | ✅ 38 repos, 4037 followers | ✅ 200 | ✅ ashby (ashby:61 jobs) | PASS |
@@ -28,7 +28,7 @@ Generated 2026-12-06T16:45:48.306Z. Rule: a live ATS board (mandatory) AND at le
 | Pinecone | ✅ 123 repos, 1851 followers | ✅ 200 | ✅ ashby (ashby:9 jobs) | PASS |
 | Weaviate | ✅ 149 repos, 1094 followers | ✅ 200 | ✅ ashby (ashby:2 jobs) | PASS |
 | Semgrep | ✅ 199 repos, 537 followers | ✅ 200 | ✅ ashby (ashby:14 jobs) | PASS |
-| Firecrawl | ❌ 0 repos, 33 followers | ✅ 200 | ✅ ashby (ashby:12 jobs) | PASS |
+| Firecrawl | ✅ 126 repos, 4148 followers | ✅ 200 | ✅ ashby (ashby:12 jobs) | PASS |
 | Graphite | ✅ 43 repos, 423 followers | ✅ 200 | ❌ none (ashby:404, greenhouse:404, lever:404) | NO-ATS |
 | Axiom | ✅ 106 repos, 392 followers | ✅ 200 | ✅ greenhouse (ashby:404, greenhouse:14 jobs) | PASS |
 | MotherDuck | ✅ 65 repos, 222 followers | ✅ 200 | ✅ ashby (ashby:5 jobs) | PASS |
@@ -52,10 +52,10 @@ Generated 2026-12-06T16:45:48.306Z. Rule: a live ATS board (mandatory) AND at le
 | PostHog | ✅ 423 repos, 2375 followers | ✅ 200 | ✅ ashby (ashby:10 jobs) | PASS |
 | Sentry | ✅ 842 repos, 3356 followers | ✅ 200 | ✅ ashby (ashby:39 jobs) | PASS |
 | Grafana Labs | ✅ 524 repos, 7868 followers | ✅ 200 | ✅ greenhouse (ashby:404, greenhouse:137 jobs) | PASS |
-| Postman | ✅ 232 repos, 4356 followers | ✅ 200 | ❌ none (ashby:404, greenhouse:404, lever:404) | NO-ATS |
+| Postman | ✅ 232 repos, 4357 followers | ✅ 200 | ❌ none (ashby:404, greenhouse:404, lever:404) | NO-ATS |
 | Fireworks AI | ✅ 2 repos, 292 followers | ✅ 200 | ✅ ashby (ashby:104 jobs) | PASS |
 | Factory | ✅ 23 repos, 650 followers | ✅ 200 | ✅ ashby (ashby:71 jobs) | PASS |
 
-Admitted with only one dev-tool signal (review): Firecrawl
+Every admitted company has both dev-tool signals.
 
 Not admitted: Stytch, Graphite, Postman
