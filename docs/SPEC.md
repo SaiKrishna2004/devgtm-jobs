@@ -37,7 +37,7 @@ pdfjs-dist (resume match, in the browser) · tsx (scripts) · server-only · Clo
      The rest of that company's matching cards collapse into one row, "+N more roles at Cloudflare", which opens the
      company's filtered list (`/?company=cloudflare`, keeping the active role family).
    - When a **company filter or a search query** is active, show everything, no cap and no collapse row.
-   - Sort: `first_seen_at` descending; ties (a whole board first seen in one run shares a timestamp) are broken by
+   - Sort: `posted_at` descending (ATS publish date; `first_seen_at` only when it is null), shown as "Posted 3d ago"; "New" dot only when posted_at is < 48h; ties (a whole board first seen in one run shares a timestamp) are broken by
      company diversity, round-robin across companies, then by `posted_at`. Reopened roles keep their original
      `first_seen_at`, so they never jump to the top as "new".
 2. **Quick match from your resume** (the HiringCafe-style shortcut, done privately): drop a PDF, it is read

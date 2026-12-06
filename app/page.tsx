@@ -32,12 +32,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   let jobIndex = 0;
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-8 sm:px-6">
-      <section className="pb-6 pt-10 sm:pt-14">
-        <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          GTM jobs at dev-tool and infra companies.
+      <section className="pb-4 pt-6 sm:pt-8">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          GTM jobs at dev-tool and infra companies
         </h1>
-        <p className="mt-3 text-muted-foreground">
-          Verified live, daily. <span className="font-mono text-foreground">{feed.total.toLocaleString("en-US")}</span> open roles{filtered ? " match" : ""}.
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Verified live, daily. <span className="font-sans tabular-nums text-foreground">{feed.total.toLocaleString("en-US")}</span> open roles{filtered ? " match" : ""}.
         </p>
       </section>
 
@@ -46,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <MobileFilters active={n}><FilterPanel f={f} feed={feed} /></MobileFilters>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[230px_1fr]">
+      <div className="mt-4 grid gap-8 lg:grid-cols-[230px_1fr]">
         <aside aria-label="Filters" className="hidden lg:block">
           <FilterPanel f={f} feed={feed} />
         </aside>

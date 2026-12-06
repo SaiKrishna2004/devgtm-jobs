@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 function Group({ title, f, field, options }: { title: string; f: Filters; field: "family" | "region" | "workplace" | "category"; options: Option[] }) {
   if (options.length === 0) return null;
   return (
-    <section aria-labelledby={`f-${field}`}>
-      <h2 id={`f-${field}`} className="mb-1.5 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</h2>
+    <section aria-labelledby={title ? `f-${field}` : undefined} aria-label={title ? undefined : "Company category"}>
+      {title && <h2 id={`f-${field}`} className="mb-1.5 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</h2>}
       <ul>
         {options.map((o) => {
           const on = f[field] === o.value;
@@ -57,14 +57,19 @@ export function FilterPanel({ f, feed }: { f: Filters; feed: Feed }) {
           Clear {n} filter{n > 1 ? "s" : ""}
         </Link>
       )}
-      <Group title="Role" f={f} field="family" options={feed.facets.family} />
-      <Group title="Territory" f={f} field="region" options={feed.facets.region} />
-      <Group title="Workplace" f={f} field="workplace" options={feed.facets.workplace} />
       <section aria-label="More">
         <Toggle label="Founding roles only" on={f.founding} count={feed.facets.founding} to={href(f, { founding: !f.founding })} />
         <Toggle label="Salary disclosed only" on={f.salary} count={feed.facets.salary} to={href(f, { salary: !f.salary })} />
       </section>
-      <Group title="Company category" f={f} field="category" options={feed.facets.category} />
+      <Group title="Role" f={f} field="family" options={feed.facets.family} />
+      <Group title="Territory" f={f} field="region" options={feed.facets.region} />
+      <Group title="Workplace" f={f} field="workplace" options={feed.facets.workplace} />
+      <details open={!!f.category} className="group">
+        <summary className="mb-1.5 cursor-pointer list-none px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Company category <span aria-hidden className="ml-1 group-open:hidden">+</span>
+        </summary>
+        <Group title="" f={f} field="category" options={feed.facets.category} />
+      </details>
     </div>
   );
 }

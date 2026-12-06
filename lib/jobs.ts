@@ -146,9 +146,12 @@ function toCards(rows: JobRow[]): Card[] {
   return cards;
 }
 
-/** first_seen_at desc; a whole board first seen in one run ties, so round-robin across companies inside a tie. */
+/** The date we show and sort by: the ATS publish date, falling back to first_seen_at only when it is missing. */
+export const shownDate = (c: { posted_at: string | null; first_seen_at: string }) => c.posted_at ?? c.first_seen_at;
+
+/** posted_at desc (fallback first_seen_at); roles posted the same day are interleaved round-robin across companies. */
 function sortCards(cards: Card[]): Card[] {
-  const bucket = (c: Card) => c.first_seen_at.slice(0, 16); // same ingest run = same minute
+  const bucket = (c: Card) => shownDate(c).slice(0, 10);
   const groups = new Map<string, Card[]>();
   for (const c of cards) {
     const k = bucket(c);
@@ -159,7 +162,7 @@ function sortCards(cards: Card[]): Card[] {
   const out: Card[] = [];
   for (const k of [...groups.keys()].sort().reverse()) {
     const perCompany = new Map<string, Card[]>();
-    for (const c of groups.get(k)!.sort((a, b) => (b.posted_at ?? "").localeCompare(a.posted_at ?? ""))) {
+    for (const c of groups.get(k)!.sort((a, b) => shownDate(b).localeCompare(shownDate(a)))) {
       const l = perCompany.get(c.company_id);
       if (l) l.push(c);
       else perCompany.set(c.company_id, [c]);
