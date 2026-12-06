@@ -1,0 +1,83 @@
+import { formatDistanceToNowStrict } from "date-fns";
+
+export const FAMILY_LABELS: Record<string, string> = {
+  sales: "Sales",
+  solutions: "Solutions & SE",
+  devrel: "DevRel & Community",
+  marketing: "Marketing & Growth",
+  revops: "RevOps & GTM Eng",
+  customer_success: "Customer Success",
+  partnerships: "Partnerships",
+};
+
+export const REGION_LABELS: Record<string, string> = {
+  north_america: "North America",
+  emea: "EMEA",
+  apac: "APAC",
+  latam: "LATAM",
+  global: "Global",
+};
+
+export const WORKPLACE_LABELS: Record<string, string> = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  onsite: "On-site",
+};
+
+const SYMBOLS: Record<string, string> = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  INR: "₹",
+  CAD: "C$",
+  AUD: "A$",
+  SGD: "S$",
+  JPY: "¥",
+};
+
+type Pay = {
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_currency: string | null;
+  salary_period: string | null;
+};
+
+export function hasSalary(p: Pay): boolean {
+  return (p.salary_min != null || p.salary_max != null) && !!p.salary_currency;
+}
+
+/** "$120k–$160k" for yearly; "$8,000–$10,000/mo", "$40–$60/hr"; "Not disclosed" when missing. */
+export function formatSalary(p: Pay): string {
+  if (!hasSalary(p)) return "Not disclosed";
+  const cur = (p.salary_currency as string).toUpperCase();
+  const sym = SYMBOLS[cur] ?? `${cur} `;
+  const period = p.salary_period ?? "year";
+  const num = (n: number) =>
+    period === "year"
+      ? `${sym}${n >= 1000 ? Math.round(n / 1000) : n}${n >= 1000 ? "k" : ""}`
+      : `${sym}${n.toLocaleString("en-US")}`;
+  const lo = p.salary_min;
+  const hi = p.salary_max;
+  const range =
+    lo != null && hi != null && lo !== hi ? `${num(lo)}–${num(hi)}` : num((lo ?? hi) as number);
+  return period === "month" ? `${range}/mo` : period === "hour" ? `${range}/hr` : range;
+}
+
+export function ago(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return "";
+  const s = formatDistanceToNowStrict(t, { addSuffix: false });
+  return s.replace(/ seconds?/, "s").replace(/ minutes?/, "m").replace(/ hours?/, "h").replace(/ days?/, "d").replace(/ months?/, "mo").replace(/ years?/, "y") + " ago";
+}
+
+export function slugify(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+}
+
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+export const REO_URL = (campaign: "header" | "inline" | "tracker") =>
+  `https://www.reo.dev/?utm_source=devgtm_jobs&utm_medium=banner&utm_campaign=${campaign}`;
+
+export const NEW_WINDOW_MS = 48 * 3600 * 1000;

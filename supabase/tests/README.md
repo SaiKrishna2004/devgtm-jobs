@@ -4,7 +4,7 @@ Proves the security and "never twice" rules on plain Postgres, before anything t
 ```bash
 createdb devgtm_test
 psql -d devgtm_test -f supabase/tests/00_local_stub.sql \
-  -f supabase/migrations/0001_init.sql -f supabase/migrations/0002_suppression.sql -f supabase/migrations/0003_niche_features.sql -f supabase/migrations/0004_security.sql
-psql -d devgtm_test -f supabase/tests/01_rls_checks.sql -f supabase/tests/02_suppression_checks.sql -f supabase/tests/03_security_checks.sql
+  -f supabase/migrations/0001_init.sql -f supabase/migrations/0002_suppression.sql -f supabase/migrations/0003_niche_features.sql -f supabase/migrations/0004_security.sql -f supabase/migrations/0005_closed_job_stub.sql
+psql -d devgtm_test -f supabase/tests/01_rls_checks.sql -f supabase/tests/02_suppression_checks.sql -f supabase/tests/03_security_checks.sql -f supabase/tests/04_closed_stub_checks.sql
 ```
 Every line that starts with `NOTICE: blocked ok` is an attack that was refused. Any `(bad)` line is a failure.

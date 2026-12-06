@@ -1,0 +1,35 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { REO_URL } from "@/lib/format";
+
+export function SiteHeader() {
+  return (
+    <>
+      <div className="border-b bg-brand-soft">
+        <p className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-2 px-4 py-2 text-[13px] sm:px-6">
+          <span>Landed your next role at a top tech company? Try Reo free to sell better.</span>
+          <a href={REO_URL("header")} target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-4">
+            Try Reo free →
+          </a>
+        </p>
+      </div>
+      <header className="border-b">
+        <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="text-[15px] font-semibold tracking-tight">DevGTM Jobs</Link>
+            <a href={REO_URL("header")} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex">
+              <span>by</span>
+              <Image src="/reo-mark.svg" alt="" width={13} height={14} />
+              <span className="font-medium">Reo.Dev</span>
+            </a>
+          </div>
+          <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
+            {/* Post a job / Sign in are added in phase 5, About / Privacy in phase 7: no links to pages that do not exist yet. */}
+            <ThemeSwitcher />
+          </nav>
+        </div>
+      </header>
+    </>
+  );
+}

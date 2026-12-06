@@ -1,0 +1,198 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ExternalLink } from "lucide-react";
+import { CompanyLogo } from "@/components/company-logo";
+import { JobRow, jobPath } from "@/components/job-row";
+import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary } from "@/lib/format";
+import { getClosedStub, getJobDetail, getRelated, type JobDetail } from "@/lib/jobs";
+import { htmlToText, sanitizeJobHtml } from "@/lib/sanitize";
+
+type Props = { params: Promise<{ slug: string }> };
+
+const idOf = (slug: string) => (UUID_RE.test(slug) ? slug.slice(0, 36).toLowerCase() : null);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = idOf((await params).slug);
+  if (!id) return { title: "Job not found", robots: { index: false } };
+  const job = await getJobDetail(id).catch(() => null);
+  if (!job) {
+    const stub = await getClosedStub(id).catch(() => null);
+    return stub
+      ? { title: `${stub.title} at ${stub.company_name} (closed)`, robots: { index: false, follow: true } }
+      : { title: "Job not found", robots: { index: false } };
+  }
+  const where = job.locations[0] ?? REGION_LABELS[job.region ?? ""] ?? "";
+  const pay = hasSalary(job) ? ` ${formatSalary(job)}.` : "";
+  const text = htmlToText(job.description_html ?? "").replace(/\s+/g, " ").slice(0, 110);
+  const description = `${job.title} at ${job.company.name}${where ? `, ${where}` : ""}.${pay} ${text}`.trim().slice(0, 158);
+  const url = jobPath(job);
+  return {
+    title: `${job.title} at ${job.company.name}`,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: `${job.title} at ${job.company.name}`, description, url, type: "website" },
+  };
+}
+
+function jsonLd(job: JobDetail, base: string) {
+  const ld: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: sanitizeJobHtml(job.description_html ?? ""),
+    datePosted: job.posted_at ?? job.first_seen_at,
+    identifier: { "@type": "PropertyValue", name: job.company.name, value: job.id },
+    hiringOrganization: {
+      "@type": "Organization",
+      name: job.company.name,
+      sameAs: job.company.website ?? `https://${job.company.domain}`,
+    },
+    directApply: false,
+  };
+  if (base) ld.url = `${base}${jobPath(job)}`;
+  if (job.locations.length) {
+    ld.jobLocation = job.locations.map((l) => ({ "@type": "Place", address: { "@type": "PostalAddress", addressLocality: l } }));
+  }
+  if (job.workplace === "remote") ld.jobLocationType = "TELECOMMUTE";
+  if (hasSalary(job) && job.salary_period) {
+    ld.baseSalary = {
+      "@type": "MonetaryAmount",
+      currency: job.salary_currency,
+      value: {
+        "@type": "QuantitativeValue",
+        ...(job.salary_min != null ? { minValue: job.salary_min } : {}),
+        ...(job.salary_max != null ? { maxValue: job.salary_max } : {}),
+        unitText: job.salary_period === "year" ? "YEAR" : job.salary_period === "month" ? "MONTH" : "HOUR",
+      },
+    };
+  }
+  // validThrough intentionally omitted: we do not know when a role closes.
+  return JSON.stringify(ld).replace(/</g, "\\u003c");
+}
+
+export default async function JobPage({ params }: Props) {
+  const id = idOf((await params).slug);
+  if (!id) notFound();
+
+  const job = await getJobDetail(id).catch(() => null);
+  if (!job) {
+    const stub = await getClosedStub(id).catch(() => null);
+    if (!stub) notFound();
+    const related = await getRelated(stub.company_id, stub.role_family).catch(() => []);
+    const now = Date.now();
+    return (
+      <main className="mx-auto max-w-[760px] px-4 py-14 sm:px-6">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Closed</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">This role has closed</h1>
+        <p className="mt-2 text-muted-foreground">
+          <span className="text-foreground">{stub.title}</span> at {stub.company_name} is no longer listed on their careers page.
+        </p>
+        {related.length > 0 && (
+          <section className="mt-10" aria-labelledby="rel">
+            <h2 id="rel" className="mb-2 text-sm font-medium">Open roles you might like</h2>
+            <ul className="divide-y divide-border/60">{related.map((c) => <JobRow key={c.id} card={c} now={now} />)}</ul>
+          </section>
+        )}
+        <Link href="/" className="mt-8 inline-block text-sm text-brand underline underline-offset-4">Browse all roles</Link>
+      </main>
+    );
+  }
+
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+  const html = sanitizeJobHtml(job.description_html ?? "");
+  const c = job.company;
+  const chips: string[] = [];
+  if (job.workplace !== "unknown") chips.push(WORKPLACE_LABELS[job.workplace]);
+  if (job.region) chips.push(REGION_LABELS[job.region]);
+  if (job.years_min != null) chips.push(`${job.years_min}+ yrs`);
+  if (job.visa_sponsorship === true) chips.push("Visa sponsorship");
+  if (job.visa_sponsorship === false) chips.push("No visa sponsorship");
+  const related = (await getRelated(c.id, job.role_family, job.dedupe_key).catch(() => [])).slice(0, 3);
+  const now = Date.now();
+
+  return (
+    <main className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(job, base) }} />
+      <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">← All roles</Link>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_300px]">
+        <article className="min-w-0">
+          <div className="flex items-start gap-4">
+            <CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} size={48} />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{job.title}</h1>
+              <p className="mt-1 text-muted-foreground">
+                <Link href={`/?company=${c.slug}`} className="text-foreground hover:underline">{c.name}</Link>
+                {job.locations.length > 0 && <> · {job.locations.length > 3 ? `${job.locations.slice(0, 3).join("; ")} +${job.locations.length - 3} more` : job.locations.join("; ")}</>}
+              </p>
+            </div>
+          </div>
+
+          <ul className="mt-5 flex flex-wrap gap-2 text-[13px]">
+            <li className="rounded bg-muted px-2 py-0.5">{FAMILY_LABELS[job.role_family]}</li>
+            {job.is_founding && <li className="rounded border border-brand/40 px-2 py-0.5 font-medium text-brand">Founding role</li>}
+            {chips.map((x) => <li key={x} className="rounded bg-muted px-2 py-0.5">{x}</li>)}
+            <li className="rounded bg-muted px-2 py-0.5 font-mono">{formatSalary(job)}</li>
+          </ul>
+
+          {job.locations.length > 3 && (
+            <p className="mt-4 text-sm text-muted-foreground"><span className="font-medium text-foreground">Locations:</span> {job.locations.join("; ")}</p>
+          )}
+
+          <div className="job-desc mt-8 max-w-[68ch] text-[15px] leading-7" dangerouslySetInnerHTML={{ __html: html }} />
+        </article>
+
+        <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+          {job.apply_url && (
+            <div>
+              <a
+                href={job.apply_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Apply on {c.name}&apos;s site <ExternalLink className="size-4" aria-hidden />
+              </a>
+              <p className="mt-2 text-xs text-muted-foreground">Opens {c.name}&apos;s own application form.</p>
+            </div>
+          )}
+          <p className="flex items-start gap-2 text-[13px] text-muted-foreground">
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+            <span>Verified live · checked {ago(job.last_verified_at)} · from {c.name}&apos;s careers page</span>
+          </p>
+
+          <section aria-labelledby="co" className="rounded-lg border p-4">
+            <h2 id="co" className="sr-only">About {c.name}</h2>
+            <div className="flex items-center gap-3">
+              <CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} />
+              <div className="min-w-0">
+                <p className="truncate font-medium">{c.name}</p>
+                {c.category && <p className="truncate text-xs text-muted-foreground">{c.category}</p>}
+              </div>
+            </div>
+            {c.one_liner && <p className="mt-3 text-sm text-muted-foreground">{c.one_liner}</p>}
+            <dl className="mt-3 space-y-1 text-sm">
+              {c.github_stars != null && c.github_org && (
+                <div className="flex justify-between"><dt className="text-muted-foreground">GitHub</dt>
+                  <dd><a className="hover:underline" href={`https://github.com/${c.github_org}`} target="_blank" rel="noopener noreferrer">★ <span className="font-mono">{c.github_stars.toLocaleString("en-US")}</span></a></dd></div>
+              )}
+              {c.docs_url && (
+                <div className="flex justify-between"><dt className="text-muted-foreground">Docs</dt>
+                  <dd><a className="hover:underline" href={c.docs_url} target="_blank" rel="noopener noreferrer">{c.docs_url.replace(/^https?:\/\//, "").split("/")[0]}</a></dd></div>
+              )}
+            </dl>
+            <Link href={`/?company=${c.slug}`} className="mt-3 inline-block text-sm text-brand underline underline-offset-4">All roles at {c.name}</Link>
+          </section>
+        </aside>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-14" aria-labelledby="more">
+          <h2 id="more" className="mb-2 text-sm font-medium">More open roles</h2>
+          <ul className="divide-y divide-border/60">{related.map((r) => <JobRow key={r.id} card={r} now={now} />)}</ul>
+        </section>
+      )}
+    </main>
+  );
+}
