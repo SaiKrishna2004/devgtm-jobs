@@ -6,18 +6,27 @@ export function href(f: Filters, patch: Partial<Filters> = {}): string {
   if (!("page" in patch)) n.page = 1;
   const p = new URLSearchParams();
   if (n.q) p.set("q", n.q);
-  if (n.family) p.set("family", n.family);
-  if (n.region) p.set("region", n.region);
-  if (n.workplace) p.set("workplace", n.workplace);
+  if (n.family.length) p.set("family", n.family.join(","));
+  if (n.region.length) p.set("region", n.region.join(","));
+  if (n.workplace.length) p.set("workplace", n.workplace.join(","));
+  if (n.category.length) p.set("category", n.category.join(","));
   if (n.founding) p.set("founding", "1");
   if (n.salary) p.set("salary", "1");
-  if (n.category) p.set("category", n.category);
   if (n.company) p.set("company", n.company);
+  if (n.posted) p.set("posted", n.posted);
+  if (n.sort !== "newest") p.set("sort", n.sort);
   if (n.page > 1) p.set("page", String(n.page));
   const s = p.toString();
   return s ? `/?${s}` : "/";
 }
 
+/** Everything cleared (search text included) but the chosen sort is kept. */
+export const CLEARED: Partial<Filters> = { q: "", family: [], region: [], workplace: [], category: [], company: "", posted: "", founding: false, salary: false };
+
+/** How many options are selected (shown as "Filters (2)"). The search text is visible in its own box, so it is not counted. */
 export function activeCount(f: Filters): number {
-  return [f.family, f.region, f.workplace, f.category, f.company].filter(Boolean).length + (f.founding ? 1 : 0) + (f.salary ? 1 : 0);
+  return f.family.length + f.region.length + f.workplace.length + f.category.length + (f.company ? 1 : 0) + (f.posted ? 1 : 0) + (f.founding ? 1 : 0) + (f.salary ? 1 : 0);
 }
+
+/** True when anything narrows the list (search included). */
+export const isFiltered = (f: Filters) => activeCount(f) > 0 || !!f.q;

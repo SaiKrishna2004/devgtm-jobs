@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { FilterPanel } from "@/components/filter-panel";
+import { ActiveChips } from "@/components/active-chips";
+import { FilterControls } from "@/components/filter-controls";
 import { JobRow } from "@/components/job-row";
 import { MobileFilters } from "@/components/mobile-filters";
 import { ReoInline } from "@/components/reo-inline";
 import { SearchBox } from "@/components/search-box";
-import { FAMILY_LABELS, REGION_LABELS } from "@/lib/format";
+import { SortSelect } from "@/components/sort-select";
 import { getFeed, parseFilters } from "@/lib/jobs";
-import { activeCount, href } from "@/lib/url";
+import { activeCount, CLEARED, href } from "@/lib/url";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -25,9 +26,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     );
   }
   const now = Date.now();
-  const n = activeCount(f);
-  const filtered = n > 0 || !!f.q;
-  const emptyWhat = [f.family && FAMILY_LABELS[f.family], f.region && `in ${REGION_LABELS[f.region] ?? f.region}`].filter(Boolean).join(" ");
 
   let jobIndex = 0;
   return (
@@ -37,32 +35,35 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           GTM jobs at dev-tool and infra companies
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Verified live, daily. <span className="font-sans tabular-nums text-foreground">{feed.total.toLocaleString("en-US")}</span> open roles{filtered ? " match" : ""}.
+          Verified live, daily.
         </p>
       </section>
 
-      <div className="flex gap-2">
-        <div className="flex-1"><Suspense fallback={<div className="h-11 rounded-lg border" />}><SearchBox initial={f.q} /></Suspense></div>
-        <MobileFilters active={n}><FilterPanel f={f} feed={feed} /></MobileFilters>
+      <div className="flex flex-wrap gap-2">
+        <div className="basis-full sm:basis-0 sm:flex-1"><Suspense fallback={<div className="h-11 rounded-lg border" />}><SearchBox initial={f.q} /></Suspense></div>
+        <div className="flex-1 sm:flex-none"><SortSelect f={f} /></div>
+        <MobileFilters f={f} facets={feed.facets} total={feed.total} />
       </div>
 
       <div className="mt-3 grid gap-8 sm:mt-4 lg:grid-cols-[230px_1fr]">
         <aside aria-label="Filters" className="hidden lg:block">
-          <FilterPanel f={f} feed={feed} />
+          <FilterControls f={f} facets={feed.facets} idPrefix="d" showClear />
         </aside>
 
         <section aria-label="Jobs" className="min-w-0">
-          {f.company && feed.companyName && (
-            <p className="mb-3 px-3 text-sm text-muted-foreground">
-              All roles at <span className="font-medium text-foreground">{feed.companyName}</span> ·{" "}
-              <Link href={href(f, { company: "" })} className="text-brand underline underline-offset-4">Show all companies</Link>
+          <div className="mb-3 space-y-2">
+            <p aria-live="polite" data-testid="count" className="text-sm text-muted-foreground">
+              <span className="font-medium tabular-nums text-foreground">{feed.total.toLocaleString("en-US")}</span> role{feed.total === 1 ? "" : "s"}
             </p>
-          )}
+            <ActiveChips f={f} companyName={feed.companyName} />
+          </div>
           {feed.items.length === 0 ? (
-            <div className="rounded-lg border border-dashed px-6 py-16 text-center">
-              <h2 className="text-base font-medium">{emptyWhat ? `No ${emptyWhat} roles today` : "No roles match"}</h2>
+            <div className="rounded-lg border border-dashed border-border/60 px-6 py-12 text-center">
+              <h2 className="text-base font-medium">{f.q && activeCount(f) === 0 ? `No roles match “${f.q}”` : "No roles match these filters"}</h2>
               <p className="mt-1 text-sm text-muted-foreground">Try a broader search, or clear a filter. New roles are checked every day.</p>
-              <Link href="/" className="mt-4 inline-block text-sm text-brand underline underline-offset-4">Clear everything</Link>
+              <Link href={href(f, CLEARED)} className="mt-5 inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                Clear filters
+              </Link>
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
@@ -90,11 +91,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           {feed.pages > 1 && (
             <nav aria-label="Pagination" className="mt-8 flex items-center justify-between text-sm">
               {feed.page > 1 ? (
-                <Link rel="prev" href={href(f, { page: feed.page - 1 })} className="rounded-md border px-3 py-2 hover:bg-accent">← Previous</Link>
+                <Link rel="prev" href={href(f, { page: feed.page - 1 })} className="inline-flex min-h-11 items-center rounded-md border px-4 hover:bg-accent">← Previous</Link>
               ) : <span />}
               <span className="font-mono text-xs text-muted-foreground">Page {feed.page} of {feed.pages}</span>
               {feed.page < feed.pages ? (
-                <Link rel="next" href={href(f, { page: feed.page + 1 })} className="rounded-md border px-3 py-2 hover:bg-accent">Next →</Link>
+                <Link rel="next" href={href(f, { page: feed.page + 1 })} className="inline-flex min-h-11 items-center rounded-md border px-4 hover:bg-accent">Next →</Link>
               ) : <span />}
             </nav>
           )}

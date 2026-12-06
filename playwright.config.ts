@@ -7,7 +7,11 @@ export default defineConfig({
   timeout: 60_000,
   workers: 1,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}`, ...devices["iPhone 13"], trace: "retain-on-failure" },
+  use: { baseURL: `http://localhost:${PORT}`, navigationTimeout: 60_000, trace: "retain-on-failure" },
+  projects: [
+    { name: "iphone", use: { ...devices["iPhone 13"] } },
+    { name: "desktop", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } }, testMatch: /feed\.spec/ },
+  ],
   webServer: {
     command: `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,

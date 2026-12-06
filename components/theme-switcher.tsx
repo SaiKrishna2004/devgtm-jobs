@@ -30,7 +30,7 @@ const ThemeSwitcher = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size={"sm"}>
+        <Button variant="ghost" size={"sm"} className="h-11 min-w-11 sm:h-8 sm:min-w-0">
           {theme === "light" ? (
             <Sun
               key="light"

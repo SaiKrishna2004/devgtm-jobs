@@ -20,7 +20,7 @@ Rules
 - [ ] 10. Housekeeping: commit CLAUDE.md (journal rule added by Sai/Claude chat). Set `search_path` on is_free_email_domain() so Security Advisor doesn't flag it (in the next migration).
 
 - [x] 11. (code pushed; needs REVALIDATE_SECRET in Vercel + GitHub, then redeploy) CACHE: the feed only refreshes when a job is changed through the app. Changes made outside it (daily ingest, migrations, SQL) wait up to 1 h. Seen live: "TEST" still on the feed after 0006 made it pending. Fix: secured POST /api/revalidate (secret header, constant-time compare, rate limited) called by ingest at the end of every run.
-- [ ] 12. UX pass against docs/UX_STANDARD.md (one task per section, in order: A+B feed, then D+E+F login/post/dashboard incl. confirm on close, then C job page). Covers items 3-7:
+- [ ] 12. UX pass against docs/UX_STANDARD.md (one task per section, in order: A+B feed, then D+E+F login/post/dashboard incl. confirm on close, then C job page). PART 1 (feed, A+B) DONE: sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header. Remaining: D+E+F, then C; also forms (required *) and login spam line. Covers items 3-7:
   - Sort: Newest (default), Highest salary, Company A-Z, in the URL (?sort=).
   - Posted-within filter: 24 h / 7 days / 30 days / any.
   - Mobile filter sheet: real checkboxes or toggles with a selected state, a sticky "Show N roles" button, "Clear all".
@@ -28,6 +28,8 @@ Rules
   - Empty state with a "Clear filters" button.
   - Header on mobile: one line (from item 6).
   - Required * / (optional) on all forms (item 3). Login: spam folder line (item 7).
+
+- [x] 13. Workflows: bump actions/checkout and actions/setup-node to v5 (GitHub warns Node 20 actions are deprecated). Small, do with the next task.
 
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match

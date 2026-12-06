@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 
 /** Search stored in ?q=. Pressing "/" focuses it. Debounced so typing feels instant without a request per key. */
 export function SearchBox({ initial }: { initial: string }) {
   const router = useRouter();
-  const sp = useSearchParams();
   const [v, setV] = useState(initial);
   const ref = useRef<HTMLInputElement>(null);
-  const first = useRef(true);
 
   useEffect(() => setV(initial), [initial]);
 
@@ -26,12 +24,12 @@ export function SearchBox({ initial }: { initial: string }) {
   }, []);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    // Nothing to do when the box already matches the URL (first render, React strict-mode re-run, or the URL
+    // changed under us, e.g. a chip removed the search). This also stops a stale timer from undoing a filter click.
+    if (v.trim() === initial) return;
     const id = setTimeout(() => {
-      const p = new URLSearchParams(sp.toString());
+      // Read the URL at fire time, not a render-time copy, so filters picked in the last 250 ms are kept.
+      const p = new URLSearchParams(window.location.search);
       if (v.trim()) p.set("q", v.trim());
       else p.delete("q");
       p.delete("page");
@@ -39,8 +37,7 @@ export function SearchBox({ initial }: { initial: string }) {
       router.replace(s ? `/?${s}` : "/", { scroll: false });
     }, 250);
     return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v]);
+  }, [v, initial, router]);
 
   return (
     <form role="search" onSubmit={(e) => e.preventDefault()} className="relative">

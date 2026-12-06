@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createClient as createAnon } from "@supabase/supabase-js";
+import { POSTED_LABELS, parsePosted, parseSort, sortByCompany, sortBySalary, withinPosted, type Posted, type Sort } from "@/lib/feed-sort";
 import { hasSalary, splitLocations, FAMILY_LABELS, REGION_LABELS, WORKPLACE_LABELS } from "@/lib/format";
 
 /** Anon-key, cookie-free client: reads are public and cacheable (data changes once a day). */
@@ -84,41 +85,51 @@ export const getLiveJobs = unstable_cache(
 // ---------------------------------------------------------------------------
 export type Filters = {
   q: string;
-  family: string;
-  region: string;
-  workplace: string;
+  family: string[];
+  region: string[];
+  workplace: string[];
   founding: boolean;
   salary: boolean;
-  category: string;
+  category: string[];
   company: string;
+  posted: Posted;
+  sort: Sort;
   page: number;
 };
 
-type Facet = "family" | "region" | "workplace" | "category" | "company";
+type Facet = "family" | "region" | "workplace" | "category" | "company" | "posted";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+/** "?family=sales,devrel" -> ["sales","devrel"] (a repeated param works too). Capped so a URL cannot blow up the work done. */
+const many = (v: string | string[] | undefined): string[] => {
+  const raw = Array.isArray(v) ? v.join(",") : (v ?? "");
+  return [...new Set(raw.split(",").map((x) => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
+};
 
 export function parseFilters(sp: Record<string, string | string[] | undefined>): Filters {
   const page = parseInt(one(sp.page), 10);
   return {
     q: one(sp.q).trim().slice(0, 100),
-    family: one(sp.family).slice(0, 30),
-    region: one(sp.region).slice(0, 30),
-    workplace: one(sp.workplace).slice(0, 30),
+    family: many(sp.family),
+    region: many(sp.region),
+    workplace: many(sp.workplace),
     founding: one(sp.founding) === "1",
     salary: one(sp.salary) === "1",
-    category: one(sp.category).slice(0, 60),
+    category: many(sp.category),
     company: one(sp.company).slice(0, 60),
+    posted: parsePosted(one(sp.posted)),
+    sort: parseSort(one(sp.sort)),
     page: Number.isFinite(page) && page > 0 ? Math.min(page, 500) : 1,
   };
 }
 
-function matches(j: JobRow, f: Filters, skip?: Facet | "founding" | "salary"): boolean {
-  if (skip !== "family" && f.family && j.role_family !== f.family) return false;
-  if (skip !== "region" && f.region && j.region !== f.region) return false;
-  if (skip !== "workplace" && f.workplace && j.workplace !== f.workplace) return false;
-  if (skip !== "category" && f.category && j.company.category !== f.category) return false;
+function matches(j: JobRow, f: Filters, now: number, skip?: Facet | "founding" | "salary"): boolean {
+  if (skip !== "family" && f.family.length && !f.family.includes(j.role_family)) return false;
+  if (skip !== "region" && f.region.length && !(j.region && f.region.includes(j.region))) return false;
+  if (skip !== "workplace" && f.workplace.length && !f.workplace.includes(j.workplace)) return false;
+  if (skip !== "category" && f.category.length && !(j.company.category && f.category.includes(j.company.category))) return false;
   if (skip !== "company" && f.company && j.company.slug !== f.company) return false;
+  if (skip !== "posted" && !withinPosted(j, f.posted, now)) return false;
   if (skip !== "founding" && f.founding && !j.is_founding) return false;
   if (skip !== "salary" && f.salary && !hasSalary(j)) return false;
   if (f.q) {
@@ -193,7 +204,7 @@ export type Feed = {
   page: number;
   pages: number;
   total: number;
-  facets: { family: Option[]; region: Option[]; workplace: Option[]; category: Option[]; founding: number; salary: number };
+  facets: { family: Option[]; region: Option[]; workplace: Option[]; category: Option[]; posted: Option[]; founding: number; salary: number };
   companyName: string | null;
 };
 
@@ -214,10 +225,11 @@ function countBy(rows: JobRow[], key: (j: JobRow) => string | null | undefined):
 
 export async function getFeed(f: Filters): Promise<Feed> {
   const all = await getLiveJobs();
+  const now = Date.now();
 
   // Facet counts: each facet is counted with every OTHER filter applied, all in this one pass.
   const opts = (facet: Facet, key: (j: JobRow) => string | null | undefined, labels: (v: string) => string, order?: string[]): Option[] => {
-    const m = countBy(all.filter((j) => matches(j, f, facet)), key);
+    const m = countBy(all.filter((j) => matches(j, f, now, facet)), key);
     const list = [...m.entries()].map(([value, count]) => ({ value, label: labels(value), count }));
     if (order) list.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value));
     else list.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
@@ -228,12 +240,21 @@ export async function getFeed(f: Filters): Promise<Feed> {
     region: opts("region", (j) => j.region, (v) => REGION_LABELS[v] ?? v, Object.keys(REGION_LABELS)),
     workplace: opts("workplace", (j) => (j.workplace === "unknown" ? null : j.workplace), (v) => WORKPLACE_LABELS[v] ?? v, Object.keys(WORKPLACE_LABELS)),
     category: opts("category", (j) => j.company.category, (v) => v),
-    founding: toCards(all.filter((j) => matches(j, f, "founding") && j.is_founding)).length,
-    salary: toCards(all.filter((j) => matches(j, f, "salary") && hasSalary(j))).length,
+    posted: (["24h", "7d", "30d"] as const).map((w) => ({
+      value: w,
+      label: POSTED_LABELS[w],
+      count: toCards(all.filter((j) => matches(j, f, now, "posted") && withinPosted(j, w, now))).length,
+    })),
+    founding: toCards(all.filter((j) => matches(j, f, now, "founding") && j.is_founding)).length,
+    salary: toCards(all.filter((j) => matches(j, f, now, "salary") && hasSalary(j))).length,
   };
 
-  const cards = sortCards(toCards(all.filter((j) => matches(j, f))));
-  const noCap = !!f.company || !!f.q;
+  const matched = toCards(all.filter((j) => matches(j, f, now)));
+  const cards = f.sort === "salary" ? sortBySalary(matched) : f.sort === "company" ? sortByCompany(matched) : sortCards(matched);
+  // The "max 2 cards per company" rule exists so one company cannot own a NEWEST feed. For Highest salary and
+  // Company A-Z the user asked for that exact ordering, and collapsing would hide the top-paid roles (or break A-Z
+  // runs into "+N more" rows), so the cap applies to Newest only.
+  const noCap = !!f.company || !!f.q || f.sort !== "newest";
 
   const pages: FeedItem[][] = [[]];
   if (noCap) {

@@ -128,12 +128,23 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Fix: docs/UX_STANDARD.md, a written bar every page must meet, checked by the design-critic agent and /ship-check. The UX pass is split into three tasks by page group.
 - Lesson: "AI builds exactly what you specify. I specified the what and the security but not the quality bar for the experience. Now the bar is written down and tested."
 
-### 7.9 Feed cache did not see changes made outside the app
+### 7.13 Fix for 7.10: secured /api/revalidate (Feed cache did not see changes made outside the app)
 - Symptom: after migration 0006 moved the "TEST" job to pending, it stayed on the public feed.
 - Why: the feed reads through `unstable_cache` (tag "jobs", 1 h). Only app actions cleared it, so ingest, migrations and SQL waited up to an hour.
 - Fix: `POST /api/revalidate` (secret in a header, constant-time compare, 30/h rate limit before the secret check, bare 401 otherwise, no GET). Route handlers cannot call `updateTag`, so it uses `revalidateTag("jobs", { expire: 0 })` (expires at once; the default "max" profile serves stale first) plus `revalidatePath`. `scripts/ingest.ts` calls it at the end of every run and only warns if it fails, so a site hiccup never fails the ingest.
 - Checked locally: GET 405, no header 401, wrong secret 401, secret in the query string 401, correct header 200.
 - Lesson: "A cache needs an invalidation path for every writer, not just the one you thought of first."
+
+- Setup gap found: the workflow read vars.SITE_URL, but that GitHub Actions variable was never created. It was harmless until now. Added SITE_URL as a repository variable (not a secret: it's public).
+
+- Verified live (7 Dec, ingest run #2 on GitHub, ingest_runs id 8): "Site cache refreshed". 45 boards, 2,900 listings, 1,400 GTM kept, 1,500 rejected by the title classifier, 0 by the apply-URL check, 0 errors. Setup steps: REVALIDATE_SECRET in Vercel (sensitive) and GitHub secrets, SITE_URL as a GitHub variable, redeploy.
+
+### 7.10 Feed UX pass (UX_STANDARD A+B)
+- Built: sort (Newest / Highest salary / Company A-Z, `?sort=`), Posted within (`?posted=`), multi-select checkbox filters with counts (`?family=sales,devrel`), a "Filters (n)" bottom sheet with a live "Show N roles" button, removable chips + Clear all, "N roles" count, empty state with Clear filters, one-line mobile header. Workflows moved to checkout/setup-node v5 (item 13).
+- Decisions: the 2-cards-per-company cap applies to Newest only (for salary and A-Z the user asked for that exact order, and collapsing would hide the top-paid roles). Highest salary orders by yearly pay in USD using rough fixed rates (ordering only, never shown). Filters and sort use `router.push`, so Back steps through them.
+- Bugs found by the Playwright run: (1) WebKit toggled a Radix checkbox twice when it sat inside its label, so a click cleared itself; fixed by stopping the checkbox click from reaching the label. (2) Defining a component inside a component remounted every checkbox on each render. (3) The search box kept a render-time copy of the URL and a 250 ms timer, so a filter clicked just after loading got reset to "/"; it now reads the URL when the timer fires and does nothing when the box already matches the URL.
+- Design-critic findings fixed: sheet Clear all is now a 44 px button and appears once, desktop sidebar has a "Filters / Clear all" header, chips scroll in one row on mobile and align with the list, empty-state copy for a search-only miss, radio accent colour, nav contrast. Not done: shorter mobile job rows and a slimmer mobile Reo banner (job-row and banner are outside this task), and keeping zero-count sections visible.
+- Lesson: "Test the interaction, not the render. Three of these bugs only showed up when a real browser clicked twice in a row."
 
 ---
 
@@ -145,3 +156,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P5-d: Publish button bug + Playwright test. Result: pushed a092b0e. Claude Code also added the app-layer free-mail fix.
 - P5-e: free-mail security fix (migration 0006). Prompt: "FIX_QUEUE item 2: write 0006_freemail.sql (is_free_email_domain, poster_owns_domain false for free-mail, companies reject free-mail domains, cleanup without deletes), test 05, do NOT apply, tell me the command, journal + tick, commit and push." Result: written and tested locally, not applied (commit below in git log).
 - P5-f: FIX_QUEUE #11, secured /api/revalidate + ingest call. Prompt: "Secured POST /api/revalidate (secret header, constant-time compare, rate limited), ingest calls it at the end of every run, workflow passes the secret, env example, SECURITY.md, journal; tell me where to put the secret, do not generate it." Result: pushed (see git log); needs the secret set in Vercel and GitHub.
+- P5-g: FIX_QUEUE #12 part 1 + #13. Prompt: "Feed (UX_STANDARD A and B): sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header; unit + Playwright tests; design-critic at 360/390/1280 light and dark; also bump workflows to v5." Result: pushed (see git log).
