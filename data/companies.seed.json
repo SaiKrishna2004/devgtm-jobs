@@ -190,8 +190,8 @@
       "github_org": "browserbase",
       "docs_url": "https://docs.browserbase.com",
       "one_liner": "Headless browsers for AI agents",
-      "ats": "auto",
-      "ats_slug": "browserbase"
+      "ats": "greenhouse",
+      "ats_slug": "browserbaseinc"
     },
     {
       "name": "Neon",
@@ -514,8 +514,8 @@
       "github_org": "gravitational",
       "docs_url": "https://goteleport.com/docs",
       "one_liner": "Infrastructure identity and access",
-      "ats": "auto",
-      "ats_slug": "teleport"
+      "ats": "ashby",
+      "ats_slug": "goteleport"
     },
     {
       "name": "LaunchDarkly",
@@ -586,8 +586,8 @@
       "github_org": "fw-ai",
       "docs_url": "https://docs.fireworks.ai",
       "one_liner": "Inference and fine-tuning platform",
-      "ats": "auto",
-      "ats_slug": "fireworksai"
+      "ats": "ashby",
+      "ats_slug": "fireworks"
     },
     {
       "name": "Factory",

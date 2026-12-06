@@ -14,7 +14,7 @@ against this fixed plan, one phase per fresh session. Nothing gets added that is
 |---|---|---|---|---|
 | 0 | [ ] Accounts and keys (SETUP.md) | Sai | 30 min | |
 | 1 | [x] Scaffold, deploy a blank page to Vercel | Claude Code | 1 h | 1 |
-| 2 | [ ] Run migrations, types, verify the 50 companies | Sai + Claude Code | 45 min | 1 |
+| 2 | [x] Run migrations, types, verify the 50 companies | Sai + Claude Code | 45 min | 1 |
 | 3 | [ ] Ingest + classifier + fact extraction + tests, GitHub Action, first real run | Claude Code | 2.5 h | 1-2 |
 | 4 | [ ] Browse, filters, job page, company block, Reo banner, design pass | Claude Code | 3 h | 2 |
 | 5 | [ ] Auth, employer posting + dashboard, in-app apply | Claude Code | 2 h | 3 |

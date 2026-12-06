@@ -6,6 +6,7 @@
     "start": "next start",
     "lint": "eslint .",
     "verify-sources": "tsx scripts/verify-sources.ts",
+    "upsert-companies": "tsx scripts/upsert-companies.ts",
     "ingest": "tsx scripts/ingest.ts",
     "typecheck": "tsc --noEmit"
   },

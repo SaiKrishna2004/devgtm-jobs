@@ -17,10 +17,11 @@ data/companies.seed.json  --(npm run verify-sources)-->  data/companies.verified
 
 ## Five layers of accuracy (this is the answer to "how do you check this")
 **Layer 1: Is this a genuine dev-tool or infra company?** (`scripts/verify-sources.ts`, run on demand)
-A company is admitted only if it passes the curated list AND at least 2 of 3 automated checks:
+A company is admitted only if it is on the curated list AND has a **live ATS board (mandatory, because that is
+where jobs come from) PLUS at least one dev-tool signal** (GitHub org or docs site). Checks:
 - GitHub org exists (`api.github.com/orgs/<org>`), record public repos and followers
 - Docs site responds 200 (`docs_url`), a strong sign the product is built for developers
-- ATS board is live: the slug returns jobs on Ashby, Greenhouse or Lever (auto-detected)
+- ATS board is live (mandatory): the slug returns jobs on Ashby, Greenhouse or Lever (auto-detected)
 Output: `data/companies.verified.json` plus `data/verify-report.md` (pass/fail per check, kept in git as proof).
 
 **Layer 2: Is the job real and live?**
