@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/form-error";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ export function LoginForm({ next }: { next: string }) {
         <Input id="email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@company.com" />
       </div>
       <TurnstileWidget resetKey={state.n ?? 0} />
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      <FormError error={state.error} n={state.n} />
       <Button type="submit" disabled={pending} className="w-full">{pending ? "Sending…" : "Email me a sign-in link"}</Button>
     </form>
   );

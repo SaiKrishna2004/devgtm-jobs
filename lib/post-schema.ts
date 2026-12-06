@@ -29,16 +29,23 @@ export const companySchema = z.object({
     .trim()
     .toLowerCase()
     .transform((d) => d.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""))
-    .pipe(z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Enter a domain like acme.dev").max(100)),
+    .pipe(z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Enter a domain like acme.dev").max(100))
+    .refine((d) => !FREE_MAIL.has(d), "Use your company's own domain, not a personal email provider"),
   website: z.string().trim().max(200).optional().or(z.literal("").transform(() => undefined)),
 });
 
-export const FREE_MAIL = new Set(["gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "icloud.com", "proton.me", "protonmail.com", "live.com", "aol.com", "me.com"]);
+/** Personal mailbox providers. Nobody "owns" these domains: never match them to a company, never accept them as one. */
+export const FREE_MAIL = new Set([
+  "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com", "ymail.com", "icloud.com", "me.com",
+  "mac.com", "proton.me", "protonmail.com", "pm.me", "aol.com", "gmx.com", "gmx.net", "mail.com", "zoho.com", "yandex.com", "hey.com",
+  "fastmail.com", "tutanota.com", "qq.com", "163.com", "126.com", "naver.com",
+]);
+export const isFreeMailDomain = (d: string) => FREE_MAIL.has(d.toLowerCase());
 
 /** Parent domains of an email domain, most specific first: a.b.com -> [a.b.com, b.com]. Never a bare TLD. */
 export function domainCandidates(domain: string): string[] {
   const parts = domain.toLowerCase().split(".");
   const out: string[] = [];
   for (let i = 0; i <= parts.length - 2; i++) out.push(parts.slice(i).join("."));
-  return out;
+  return out.filter((d) => !FREE_MAIL.has(d));
 }

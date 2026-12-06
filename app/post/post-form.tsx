@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { FormError } from "@/components/form-error";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,9 +18,13 @@ export function PostForm({ companies, emailDomain }: { companies: CompanyChoice[
   const [state, action, pending] = useActionState<PostState, FormData>(submitJob, {});
   const v = state.fields ?? {};
   const matched = companies.find((c) => c.verified);
+  const intent = useRef<HTMLInputElement>(null);
 
+  // React 19 resets a form after every action and select defaults do not follow defaultValue, which blanked
+  // role_family / workplace after Preview. Remounting on each result restores every field from state.fields.
   return (
-    <form action={action} className="space-y-5">
+    <form key={state.n ?? 0} action={action} noValidate className="space-y-5" data-testid="post-form">
+      <input ref={intent} type="hidden" name="intent" defaultValue="preview" />
       {/* Company */}
       {companies.length > 0 ? (
         <div className="space-y-1.5">
@@ -86,10 +91,10 @@ export function PostForm({ companies, emailDomain }: { companies: CompanyChoice[
         </section>
       )}
 
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      <FormError error={state.error} n={state.n} />
       <div className="flex gap-3">
-        <Button type="submit" name="intent" value="preview" variant="outline" disabled={pending}>Preview</Button>
-        {state.preview && <Button type="submit" name="intent" value="publish" disabled={pending}>{pending ? "Publishing…" : "Publish"}</Button>}
+        <Button type="submit" variant="outline" disabled={pending} onClick={() => { if (intent.current) intent.current.value = "preview"; }}>Preview</Button>
+        {state.preview && <Button type="submit" disabled={pending} onClick={() => { if (intent.current) intent.current.value = "publish"; }}>{pending ? "Publishing…" : "Publish"}</Button>}
       </div>
     </form>
   );

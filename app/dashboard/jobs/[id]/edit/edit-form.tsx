@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +15,7 @@ export function EditForm({ id, initial }: { id: string; initial: Record<string, 
   const [state, action, pending] = useActionState(updateJob, {});
   const v = state.fields ?? initial;
   return (
-    <form action={action} className="space-y-5">
+    <form key={state.n ?? 0} action={action} noValidate className="space-y-5">
       <input type="hidden" name="id" value={id} />
       <div className="space-y-1.5"><Label htmlFor="title">Job title</Label><Input id="title" name="title" required minLength={3} maxLength={140} defaultValue={v.title} /></div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -34,7 +35,7 @@ export function EditForm({ id, initial }: { id: string; initial: Record<string, 
         <textarea id="description" name="description" required minLength={50} maxLength={12000} rows={14} defaultValue={v.description}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
         <p className="text-xs text-muted-foreground">Plain text. Blank line = new paragraph, &quot;- &quot; = bullet, &quot;## &quot; = heading.</p></div>
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      <FormError error={state.error} n={state.n} />
       <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</Button>
     </form>
   );

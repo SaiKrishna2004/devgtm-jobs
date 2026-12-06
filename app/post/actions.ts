@@ -6,7 +6,7 @@ import { extractFounding, extractRegion, extractSalary, extractVisa, extractYear
 import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
 import { slugify } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
-import { companySchema, domainCandidates, jobSchema } from "@/lib/post-schema";
+import { companySchema, domainCandidates, isFreeMailDomain, jobSchema } from "@/lib/post-schema";
 import { allow } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -44,7 +44,7 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
   let companyId: string | null = null;
   if (f.company_id) {
     const { data } = await supabase.from("companies").select("id, domain, created_by").eq("id", f.company_id).maybeSingle();
-    const owns = data && (data.created_by === uid || domainCandidates(emailDomain).includes(data.domain));
+    const owns = data && !isFreeMailDomain(data.domain) && (data.created_by === uid || domainCandidates(emailDomain).includes(data.domain));
     if (!owns) return { error: "You can't post for that company.", preview: html, fields: f, n };
     companyId = data.id;
   } else {

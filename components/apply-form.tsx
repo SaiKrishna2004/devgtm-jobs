@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { applyToJob } from "@/app/jobs/[slug]/actions";
+import { FormError } from "@/components/form-error";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ export function ApplyForm({ jobId, company }: { jobId: string; company: string }
   return (
     <section id="apply" aria-labelledby="apply-h" className="mt-10 scroll-mt-6 rounded-lg border p-5">
       <h2 id="apply-h" className="text-lg font-semibold">Apply to {company}</h2>
-      <form action={action} className="mt-4 space-y-4">
+      <form key={state.n ?? 0} action={action} noValidate className="mt-4 space-y-4">
         <input type="hidden" name="job_id" value={jobId} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5"><Label htmlFor="a-name">Name</Label><Input id="a-name" name="name" required maxLength={120} autoComplete="name" defaultValue={v.name} /></div>
@@ -31,7 +32,7 @@ export function ApplyForm({ jobId, company }: { jobId: string; company: string }
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
         </div>
         <TurnstileWidget resetKey={state.n ?? 0} />
-        {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+        <FormError error={state.error} n={state.n} />
         <Button type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</Button>
         <p className="text-xs text-muted-foreground">Your resume goes only to {company}&apos;s hiring team and is deleted after 180 days.</p>
       </form>
