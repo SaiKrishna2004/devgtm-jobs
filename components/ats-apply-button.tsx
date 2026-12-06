@@ -36,7 +36,7 @@ export function AtsApplyButton({ jobId, url, company }: { jobId: string; url: st
           <button className="text-muted-foreground underline underline-offset-4" onClick={() => setDone("no")}>Not yet</button>
         </div>
       )}
-      {done === "saved" && <p role="status" className="mt-3 text-sm">Moved to Applied in your <Link href="/dashboard" className="underline underline-offset-4">dashboard</Link>.</p>}
+      {done === "saved" && <p role="status" className="mt-3 text-sm">Added to <Link href="/me/applications?tab=tracked" className="underline underline-offset-4">My applications</Link> as Applied. You can move it along there.</p>}
       {done === "anon" && <p role="status" className="mt-3 text-sm"><Link href="/login" className="underline underline-offset-4">Sign in</Link> to keep track of where you&apos;ve applied.</p>}
     </div>
   );

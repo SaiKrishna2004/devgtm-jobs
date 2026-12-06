@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes";
 import { ToastProvider } from "@/components/toaster";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { SavedProvider } from "@/components/saved-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -35,9 +36,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ToastProvider>
-            <SiteHeader />
-            {children}
-            <SiteFooter />
+            <SavedProvider>
+              <SiteHeader />
+              {children}
+              <SiteFooter />
+            </SavedProvider>
           </ToastProvider>
         </ThemeProvider>
         <Analytics />

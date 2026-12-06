@@ -6,6 +6,7 @@ import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobRow, jobPath } from "@/components/job-row";
 import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary } from "@/lib/format";
+import { SaveButton } from "@/components/save-button";
 import { getClosedStub, getJobDetail, getRelated, type JobDetail } from "@/lib/jobs";
 import { htmlToText, sanitizeJobHtml } from "@/lib/sanitize";
 
@@ -129,6 +130,7 @@ export default async function JobPage({ params }: Props) {
                 {job.locations.length > 0 && <> · {locationSummary(job.locations)}</>}
               </p>
             </div>
+            <div className="ml-auto"><SaveButton jobId={job.id} title={job.title} variant="full" /></div>
           </div>
 
           <ul className="mt-5 flex flex-wrap gap-2 text-[13px]">

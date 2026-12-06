@@ -6,7 +6,9 @@ import { fieldErrors, GENERIC_ERROR, type FormState } from "@/lib/form-state";
 import { UUID_RE } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
 import { jobSchema } from "@/lib/post-schema";
+import { isEmployerStatus } from "@/lib/application-status";
 import { allow } from "@/lib/rate-limit";
+import { loose } from "@/lib/supabase/loose";
 import { createClient } from "@/lib/supabase/server";
 import { htmlToText } from "@/lib/sanitize";
 
@@ -85,4 +87,14 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
   refreshJobs();
   // The database decides whether an edited live role stays live (migration 0008); tell the user what happened.
   redirect(before?.status === "live" && data[0].status === "pending" ? "/dashboard?saved=review" : "/dashboard?saved=1");
+}
+
+/** Employer sets the status of an applicant. The database decides who may (poster of that job, or an admin). */
+export async function setApplicationStatus(appId: string, status: string): Promise<{ ok: boolean; limited?: boolean }> {
+  if (!UUID_RE.test(appId) || !isEmployerStatus(status)) return { ok: false };
+  const { supabase, uid } = await user();
+  // Own budget (a long applicant list must not use up the close/reopen/edit allowance).
+  if (!(await allow("app-status", 200, 1, uid))) return { ok: false, limited: true };
+  const { error } = await loose(supabase).rpc("set_application_status", { p_app: appId, p_status: status });
+  return { ok: !error };
 }

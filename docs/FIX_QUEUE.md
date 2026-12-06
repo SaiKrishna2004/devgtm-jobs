@@ -49,6 +49,11 @@ Rules
 
 - [ ] 20. Header leftovers from the design-critic (part 3, job page/header polish): (a) signed-out header shows "Dashboard", SPEC §5 says "Sign in": SPEC and UX_STANDARD disagree, decide first; (b) banner wraps to 3 lines at 360 px; (c) "by" hidden next to the Reo mark on mobile and the mark's tap target is ~14 px; (d) uneven gaps/active-route state in the nav. /admin itself could not be screenshotted (needs a real admin session): check it by hand at 390 px.
 
+- [ ] 20 decisions (Sai via Claude chat, 7 Dec): signed-out header shows "Sign in", signed-in shows "Dashboard" (update SPEC §5 to match). Reo banner: keep the exact brief copy (it's a requirement) but make it one compact line on mobile: smaller text, link inline. The logo and the Reo mark are one link with a 44 px target. Do with the polish task (items 12 part 3, 14, 16, 20).
+- [x] 21. (code pushed; apply migration 0010 BEFORE the deploy goes live; email on status change and alerts NOT done) PHASE 6: "My applications" tracker for seekers (employer-set status on in-app applications, self-tracked ATS applications, saved jobs). Email on status change and alerts only if time allows.
+
+- [ ] 22. Left from the My applications reviews (not blocking): (a) the database has no status transition rules (a candidate can withdraw after an offer, an employer can move offer back to received); (b) the withdraw dialog could say the employer keeps the data until the 180-day purge; (c) /me/applications could not be screenshotted: check by hand at 390 px light/dark; (d) the applications.applicant_user_id FK has no ON DELETE clause.
+
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match
 - [ ] Phase 7: admin, audit log, sitemap, about, privacy, Security Advisor, ship-check, README

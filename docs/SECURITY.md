@@ -98,6 +98,11 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - The poster email is read from `auth.users` only inside those functions, so only admins see it. `rejection_reason` is written only by `admin_reject_job`; the guard trigger resets it on any poster update. The poster sees the reason on their own dashboard.
 - Admin accounts are made by a data change (SQL Editor), never from the app. Tests: `supabase/tests/08_admin_checks.sql`.
 
+## 10f. My applications
+- `applications.status` is changed only by `set_application_status()` (security definer; UPDATE on the table stays revoked). The poster of that job (or an admin, audited) sets employer statuses; only the applicant sets `withdrawn`. The status is validated before any lookup, and "not found" is the answer for both a missing and a foreign application.
+- Candidates read their own data through `my_applications()` and `my_saved_jobs()`, which filter on `auth.uid()` and return no applicant data and no employer notes (none exist). A title is returned only if the role was ever public, so saving a hidden role's UUID reveals nothing.
+- Status changes have their own budget (200/h per user); save, stage and withdraw share 60/h. Tests: `supabase/tests/09_applications_status_checks.sql`.
+
 ## 11. Operations
 - The daily job fails loudly (GitHub emails the owner) if more than 30% of boards fail or a run finds 0 live jobs.
 - Supabase Security Advisor run before launch, all warnings fixed or explained.

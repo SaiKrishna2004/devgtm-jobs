@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaveButton } from "@/components/save-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, formatSalary, hasSalary, slugify } from "@/lib/format";
 import { shownDate, type Card } from "@/lib/jobs";
@@ -12,10 +13,10 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
   const isNew = !!card.posted_at && now - new Date(card.posted_at).getTime() < NEW_WINDOW_MS;
   const meta = [card.company.name, locationSummary(card.locations)].filter(Boolean);
   return (
-    <li>
+    <li className="relative">
       <Link
         href={jobPath(card)}
-        className="group flex min-h-16 items-start gap-3 rounded-lg px-3 py-3 md:items-center outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
+        className="group flex min-h-16 items-start gap-3 rounded-lg py-3 pl-3 pr-11 md:pr-16 md:items-center outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
       >
         <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
         <div className="min-w-0 flex-1">
@@ -44,6 +45,7 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
           <p className="font-mono text-xs text-muted-foreground">Posted {ago(shownDate(card))}</p>
         </div>
       </Link>
+      <div className="absolute right-0 top-2 md:right-1 md:top-1/2 md:-translate-y-1/2"><SaveButton jobId={card.id} title={card.title} /></div>
     </li>
   );
 }

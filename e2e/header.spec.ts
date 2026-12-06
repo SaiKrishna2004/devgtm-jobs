@@ -20,7 +20,7 @@ for (const w of [360, 390]) {
       await page.setViewportSize({ width: w, height: 800 });
       if (state !== "signed out") await fakeSession(page, state === "admin" ? "admin" : "user");
       await page.goto("/");
-      if (state === "admin") await expect(page.getByRole("button", { name: /^Menu/ })).toBeVisible();
+      if (state !== "signed out") await expect(page.getByRole("button", { name: /^Menu/ })).toBeVisible();
       const nav = page.getByRole("navigation", { name: "Primary" });
       await expect(nav.getByRole("link", { name: "Post" })).toBeVisible();
 
@@ -36,11 +36,14 @@ for (const w of [360, 390]) {
       expect(post.l - reo.r, "gap between the Reo mark and Post").toBeGreaterThanOrEqual(8);
       for (let i = 1; i < boxes.length; i++) expect(boxes[i].l, `${boxes[i - 1].t} overlaps ${boxes[i].t}`).toBeGreaterThanOrEqual(boxes[i - 1].r - 1);
 
-      if (state === "admin") {
+      if (state !== "signed out") {
         await page.getByRole("button", { name: /^Menu/ }).click();
         await expect(page.getByRole("menuitem", { name: "Dashboard" })).toBeVisible();
-        await expect(page.getByRole("menuitem", { name: "Admin (3)" })).toBeVisible();
+        await expect(page.getByRole("menuitem", { name: "My applications" })).toBeVisible();
+        if (state === "admin") await expect(page.getByRole("menuitem", { name: "Admin (3)" })).toBeVisible();
+        else await expect(page.getByRole("menuitem", { name: /^Admin/ })).toHaveCount(0);
       } else {
+        await expect(page.getByRole("link", { name: "My applications" })).toHaveCount(0);
         await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
         await expect(page.getByRole("link", { name: /^Admin/ })).toHaveCount(0);
       }

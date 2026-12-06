@@ -87,6 +87,9 @@ export async function markApplied(jobId: string): Promise<{ saved: boolean }> {
   const { data: auth } = await supabase.auth.getClaims();
   const uid = auth?.claims?.sub;
   if (!uid) return { saved: false };
+  // Move saved -> applied; never pull back a job the candidate already moved further (interviewing, offer...).
+  const { data: cur } = await supabase.from("saved_jobs").select("stage").eq("user_id", uid).eq("job_id", jobId).maybeSingle();
+  if (cur && cur.stage !== "saved") return { saved: true };
   const { error } = await supabase
     .from("saved_jobs")
     .upsert({ user_id: uid, job_id: jobId, stage: "applied", updated_at: new Date().toISOString() }, { onConflict: "user_id,job_id" });

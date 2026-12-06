@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LocalTime } from "@/components/local-time";
 import { QueryError } from "@/components/query-error";
+import { StatusSelect } from "./status-select";
+import { isAppStatus } from "@/lib/application-status";
 import { notFound, redirect } from "next/navigation";
 import { UUID_RE } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +20,7 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
   if (!job) notFound();
   const { data: apps, error: appsErr } = await supabase
     .from("applications")
-    .select("id, name, email, linkedin_url, resume_path, note, created_at")
+    .select("id, name, email, linkedin_url, resume_path, note, created_at, status")
     .eq("job_id", id)
     .order("created_at", { ascending: false });
 
@@ -50,6 +52,7 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
                   : <span className="inline-flex min-h-9 items-center text-muted-foreground">No resume</span>}
               </p>
               {a.note && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{a.note}</p>}
+              <div className="mt-2"><StatusSelect id={a.id} name={a.name} initial={isAppStatus(a.status) ? a.status : "received"} /></div>
             </li>
           ))}
         </ul>
