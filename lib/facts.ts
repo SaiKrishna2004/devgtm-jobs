@@ -73,7 +73,7 @@ export function extractVisa(description: string): boolean | null {
 
 const NUM = String.raw`(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([kK])?`;
 const CUR = String.raw`(\$|£|€|USD|EUR|GBP|CAD|AUD|INR)\s?`;
-const RANGE = new RegExp(`${CUR}${NUM}\\s*(?:-|–|—|to|and)\\s*${CUR}?${NUM}`, "i");
+const RANGE = new RegExp(`${CUR}${NUM}\\s*(?:-|–|—|to|and)\\s*(?:${CUR})?${NUM}`, "i");
 const CUR_CODE: Record<string, string> = { "$": "USD", "£": "GBP", "€": "EUR" };
 
 function toNum(n: string, k?: string): number {
