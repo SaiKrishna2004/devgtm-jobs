@@ -8,6 +8,7 @@ const MESSAGES: Record<string, { title: string; description?: string }> = {
   "posted=live": { title: "Role published", description: "It is live on the board now." },
   "posted=pending": { title: "Sent to review", description: "Usually within 24 hours." },
   "saved=1": { title: "Changes saved" },
+  "saved=review": { title: "Changes saved, back in review", description: "Edits to a live role are checked before they appear." },
 };
 
 /** Shows a toast for a one-off ?posted= / ?saved= param set by a redirect, then removes it from the URL. */

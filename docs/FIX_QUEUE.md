@@ -33,7 +33,7 @@ Rules
 
 - [ ] 14. Feed polish (checked live by Claude chat, 7 Dec): filter sheet order should be Role, Posted within, Territory, Workplace, then More (Founding, Salary) at the bottom. Design-critic leftovers: slimmer mobile Reo banner (one line + link), shorter mobile job rows. Do with the job page task (part 3).
 
-- [ ] 15. Leftovers from the part 2 reviews (none blocking): (a) editing title/description of a LIVE role is not re-reviewed, and can turn it into a duplicate: decide whether edits to live roles go back to pending; (b) use a fixed NEXT_PUBLIC_SITE_URL for emailRedirectTo instead of the Host header; (c) rate limit closeJob/reopenJob; (d) mobile: sticky Preview/Publish bar, confirm-dialog button colours consistent, Turnstile test-mode label overlap; (e) desktop login column alignment with the header.
+- [ ] 15. Leftovers from the part 2 reviews. DONE: (a) edits to live roles = new post, decided in the guard trigger (migration 0008, apply it); (b) fixed NEXT_PUBLIC_SITE_URL for the sign-in link; (c) 30/h per user on close/reopen/edit. LEFT for part 3: (d) mobile: sticky Preview/Publish bar, confirm-dialog button colours consistent, Turnstile test-mode label overlap; (e) desktop login column alignment with the header.
 
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match

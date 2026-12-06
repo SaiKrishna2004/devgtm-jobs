@@ -21,7 +21,7 @@ export function RoleActions({ id, title, status, href }: { id: string; title: st
   const reopen = () =>
     start(async () => {
       const r = await reopenJob(id);
-      if (!r.ok) return toast({ title: "Couldn't reopen the role", description: "Please try again.", variant: "error" });
+      if (!r.ok) return toast({ title: r.limited ? "Too many changes this hour" : "Couldn't reopen the role", description: r.limited ? "Please try again later." : "Please try again.", variant: "error" });
       toast({ title: r.status === "live" ? "Role reopened" : "Role reopened, in review", description: r.status === "live" ? "It is live again." : "It goes live after review." });
       router.refresh();
     });
@@ -29,7 +29,7 @@ export function RoleActions({ id, title, status, href }: { id: string; title: st
   const close = () =>
     start(async () => {
       const r = await closeJob(id);
-      if (!r.ok) return toast({ title: "Couldn't close the role", description: "Please try again.", variant: "error" });
+      if (!r.ok) return toast({ title: r.limited ? "Too many changes this hour" : "Couldn't close the role", description: r.limited ? "Please try again later." : "Please try again.", variant: "error" });
       toast({ title: "Role closed", action: { label: "Undo", onClick: () => reopen() } });
       router.refresh();
     });

@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { allow } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -20,9 +19,10 @@ export async function sendMagicLink(_prev: FormState, fd: FormData): Promise<For
 
   if (!(await allow("login", 5))) return { error: RATE_ERROR, fields: { email: parsed.data.email }, n: Date.now() };
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  // Fixed site URL, never the Host header (a forged Host must not decide where the sign-in link points).
+  // Production fails closed without it; local dev falls back to localhost.
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:3000")).replace(/\/+$/, "");
+  if (!/^https?:\/\//.test(site)) return { error: GENERIC_ERROR, fields: { email: parsed.data.email }, n: Date.now() };
   const next = safeNext(fd.get("next"));
 
   const supabase = await createClient();
@@ -30,7 +30,7 @@ export async function sendMagicLink(_prev: FormState, fd: FormData): Promise<For
     email: parsed.data.email,
     options: {
       captchaToken: token,
-      emailRedirectTo: `${proto}://${host}/auth/confirm?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${site}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) {

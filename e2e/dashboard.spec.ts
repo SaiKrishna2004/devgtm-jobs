@@ -1,11 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { requireWrites } from "./writes";
 
 /**
  * Post -> preview -> confirm -> dashboard toast; close with confirm -> toast -> Undo; reopen; empty state; field errors.
  * Runs as a throwaway Gmail-style user whose company and role are created for the test and deleted in afterAll
  * (jobs, companies, then the user). A personal-email post is always "in review", so it is never public.
  */
+requireWrites(); // creates a throwaway user in the real project: opt-in only
 try { process.loadEnvFile(".env.local"); } catch { /* env may already be set (CI) */ }
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {

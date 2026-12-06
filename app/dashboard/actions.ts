@@ -6,6 +6,7 @@ import { fieldErrors, GENERIC_ERROR, type FormState } from "@/lib/form-state";
 import { UUID_RE } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
 import { jobSchema } from "@/lib/post-schema";
+import { allow } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { htmlToText } from "@/lib/sanitize";
 
@@ -16,11 +17,15 @@ async function user() {
   return { supabase, uid: data.claims.sub };
 }
 
-export type StatusResult = { ok: boolean; status?: "live" | "pending" | "closed" };
+export type StatusResult = { ok: boolean; limited?: boolean; status?: "live" | "pending" | "closed" };
+
+/** Close, reopen and edit share one budget: 30 changes an hour per signed-in user. */
+const withinBudget = (uid: string) => allow("role-change", 30, 1, uid);
 
 export async function closeJob(id: string): Promise<StatusResult> {
   if (!UUID_RE.test(id)) return { ok: false };
-  const { supabase } = await user();
+  const { supabase, uid } = await user();
+  if (!(await withinBudget(uid))) return { ok: false, limited: true };
   // RLS limits this to the poster's own jobs; the extra filters keep it to open direct posts.
   const { data } = await supabase
     .from("jobs")
@@ -38,7 +43,8 @@ export async function closeJob(id: string): Promise<StatusResult> {
  */
 export async function reopenJob(id: string): Promise<StatusResult> {
   if (!UUID_RE.test(id)) return { ok: false };
-  const { supabase } = await user();
+  const { supabase, uid } = await user();
+  if (!(await withinBudget(uid))) return { ok: false, limited: true };
   const { data } = await supabase
     .from("jobs")
     .update({ status: "pending" })
@@ -59,8 +65,10 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
   if (!p.success) return { error: "Fix the highlighted fields and try again.", errors: fieldErrors(p.error), fields: f, n };
   const html = plainTextToHtml(p.data.description);
   if (htmlToText(html).length < 30) return { error: "Fix the highlighted fields and try again.", errors: { description: "The description has no readable text." }, fields: f, n };
-  const { supabase } = await user();
+  const { supabase, uid } = await user();
+  if (!(await withinBudget(uid))) return { error: "Too many changes this hour. Please try again later.", fields: f, n };
   const d = p.data;
+  const { data: before } = await supabase.from("jobs").select("status").eq("id", id).eq("source", "direct").maybeSingle();
   const { data, error } = await supabase
     .from("jobs")
     .update({
@@ -72,8 +80,9 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
     })
     .eq("id", id)
     .eq("source", "direct")
-    .select("id");
+    .select("id, status");
   if (error || !data?.length) return { error: GENERIC_ERROR, fields: f, n };
   refreshJobs();
-  redirect("/dashboard?saved=1");
+  // The database decides whether an edited live role stays live (migration 0008); tell the user what happened.
+  redirect(before?.status === "live" && data[0].status === "pending" ? "/dashboard?saved=review" : "/dashboard?saved=1");
 }

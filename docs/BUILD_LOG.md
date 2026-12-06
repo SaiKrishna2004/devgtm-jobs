@@ -24,3 +24,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - /api/revalidate: ingest now expires the feed cache at once (secret header, constant-time compare, rate limited). Needs REVALIDATE_SECRET in Vercel and GitHub.
 - Feed UX pass (UX_STANDARD A+B): sort, posted-within, checkbox filters with counts, mobile Filters (n) sheet, chips, count, empty state, one-line header; Playwright feed tests on iPhone + desktop; workflows on v5.
 - UX pass part 2 (login, post, dashboard): toasts, confirm dialogs, Reopen decided by the DB (0007, not applied), inline errors, check-email state; source-column guard bypass found and fixed in 0007.
+- Part 2 follow-up: e2e write specs opt-in (E2E_ALLOW_WRITES=1); edits to live roles go through the guard trigger (0008, not applied); sign-in link from NEXT_PUBLIC_SITE_URL; 30/h per-user budget on close/reopen/edit.

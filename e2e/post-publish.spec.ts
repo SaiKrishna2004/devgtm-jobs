@@ -1,11 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { requireWrites } from "./writes";
 
 /**
  * Regression: on mobile Safari, Publish did nothing after Preview (React 19 reset the form, selects came back
  * empty, and native validation blocked the submit). Runs on an iPhone WebKit viewport as a throwaway Gmail-style user.
  * Nothing is written: the publish request is captured and aborted before it reaches the server.
  */
+requireWrites(); // creates a throwaway user in the real project: opt-in only
 try { process.loadEnvFile(".env.local"); } catch { /* env may already be set (CI) */ }
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {

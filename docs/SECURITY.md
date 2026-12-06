@@ -71,6 +71,27 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - The worst a caller with the secret can do is make the next visitors wait for a fresh read. Nothing is written.
 - Secret lives only in Vercel (server env) and GitHub Actions secrets. Never `NEXT_PUBLIC_`.
 
+## 10c. Editing, reopening and sign-in links
+- Reopen and edit are decided by the guard trigger, not the app: a closed role returns to `live` only if it was live
+  before, the poster's email still proves the domain and no live twin exists; otherwise `pending`. An edit to title,
+  role family, description, location, workplace or salary of a live role is treated like a new post: stays live only
+  for a verified domain without a duplicate, else back to `pending`. Rejected roles stay rejected. `source` is decided
+  on the old row, so a poster cannot change it to skip the rules. (migrations 0007, 0008; tests 06, 07)
+- Close, reopen and edit share a budget of 30 changes per hour per signed-in user (`check_rate_limit`).
+- The closed-job stub (public) never shows a direct role that was never live.
+- Sign-in links are built from the fixed `NEXT_PUBLIC_SITE_URL`, not the Host header. Without it production refuses to send.
+
+## 10d. Testing (read this before running e2e)
+- There is ONE Supabase project and it is production. Tests must not write to it by accident.
+- `npm test` (unit) and `npm run test:e2e` are read-only: feed, filters, sort, login (the send is stubbed) and every
+  other spec that only reads.
+- Specs that write (`dashboard.spec.ts`, `post-publish.spec.ts`) create a throwaway `e2e-...@gmail.com` user, a company
+  and a role, and delete them afterwards. They refuse to run unless `E2E_ALLOW_WRITES=1` is set
+  (`npm run test:e2e:write`), and print why when skipped. A personal-email post is always `pending`, so the role is never
+  public; tests also assert it never goes live.
+- SQL tests (`supabase/tests/`) run only on a local scratch database. They fake the auth schema and insert rows; never run
+  them against Supabase.
+
 ## 11. Operations
 - The daily job fails loudly (GitHub emails the owner) if more than 30% of boards fail or a run finds 0 live jobs.
 - Supabase Security Advisor run before launch, all warnings fixed or explained.
