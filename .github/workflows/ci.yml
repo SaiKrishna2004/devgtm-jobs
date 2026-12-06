@@ -26,5 +26,5 @@ jobs:
         run: |
           if grep -rn "SUPABASE_SERVICE_ROLE_KEY" app components 2>/dev/null; then
             echo "Service role key referenced in client-facing code"; exit 1; fi
-          if grep -rn "NEXT_PUBLIC_.*SERVICE" . --include=*.ts --include=*.tsx --exclude-dir=node_modules; then
+          if grep -rnE "NEXT_PUBLIC_[A-Z0-9_]*(SERVICE|SECRET)" --include=*.ts --include=*.tsx --exclude-dir=node_modules .; then
             echo "Secret exposed through NEXT_PUBLIC_"; exit 1; fi
