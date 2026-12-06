@@ -31,13 +31,13 @@ async function signIn(page: Page) {
 }
 
 async function fill(page: Page) {
-  await page.getByLabel("Name", { exact: true }).fill("E2E Test Co");
-  await page.getByLabel("Domain").fill("e2e-test-co.dev");
-  await page.getByLabel("Job title").fill("Senior Account Executive");
-  await page.getByLabel("Role family").selectOption("sales");
-  await page.getByLabel("Workplace").selectOption("remote");
-  await page.getByLabel("Location").fill("Remote (US)");
-  await page.getByLabel("Description").fill("We are hiring a senior account executive to sell our developer platform to engineering teams.\n\n- Own the full sales cycle\n- Work with solutions engineers");
+  await page.locator("#name").fill("E2E Test Co");
+  await page.locator("#domain").fill("e2e-test-co.dev");
+  await page.locator("#title").fill("Senior Account Executive");
+  await page.locator("#role_family").selectOption("sales");
+  await page.locator("#workplace").selectOption("remote");
+  await page.locator("#location").fill("Remote (US)");
+  await page.locator("#description").fill("We are hiring a senior account executive to sell our developer platform to engineering teams.\n\n- Own the full sales cycle\n- Work with solutions engineers");
 }
 
 test("Preview keeps every field, Publish submits them and a failure is visible", async ({ page }) => {
@@ -47,12 +47,12 @@ test("Preview keeps every field, Publish submits them and a failure is visible",
   await expect(page.getByRole("heading", { name: "Preview" })).toBeVisible();
 
   // Every field, including both selects, survives the post-action form reset.
-  await expect(page.getByLabel("Role family")).toHaveValue("sales");
-  await expect(page.getByLabel("Workplace")).toHaveValue("remote");
-  await expect(page.getByLabel("Job title")).toHaveValue("Senior Account Executive");
-  await expect(page.getByLabel("Location")).toHaveValue("Remote (US)");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("E2E Test Co");
-  await expect(page.getByLabel("Domain")).toHaveValue("e2e-test-co.dev");
+  await expect(page.locator("#role_family")).toHaveValue("sales");
+  await expect(page.locator("#workplace")).toHaveValue("remote");
+  await expect(page.locator("#title")).toHaveValue("Senior Account Executive");
+  await expect(page.locator("#location")).toHaveValue("Remote (US)");
+  await expect(page.locator("#name")).toHaveValue("E2E Test Co");
+  await expect(page.locator("#domain")).toHaveValue("e2e-test-co.dev");
 
   // The test Turnstile key solves itself; wait for its token.
   await expect(page.locator('form input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 20_000 });
@@ -68,6 +68,8 @@ test("Preview keeps every field, Publish submits them and a failure is visible",
   });
   const sent = page.waitForRequest((r) => r.method() === "POST" && (r.postData() ?? "").includes("publish"));
   await page.getByRole("button", { name: "Publish" }).tap();
+  // Publishing asks first; confirming submits.
+  await page.getByRole("alertdialog").getByRole("button", { name: "Publish" }).tap();
   await sent;
   for (const needle of ["sales", "remote", "Senior Account Executive", "cf-turnstile-response"]) expect(body).toContain(needle);
 });
@@ -75,9 +77,11 @@ test("Preview keeps every field, Publish submits them and a failure is visible",
 test("a validation failure shows a visible error in the viewport", async ({ page }) => {
   await signIn(page);
   await fill(page);
-  await page.getByLabel("Job title").fill("x"); // too short
+  await page.locator("#title").fill("x"); // too short
   await page.getByRole("button", { name: "Preview" }).tap();
-  const alert = page.getByRole("alert").filter({ hasText: "Title is too short" });
-  await expect(alert).toContainText("Title is too short");
-  await expect(alert).toBeInViewport();
+  // The error sits under its own field and that field is focused and in view.
+  const err = page.locator("#title-error");
+  await expect(err).toContainText("Title is too short");
+  await expect(err).toBeInViewport();
+  await expect(page.locator("#title")).toBeFocused();
 });

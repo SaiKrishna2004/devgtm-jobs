@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refreshJobs } from "@/lib/revalidate";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractYearsMin } from "@/lib/facts";
-import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
+import { BOT_ERROR, fieldErrors, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
 import { slugify } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
 import { companySchema, domainCandidates, isFreeMailDomain, jobSchema } from "@/lib/post-schema";
@@ -13,7 +13,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { htmlToText } from "@/lib/sanitize";
 
 const raw = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
-const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? "Check the form";
+const FIX = "Fix the highlighted fields and try again.";
 
 export type PostState = FormState & { preview?: string };
 
@@ -29,10 +29,14 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
   if (!uid) redirect("/login?next=/post");
 
   const job = jobSchema.safeParse(f);
-  if (!job.success) return { error: firstIssue(job.error), fields: f, n };
+  // New-company fields are checked at Preview too, so every required field flags itself before the user publishes.
+  const co = f.company_id ? null : companySchema.safeParse(f);
+  if (!job.success || (co && !co.success)) {
+    return { error: FIX, errors: { ...(co && !co.success ? fieldErrors(co.error) : {}), ...(job.success ? {} : fieldErrors(job.error)) }, fields: f, n };
+  }
 
   const html = plainTextToHtml(job.data.description);
-  if (htmlToText(html).length < 30) return { error: "The description has no readable text.", fields: f, n };
+  if (htmlToText(html).length < 30) return { error: FIX, errors: { description: "The description has no readable text." }, fields: f, n };
   if (intent === "preview") return { preview: html, fields: f, n };
 
   // ---- publish: Turnstile, rate limit, then writes under the user's own session (RLS + triggers) ----
@@ -49,7 +53,7 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
     companyId = data.id;
   } else {
     const c = companySchema.safeParse(f);
-    if (!c.success) return { error: firstIssue(c.error), preview: html, fields: f, n };
+    if (!c.success) return { error: FIX, errors: fieldErrors(c.error), preview: html, fields: f, n };
     const { data, error } = await supabase
       .from("companies")
       .insert({
@@ -65,7 +69,9 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
       .single();
     if (error || !data) {
       const dup = error?.code === "23505";
-      return { error: dup ? "That domain is already listed. Sign in with your company email to post for it." : GENERIC_ERROR, preview: html, fields: f, n };
+      return dup
+        ? { error: FIX, errors: { domain: "That domain is already listed. Sign in with your company email to post for it." }, preview: html, fields: f, n }
+        : { error: GENERIC_ERROR, preview: html, fields: f, n };
     }
     companyId = data.id;
   }

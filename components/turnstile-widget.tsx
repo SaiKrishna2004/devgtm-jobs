@@ -45,6 +45,7 @@ export function TurnstileWidget({ resetKey = 0 }: { resetKey?: number }) {
         if (dead || !box.current || !window.turnstile || id.current) return;
         id.current = window.turnstile.render(box.current, {
           sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+          size: "flexible",
           "response-field": false, // we keep the token in our own hidden input, so the form has exactly one
           callback: (t: string) => { if (input.current) input.current.value = t; },
           "expired-callback": () => { if (input.current) input.current.value = ""; },

@@ -1,0 +1,38 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useToast } from "@/components/toaster";
+
+const MESSAGES: Record<string, { title: string; description?: string }> = {
+  "posted=live": { title: "Role published", description: "It is live on the board now." },
+  "posted=pending": { title: "Sent to review", description: "Usually within 24 hours." },
+  "saved=1": { title: "Changes saved" },
+};
+
+/** Shows a toast for a one-off ?posted= / ?saved= param set by a redirect, then removes it from the URL. */
+export function FlashToast() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const path = usePathname();
+  const toast = useToast();
+  const done = useRef(false);
+
+  useEffect(() => {
+    if (done.current) return;
+    for (const key of ["posted", "saved"]) {
+      const val = sp.get(key);
+      const m = val && MESSAGES[`${key}=${val}`];
+      if (m) {
+        done.current = true;
+        toast(m);
+        const rest = new URLSearchParams(sp.toString());
+        rest.delete(key);
+        const s = rest.toString();
+        router.replace(s ? `${path}?${s}` : path, { scroll: false });
+        return;
+      }
+    }
+  }, [sp, router, path, toast]);
+  return null;
+}

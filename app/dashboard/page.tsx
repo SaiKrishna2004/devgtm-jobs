@@ -1,76 +1,93 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { jobPath } from "@/components/job-row";
+import { FlashToast } from "@/components/flash-toast";
 import { Button } from "@/components/ui/button";
 import { FAMILY_LABELS, ago } from "@/lib/format";
+
+const posted = (iso: string) => (Date.now() - new Date(iso).getTime() < 60_000 ? "Posted just now" : `Posted ${ago(iso)}`);
 import { createClient } from "@/lib/supabase/server";
-import { closeJob } from "./actions";
+import { RoleActions, type RoleStatus } from "./role-actions";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
-const STATUS: Record<string, string> = { live: "Live", pending: "In review", closed: "Closed", rejected: "Rejected" };
+const BADGE: Record<RoleStatus, { label: string; cls: string }> = {
+  live: { label: "Live", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
+  pending: { label: "In review", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
+  closed: { label: "Closed", cls: "bg-muted text-muted-foreground" },
+  rejected: { label: "Rejected", cls: "bg-destructive/15 text-destructive" },
+};
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ posted?: string }> }) {
+type Row = { id: string; title: string; role_family: string; status: RoleStatus; created_at: string; company: { name: string } };
+
+export default async function Dashboard() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims?.sub) redirect("/login?next=/dashboard");
-  const { posted } = await searchParams;
 
-  const { data: jobs } = await supabase
+  const { data } = await supabase
     .from("jobs")
-    .select("id, title, role_family, status, created_at, company:companies!inner(name, slug)")
+    .select("id, title, role_family, status, created_at, company:companies!inner(name)")
     .eq("posted_by", auth.claims.sub)
     .eq("source", "direct")
     .order("created_at", { ascending: false })
     .limit(100);
-  const ids = (jobs ?? []).map((j) => j.id);
+  const jobs = (data ?? []) as unknown as Row[];
+  const ids = jobs.map((j) => j.id);
   const counts = new Map<string, number>();
   if (ids.length) {
     const { data: apps } = await supabase.from("applications").select("job_id").in("job_id", ids);
     for (const a of apps ?? []) counts.set(a.job_id, (counts.get(a.job_id) ?? 0) + 1);
   }
+  const active = jobs.filter((j) => j.status === "live" || j.status === "pending");
+  const closed = jobs.filter((j) => j.status === "closed" || j.status === "rejected");
+
+  const list = (rows: Row[]) => (
+    <ul className="divide-y divide-border/60 rounded-lg border">
+      {rows.map((j) => {
+        const n = counts.get(j.id) ?? 0;
+        const b = BADGE[j.status];
+        return (
+          <li key={j.id} className="flex items-center gap-3 px-3 py-3 sm:px-4">
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 font-medium">{j.title}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-2 text-[13px] text-muted-foreground">
+                <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${b.cls}`}>{b.label}</span>
+                <span>{j.company.name} · {FAMILY_LABELS[j.role_family]}</span>
+                <span>{posted(j.created_at)}</span>
+                <Link href={`/dashboard/jobs/${j.id}/applicants`} className="underline underline-offset-4 hover:text-foreground">
+                  {n} applicant{n === 1 ? "" : "s"}
+                </Link>
+              </p>
+            </div>
+            <RoleActions id={j.id} title={j.title} status={j.status} href={jobPath({ id: j.id, title: j.title })} />
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
-    <main className="mx-auto max-w-[900px] px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-[900px] px-4 py-8 sm:px-6 sm:py-10">
+      <Suspense><FlashToast /></Suspense>
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Your roles</h1>
-        <Button asChild><Link href="/post">Post a role</Link></Button>
+        <Button asChild className="h-11 md:h-9"><Link href="/post">Post a role</Link></Button>
       </div>
-      {posted && (
-        <p role="status" className="mt-4 rounded-lg border bg-muted/40 p-3 text-sm">
-          {posted === "live" ? "Your role is live." : "Thanks. Your role is in review and goes live once we've checked it."}
-        </p>
-      )}
-      {!jobs?.length ? (
-        <p className="mt-10 text-muted-foreground">You haven&apos;t posted anything yet.</p>
+
+      {jobs.length === 0 ? (
+        <div className="mt-8 rounded-lg border border-dashed px-6 py-12 text-center">
+          <h2 className="text-base font-medium">No roles yet</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Post a GTM role and it shows up here with its applicants.</p>
+          <Button asChild className="mt-5 h-11 md:h-9"><Link href="/post">Post your first role</Link></Button>
+        </div>
       ) : (
-        <ul className="mt-6 divide-y divide-border/60">
-          {jobs.map((j) => {
-            const co = j.company as unknown as { name: string };
-            const open = j.status === "live" || j.status === "pending";
-            return (
-              <li key={j.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">
-                    {j.status === "live" ? <Link href={jobPath({ id: j.id, title: j.title })} className="hover:underline">{j.title}</Link> : j.title}
-                  </p>
-                  <p className="text-sm text-muted-foreground">{co.name} · {FAMILY_LABELS[j.role_family]} · posted {ago(j.created_at)}</p>
-                </div>
-                <span className="rounded bg-muted px-2 py-0.5 text-xs">{STATUS[j.status] ?? j.status}</span>
-                <Link href={`/dashboard/jobs/${j.id}/applicants`} className="text-sm underline underline-offset-4">
-                  {counts.get(j.id) ?? 0} applicant{(counts.get(j.id) ?? 0) === 1 ? "" : "s"}
-                </Link>
-                {open && (
-                  <>
-                    <Link href={`/dashboard/jobs/${j.id}/edit`} className="text-sm underline underline-offset-4">Edit</Link>
-                    <form action={closeJob}><input type="hidden" name="id" value={j.id} /><button className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Close</button></form>
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-6 space-y-8">
+          {active.length > 0 && <section aria-labelledby="open-h"><h2 id="open-h" className="mb-2 text-sm font-medium">Open <span className="font-mono text-muted-foreground">{active.length}</span></h2>{list(active)}</section>}
+          {closed.length > 0 && <section aria-labelledby="closed-h"><h2 id="closed-h" className="mb-2 text-sm font-medium">Closed <span className="font-mono text-muted-foreground">{closed.length}</span></h2>{list(closed)}</section>}
+        </div>
       )}
     </main>
   );

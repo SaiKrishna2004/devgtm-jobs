@@ -17,10 +17,10 @@ Rules
 - [ ] 7. Login page: "Check your spam folder" line.
 - [ ] 8. Docs: SMTP moved Brevo -> Gmail (click tracking), add to SECURITY.md + DECISIONS.md.
 - [ ] 9. UI audit (Claude chat, 7 Dec, live site, mobile): see items 11-12.
-- [ ] 10. Housekeeping: commit CLAUDE.md (journal rule added by Sai/Claude chat). Set `search_path` on is_free_email_domain() so Security Advisor doesn't flag it (in the next migration).
+- [x] 10. (CLAUDE.md committed; search_path now set in migration 0007, apply it) Housekeeping: commit CLAUDE.md (journal rule added by Sai/Claude chat). Set `search_path` on is_free_email_domain() so Security Advisor doesn't flag it (in the next migration).
 
 - [x] 11. (code pushed; needs REVALIDATE_SECRET in Vercel + GitHub, then redeploy) CACHE: the feed only refreshes when a job is changed through the app. Changes made outside it (daily ingest, migrations, SQL) wait up to 1 h. Seen live: "TEST" still on the feed after 0006 made it pending. Fix: secured POST /api/revalidate (secret header, constant-time compare, rate limited) called by ingest at the end of every run.
-- [ ] 12. UX pass against docs/UX_STANDARD.md (one task per section, in order: A+B feed, then D+E+F login/post/dashboard incl. confirm on close, then C job page). PART 1 (feed, A+B) DONE: sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header. Remaining: D+E+F, then C; also forms (required *) and login spam line. Covers items 3-7:
+- [ ] 12. UX pass against docs/UX_STANDARD.md (one task per section, in order: A+B feed, then D+E+F login/post/dashboard incl. confirm on close, then C job page). PART 2 (login, post, dashboard, applicants; A, D, E, F) DONE, needs migration 0007 applied: toasts, confirm dialogs, Reopen, status badges, Closed section, required * and inline errors, steps, check-email state. Remaining: part 3 (job page, C). PART 1 (feed, A+B) DONE: sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header. Remaining: D+E+F, then C; also forms (required *) and login spam line. Covers items 3-7:
   - Sort: Newest (default), Highest salary, Company A-Z, in the URL (?sort=).
   - Posted-within filter: 24 h / 7 days / 30 days / any.
   - Mobile filter sheet: real checkboxes or toggles with a selected state, a sticky "Show N roles" button, "Clear all".
@@ -30,6 +30,10 @@ Rules
   - Required * / (optional) on all forms (item 3). Login: spam folder line (item 7).
 
 - [x] 13. Workflows: bump actions/checkout and actions/setup-node to v5 (GitHub warns Node 20 actions are deprecated). Small, do with the next task.
+
+- [ ] 14. Feed polish (checked live by Claude chat, 7 Dec): filter sheet order should be Role, Posted within, Territory, Workplace, then More (Founding, Salary) at the bottom. Design-critic leftovers: slimmer mobile Reo banner (one line + link), shorter mobile job rows. Do with the job page task (part 3).
+
+- [ ] 15. Leftovers from the part 2 reviews (none blocking): (a) editing title/description of a LIVE role is not re-reviewed, and can turn it into a duplicate: decide whether edits to live roles go back to pending; (b) use a fixed NEXT_PUBLIC_SITE_URL for emailRedirectTo instead of the Host header; (c) rate limit closeJob/reopenJob; (d) mobile: sticky Preview/Publish bar, confirm-dialog button colours consistent, Turnstile test-mode label overlap; (e) desktop login column alignment with the header.
 
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match

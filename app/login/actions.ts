@@ -10,14 +10,15 @@ const schema = z.object({ email: z.string().trim().toLowerCase().email().max(254
 
 export async function sendMagicLink(_prev: FormState, fd: FormData): Promise<FormState> {
   const parsed = schema.safeParse({ email: fd.get("email") });
-  if (!parsed.success) return { error: "Enter a valid email address.", n: Date.now() };
+  const typed = String(fd.get("email") ?? "").slice(0, 254);
+  if (!parsed.success) return { error: "Enter a valid email address.", errors: { email: "Enter a valid email address, like you@company.com" }, fields: { email: typed }, n: Date.now() };
 
   const token = fd.get("cf-turnstile-response");
   // Supabase Auth has CAPTCHA protection on and verifies this token itself. Tokens are single-use, so we do NOT
   // call siteverify here as well.
-  if (typeof token !== "string" || token.length < 10) return { error: BOT_ERROR, n: Date.now() };
+  if (typeof token !== "string" || token.length < 10) return { error: BOT_ERROR, fields: { email: parsed.data.email }, n: Date.now() };
 
-  if (!(await allow("login", 5))) return { error: RATE_ERROR, n: Date.now() };
+  if (!(await allow("login", 5))) return { error: RATE_ERROR, fields: { email: parsed.data.email }, n: Date.now() };
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -34,9 +35,9 @@ export async function sendMagicLink(_prev: FormState, fd: FormData): Promise<For
   });
   if (error) {
     const msg = /captcha/i.test(error.message) ? BOT_ERROR : /rate|seconds/i.test(error.message) ? RATE_ERROR : GENERIC_ERROR;
-    return { error: msg, n: Date.now() };
+    return { error: msg, fields: { email: parsed.data.email }, n: Date.now() };
   }
-  return { ok: true, message: "Check your inbox. The link works for 15 minutes.", n: Date.now() };
+  return { ok: true, message: "Check your inbox. The link works for 15 minutes.", fields: { email: parsed.data.email }, n: Date.now() };
 }
 
 export async function signOut() {

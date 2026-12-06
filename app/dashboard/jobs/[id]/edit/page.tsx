@@ -35,8 +35,8 @@ export default async function EditJob({ params }: { params: Promise<{ id: string
   };
   return (
     <main className="mx-auto max-w-[680px] px-4 py-10 sm:px-6">
-      <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">← Your roles</Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">Edit role</h1>
+      <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">← Your roles</Link>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight">Edit role</h1>
       <div className="mt-8"><EditForm id={id} initial={initial} /></div>
     </main>
   );

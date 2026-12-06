@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { refreshJobs } from "@/lib/revalidate";
-import { GENERIC_ERROR, type FormState } from "@/lib/form-state";
+import { fieldErrors, GENERIC_ERROR, type FormState } from "@/lib/form-state";
 import { UUID_RE } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
 import { jobSchema } from "@/lib/post-schema";
@@ -16,13 +16,38 @@ async function user() {
   return { supabase, uid: data.claims.sub };
 }
 
-export async function closeJob(fd: FormData) {
-  const id = String(fd.get("id") ?? "");
-  if (!UUID_RE.test(id)) return;
+export type StatusResult = { ok: boolean; status?: "live" | "pending" | "closed" };
+
+export async function closeJob(id: string): Promise<StatusResult> {
+  if (!UUID_RE.test(id)) return { ok: false };
   const { supabase } = await user();
   // RLS limits this to the poster's own jobs; the extra filters keep it to open direct posts.
-  await supabase.from("jobs").update({ status: "closed", closed_at: new Date().toISOString() }).eq("id", id).eq("source", "direct").in("status", ["live", "pending"]);
+  const { data } = await supabase
+    .from("jobs")
+    .update({ status: "closed", closed_at: new Date().toISOString() })
+    .eq("id", id).eq("source", "direct").in("status", ["live", "pending"])
+    .select("id");
+  if (!data?.length) return { ok: false };
   refreshJobs();
+  return { ok: true, status: "closed" };
+}
+
+/**
+ * Reopen a closed role. We only ASK for 'pending'; the database trigger (0007) decides whether it goes back to
+ * 'live' (it was live, the poster's email still owns the domain, no live duplicate) or stays in review.
+ */
+export async function reopenJob(id: string): Promise<StatusResult> {
+  if (!UUID_RE.test(id)) return { ok: false };
+  const { supabase } = await user();
+  const { data } = await supabase
+    .from("jobs")
+    .update({ status: "pending" })
+    .eq("id", id).eq("source", "direct").eq("status", "closed")
+    .select("status");
+  const status = data?.[0]?.status;
+  if (status !== "live" && status !== "pending") return { ok: false };
+  refreshJobs();
+  return { ok: true, status };
 }
 
 export async function updateJob(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -31,9 +56,9 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
   if (!UUID_RE.test(id)) return { error: GENERIC_ERROR, n };
   const f = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
   const p = jobSchema.safeParse(f);
-  if (!p.success) return { error: p.error.issues[0]?.message ?? "Check the form", fields: f, n };
+  if (!p.success) return { error: "Fix the highlighted fields and try again.", errors: fieldErrors(p.error), fields: f, n };
   const html = plainTextToHtml(p.data.description);
-  if (htmlToText(html).length < 30) return { error: "The description has no readable text.", fields: f, n };
+  if (htmlToText(html).length < 30) return { error: "Fix the highlighted fields and try again.", errors: { description: "The description has no readable text." }, fields: f, n };
   const { supabase } = await user();
   const d = p.data;
   const { data, error } = await supabase
@@ -50,5 +75,5 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
     .select("id");
   if (error || !data?.length) return { error: GENERIC_ERROR, fields: f, n };
   refreshJobs();
-  redirect("/dashboard");
+  redirect("/dashboard?saved=1");
 }

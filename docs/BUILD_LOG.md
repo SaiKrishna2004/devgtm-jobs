@@ -23,3 +23,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - 0006_freemail.sql: free-mail domains never own a company in Postgres (ownership function, company insert/domain-edit trigger, cleanup to pending, no deletes) + supabase/tests/05_freemail_checks.sql + a unit test that keeps the TS and SQL lists identical. Not applied yet.
 - /api/revalidate: ingest now expires the feed cache at once (secret header, constant-time compare, rate limited). Needs REVALIDATE_SECRET in Vercel and GitHub.
 - Feed UX pass (UX_STANDARD A+B): sort, posted-within, checkbox filters with counts, mobile Filters (n) sheet, chips, count, empty state, one-line header; Playwright feed tests on iPhone + desktop; workflows on v5.
+- UX pass part 2 (login, post, dashboard): toasts, confirm dialogs, Reopen decided by the DB (0007, not applied), inline errors, check-email state; source-column guard bypass found and fixed in 0007.

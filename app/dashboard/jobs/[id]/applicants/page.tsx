@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { UUID_RE, ago } from "@/lib/format";
+import { UUID_RE } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Applicants", robots: { index: false } };
@@ -20,25 +20,31 @@ export default async function Applicants({ params }: { params: Promise<{ id: str
     .eq("job_id", id)
     .order("created_at", { ascending: false });
 
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return (
-    <main className="mx-auto max-w-[900px] px-4 py-10 sm:px-6">
-      <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">← Your roles</Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">Applicants</h1>
+    <main className="mx-auto max-w-[900px] px-4 py-8 sm:px-6 sm:py-10">
+      <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">← Your roles</Link>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight">Applicants</h1>
       <p className="mt-1 text-muted-foreground">{job.title}</p>
       {!apps?.length ? (
-        <p className="mt-10 text-muted-foreground">No applications yet.</p>
+        <div className="mt-8 rounded-lg border border-dashed px-6 py-12 text-center">
+          <h2 className="text-base font-medium">No applications yet</h2>
+          <p className="mt-1 text-sm text-muted-foreground">New applications appear here with their resume. Resume links work for 10 minutes each time you open them.</p>
+        </div>
       ) : (
-        <ul className="mt-6 divide-y divide-border/60">
+        <ul className="mt-6 divide-y divide-border/60 rounded-lg border">
           {apps.map((a) => (
-            <li key={a.id} className="py-4">
+            <li key={a.id} className="px-4 py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-medium">{a.name}</p>
-                <p className="text-xs text-muted-foreground">{ago(a.created_at)}</p>
+                <time dateTime={a.created_at} className="text-xs text-muted-foreground">{fmt(a.created_at)}</time>
               </div>
-              <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
-                <a className="underline underline-offset-4" href={`mailto:${a.email}`}>{a.email}</a>
-                {a.linkedin_url && <a className="underline underline-offset-4" href={a.linkedin_url} target="_blank" rel="noopener noreferrer nofollow">LinkedIn</a>}
-                {a.resume_path && <a className="underline underline-offset-4" href={`/dashboard/resume/${a.id}`}>Resume (PDF)</a>}
+              <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <a className="inline-flex min-h-9 items-center underline underline-offset-4" href={`mailto:${a.email}`}>{a.email}</a>
+                {a.linkedin_url && <a className="inline-flex min-h-9 items-center underline underline-offset-4" href={a.linkedin_url} target="_blank" rel="noopener noreferrer nofollow">LinkedIn</a>}
+                {a.resume_path
+                  ? <a className="inline-flex min-h-9 items-center font-medium text-brand underline underline-offset-4" href={`/dashboard/resume/${a.id}`}>Download resume (PDF)</a>
+                  : <span className="inline-flex min-h-9 items-center text-muted-foreground">No resume</span>}
               </p>
               {a.note && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{a.note}</p>}
             </li>

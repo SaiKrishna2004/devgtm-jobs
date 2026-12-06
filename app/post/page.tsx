@@ -29,7 +29,7 @@ export default async function PostPage() {
     <main className="mx-auto max-w-[680px] px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-semibold tracking-tight">Post a GTM role</h1>
       <p className="mt-2 text-sm text-muted-foreground">Signed in as {email}. Free. Preview before it goes out.</p>
-      <div className="mt-8"><PostForm companies={companies} emailDomain={emailDomain} /></div>
+      <div className="mt-8"><PostForm companies={companies} emailDomain={emailDomain} personalEmail={isFreeMailDomain(emailDomain)} /></div>
     </main>
   );
 }

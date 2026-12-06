@@ -1,4 +1,14 @@
-export type FormState = { ok?: boolean; error?: string; message?: string; fields?: Record<string, string>; n?: number };
+export type FormState = { ok?: boolean; error?: string; errors?: Record<string, string>; message?: string; fields?: Record<string, string>; n?: number };
+
+/** First zod message per field, so each field can show its own error. */
+export function fieldErrors(e: { issues: { path: PropertyKey[]; message: string }[] }): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const i of e.issues) {
+    const k = String(i.path[0] ?? "form");
+    if (!(k in out)) out[k] = i.message;
+  }
+  return out;
+}
 
 export const GENERIC_ERROR = "Something went wrong. Please try again in a moment.";
 export const BOT_ERROR = "We couldn't verify you're human. Please retry the check and submit again.";
