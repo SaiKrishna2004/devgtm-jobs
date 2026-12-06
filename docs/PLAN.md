@@ -16,7 +16,7 @@ against this fixed plan, one phase per fresh session. Nothing gets added that is
 | 1 | [x] Scaffold, deploy a blank page to Vercel | Claude Code | 1 h | 1 |
 | 2 | [x] Run migrations, types, verify the 50 companies | Sai + Claude Code | 45 min | 1 |
 | 3 | [x] Ingest + classifier + fact extraction + tests, GitHub Action, first real run | Claude Code | 2.5 h | 1-2 |
-| 4 | [x] Browse, filters, job page, company block, Reo banner, design pass (design-critic run still owed: no screenshots yet) | Claude Code | 3 h | 2 |
+| 4 | [x] Browse, filters, job page, company block, Reo banner, design pass (design pass done by Sai's manual review at 375 and 1280 px, light and dark) | Claude Code | 3 h | 2 |
 | 5 | [ ] Auth, employer posting + dashboard, in-app apply | Claude Code | 2 h | 3 |
 | 6 | [ ] Saved jobs + tracker, alerts (saved search + digest), resume quick match | Claude Code | 2 h | 3 |
 | 7 | [ ] Admin + audit log, sitemap, /about, /privacy, Security Advisor, `/ship-check`, README, deploy | Claude Code | 2 h | 4 |
