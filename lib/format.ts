@@ -67,7 +67,7 @@ export function ago(iso: string | null | undefined): string {
   if (!iso) return "";
   const t = new Date(iso);
   if (Number.isNaN(t.getTime())) return "";
-  const s = formatDistanceToNowStrict(t, { addSuffix: false });
+  const s = formatDistanceToNowStrict(t, { addSuffix: false, roundingMethod: "floor" });
   return s.replace(/ seconds?/, "s").replace(/ minutes?/, "m").replace(/ hours?/, "h").replace(/ days?/, "d").replace(/ months?/, "mo").replace(/ years?/, "y") + " ago";
 }
 
@@ -81,3 +81,25 @@ export const REO_URL = (campaign: "header" | "inline" | "tracker") =>
   `https://www.reo.dev/?utm_source=devgtm_jobs&utm_medium=banner&utm_campaign=${campaign}`;
 
 export const NEW_WINDOW_MS = 48 * 3600 * 1000;
+
+const WORKPLACE_WORDS = new Set(["remote", "hybrid", "onsite", "on site", "in office"]);
+
+/** Split one ATS location string ("A, USA; B, USA | C") into clean places; bare "Remote"/"Hybrid" are the workplace chip, not a place. */
+export function splitLocations(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  const out: string[] = [];
+  for (const part of raw.split(/[;|\n]+/)) {
+    // "Illinois, USA, Remote" -> "Illinois, USA": the workplace shows once, as its own chip.
+    const t = part.trim().replace(/\s+/g, " ").replace(/[\s,\-–(]+(remote|hybrid|on-?site)\)?$/i, "");
+    if (!t) continue;
+    if (WORKPLACE_WORDS.has(t.toLowerCase().replace(/[^a-z ]/g, "").trim())) continue;
+    if (!out.some((o) => o.toLowerCase() === t.toLowerCase())) out.push(t);
+  }
+  return out;
+}
+
+/** "Chicago, USA +4 more" */
+export function locationSummary(locations: string[]): string {
+  if (locations.length === 0) return "";
+  return locations.length === 1 ? locations[0] : `${locations[0]} +${locations.length - 1} more`;
+}

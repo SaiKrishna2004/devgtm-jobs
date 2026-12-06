@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobRow, jobPath } from "@/components/job-row";
-import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary } from "@/lib/format";
+import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary } from "@/lib/format";
 import { getClosedStub, getJobDetail, getRelated, type JobDetail } from "@/lib/jobs";
 import { htmlToText, sanitizeJobHtml } from "@/lib/sanitize";
 
@@ -112,7 +112,7 @@ export default async function JobPage({ params }: Props) {
   const now = Date.now();
 
   return (
-    <main className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6">
+    <main className="mx-auto max-w-[1100px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 md:pb-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(job, base) }} />
       <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">← All roles</Link>
 
@@ -124,7 +124,7 @@ export default async function JobPage({ params }: Props) {
               <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{job.title}</h1>
               <p className="mt-1 text-muted-foreground">
                 <Link href={`/?company=${c.slug}`} className="text-foreground hover:underline">{c.name}</Link>
-                {job.locations.length > 0 && <> · {job.locations.length > 3 ? `${job.locations.slice(0, 3).join("; ")} +${job.locations.length - 3} more` : job.locations.join("; ")}</>}
+                {job.locations.length > 0 && <> · {locationSummary(job.locations)}</>}
               </p>
             </div>
           </div>
@@ -136,32 +136,29 @@ export default async function JobPage({ params }: Props) {
             <li className="rounded bg-muted px-2 py-0.5 font-mono">{formatSalary(job)}</li>
           </ul>
 
-          {job.locations.length > 3 && (
-            <p className="mt-4 text-sm text-muted-foreground"><span className="font-medium text-foreground">Locations:</span> {job.locations.join("; ")}</p>
-          )}
-
-          <div className="job-desc mt-8 max-w-[68ch] text-[15px] leading-7" dangerouslySetInnerHTML={{ __html: html }} />
-        </article>
-
-        <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
           {job.apply_url && (
-            <div>
-              <a
-                href={job.apply_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                Apply on {c.name}&apos;s site <ExternalLink className="size-4" aria-hidden />
-              </a>
+            <div className="mt-6 hidden md:block">
+              <ApplyButton url={job.apply_url} company={c.name} />
               <p className="mt-2 text-xs text-muted-foreground">Opens {c.name}&apos;s own application form.</p>
             </div>
           )}
-          <p className="flex items-start gap-2 text-[13px] text-muted-foreground">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-            <span>Verified live · checked {ago(job.last_verified_at)} · from {c.name}&apos;s careers page</span>
-          </p>
+          <VerifiedLine at={job.last_verified_at} company={c.name} />
 
+          {job.locations.length > 1 && (
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                All {job.locations.length} locations
+              </summary>
+              <ul className="mt-2 columns-1 gap-6 text-muted-foreground sm:columns-2">
+                {job.locations.map((l) => <li key={l} className="break-inside-avoid py-0.5">{l}</li>)}
+              </ul>
+            </details>
+          )}
+
+          <div className="job-desc mt-8 max-w-[68ch] text-[15px] leading-[1.7] md:text-base md:leading-7" dangerouslySetInnerHTML={{ __html: html }} />
+        </article>
+
+        <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
           <section aria-labelledby="co" className="rounded-lg border p-4">
             <h2 id="co" className="sr-only">About {c.name}</h2>
             <div className="flex items-center gap-3">
@@ -187,6 +184,13 @@ export default async function JobPage({ params }: Props) {
         </aside>
       </div>
 
+      {job.apply_url && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
+          {hasSalary(job) && <p className="font-mono text-sm">{formatSalary(job)}</p>}
+          <div className="flex-1"><ApplyButton url={job.apply_url} company={c.name} /></div>
+        </div>
+      )}
+
       {related.length > 0 && (
         <section className="mt-14" aria-labelledby="more">
           <h2 id="more" className="mb-2 text-sm font-medium">More open roles</h2>
@@ -194,5 +198,27 @@ export default async function JobPage({ params }: Props) {
         </section>
       )}
     </main>
+  );
+}
+
+function ApplyButton({ url, company }: { url: string; company: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:w-auto md:max-w-sm"
+    >
+      <span className="truncate">Apply on {company}&apos;s site</span> <ExternalLink className="size-4 shrink-0" aria-hidden />
+    </a>
+  );
+}
+
+function VerifiedLine({ at, company }: { at: string; company: string }) {
+  return (
+    <p className="mt-4 flex items-start gap-2 text-[13px] text-muted-foreground">
+      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+      <span>Verified live · checked {ago(at)} · from {company}&apos;s careers page</span>
+    </p>
   );
 }

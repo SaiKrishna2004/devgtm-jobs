@@ -10,14 +10,6 @@ export function SearchBox({ initial }: { initial: string }) {
   const [v, setV] = useState(initial);
   const ref = useRef<HTMLInputElement>(null);
   const first = useRef(true);
-  const [short, setShort] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
-    const on = () => setShort(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
 
   useEffect(() => setV(initial), [initial]);
 
@@ -61,9 +53,13 @@ export function SearchBox({ initial }: { initial: string }) {
         value={v}
         onChange={(e) => setV(e.target.value)}
         maxLength={100}
-        placeholder={short ? "Search roles or companies" : "Search roles, companies, locations"}
-        className="h-11 w-full rounded-lg border bg-background pl-9 pr-10 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        placeholder=" "
+        className="peer h-11 w-full rounded-lg border bg-background pl-9 pr-10 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
+      <span aria-hidden className="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 truncate text-[15px] text-muted-foreground peer-[:not(:placeholder-shown)]:hidden">
+        <span className="sm:hidden">Search roles</span>
+        <span className="hidden sm:inline">Search roles, companies, locations</span>
+      </span>
       <kbd aria-hidden className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border px-1.5 font-mono text-[11px] text-muted-foreground sm:block">/</kbd>
     </form>
   );

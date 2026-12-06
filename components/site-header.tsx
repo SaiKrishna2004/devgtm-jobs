@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ReoMark } from "@/components/reo-mark";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { REO_URL } from "@/lib/format";
 
@@ -20,7 +20,7 @@ export function SiteHeader() {
             <Link href="/" className="text-[15px] font-semibold tracking-tight">DevGTM Jobs</Link>
             <a href={REO_URL("header")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
               <span>by</span>
-              <Image src="/reo-mark.svg" alt="" width={13} height={14} />
+              <ReoMark height={14} />
               <span className="font-medium">Reo.Dev</span>
             </a>
           </div>

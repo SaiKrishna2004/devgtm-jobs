@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { CompanyLogo } from "@/components/company-logo";
-import { FAMILY_LABELS, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, formatSalary, hasSalary, slugify } from "@/lib/format";
+import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, formatSalary, hasSalary, slugify } from "@/lib/format";
 import { shownDate, type Card } from "@/lib/jobs";
 
 export function jobPath(c: { id: string; title: string }) {
   return `/jobs/${c.id}-${slugify(c.title)}`;
 }
 
-function locationText(c: Card): string {
-  if (c.locations.length <= 1) return c.locations[0] ?? "";
-  return `${c.locations[0]} +${c.locations.length - 1} more`;
-}
-
 export function JobRow({ card, now }: { card: Card; now: number }) {
   // "New" only from the ATS publish date, so the initial backfill is never "new".
   const isNew = !!card.posted_at && now - new Date(card.posted_at).getTime() < NEW_WINDOW_MS;
-  const meta = [card.company.name, locationText(card)].filter(Boolean);
+  const meta = [card.company.name, locationSummary(card.locations)].filter(Boolean);
   return (
     <li>
       <Link

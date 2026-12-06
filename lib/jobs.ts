@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createClient as createAnon } from "@supabase/supabase-js";
-import { hasSalary, FAMILY_LABELS, REGION_LABELS, WORKPLACE_LABELS } from "@/lib/format";
+import { hasSalary, splitLocations, FAMILY_LABELS, REGION_LABELS, WORKPLACE_LABELS } from "@/lib/format";
 
 /** Anon-key, cookie-free client: reads are public and cacheable (data changes once a day). */
 function anon() {
@@ -128,6 +128,12 @@ function matches(j: JobRow, f: Filters, skip?: Facet | "founding" | "salary"): b
   return true;
 }
 
+function uniqLocations(raws: (string | null)[]): string[] {
+  const out: string[] = [];
+  for (const r of raws) for (const l of splitLocations(r)) if (!out.some((o) => o.toLowerCase() === l.toLowerCase())) out.push(l);
+  return out;
+}
+
 /** One card per dedupe_key; the same role in many cities lists all its locations. */
 function toCards(rows: JobRow[]): Card[] {
   const by = new Map<string, JobRow[]>();
@@ -140,7 +146,7 @@ function toCards(rows: JobRow[]): Card[] {
   for (const g of by.values()) {
     g.sort((a, b) => (b.posted_at ?? "").localeCompare(a.posted_at ?? "") || a.id.localeCompare(b.id));
     const rep = g[0];
-    const locations = [...new Set(g.map((x) => x.location).filter((x): x is string => !!x))];
+    const locations = uniqLocations(g.map((x) => x.location));
     cards.push({ ...rep, locations });
   }
   return cards;
@@ -302,7 +308,7 @@ export async function getJobDetail(id: string): Promise<JobDetail | null> {
   const { opted_out, ...company } = row.company as Company & { opted_out?: boolean };
   void opted_out;
   const all = await getLiveJobs();
-  const locations = [...new Set(all.filter((j) => j.dedupe_key === row.dedupe_key).map((j) => j.location).filter((x): x is string => !!x))];
+  const locations = uniqLocations(all.filter((j) => j.dedupe_key === row.dedupe_key).map((j) => j.location));
   return { ...row, company, locations };
 }
 
