@@ -92,6 +92,12 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - SQL tests (`supabase/tests/`) run only on a local scratch database. They fake the auth schema and insert rows; never run
   them against Supabase.
 
+## 10e. Admin console
+- `/admin` redirects signed-out visitors to login and non-admins to `/` (server side). That is convenience: the guard is the database.
+- Every admin write is ONE `security definer` function (`admin_approve_job`, `admin_reject_job`, `admin_resolve_report`, `admin_set_company_opt_out`) that checks `is_admin()`, changes the row and inserts the `admin_actions` row in the same transaction. Reads that need joins (`admin_review_queue`, `admin_audit_log`, `admin_pending_count`) check it too. EXECUTE is revoked from anon/public.
+- The poster email is read from `auth.users` only inside those functions, so only admins see it. `rejection_reason` is written only by `admin_reject_job`; the guard trigger resets it on any poster update. The poster sees the reason on their own dashboard.
+- Admin accounts are made by a data change (SQL Editor), never from the app. Tests: `supabase/tests/08_admin_checks.sql`.
+
 ## 11. Operations
 - The daily job fails loudly (GitHub emails the owner) if more than 30% of boards fail or a run finds 0 live jobs.
 - Supabase Security Advisor run before launch, all warnings fixed or explained.

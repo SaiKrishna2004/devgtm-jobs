@@ -35,6 +35,12 @@ Rules
 
 - [ ] 15. Leftovers from the part 2 reviews. DONE: (a) edits to live roles = new post, decided in the guard trigger (migration 0008, apply it); (b) fixed NEXT_PUBLIC_SITE_URL for the sign-in link; (c) 30/h per user on close/reopen/edit. LEFT for part 3: (d) mobile: sticky Preview/Publish bar, confirm-dialog button colours consistent, Turnstile test-mode label overlap; (e) desktop login column alignment with the header.
 
+- [ ] 16. Login page hint: "Open the link in the same browser you'll use" (Gmail opens links in its own browser). Dashboard card: keep the meta line on one row on mobile (posted date wraps differently per card). Do with part 3.
+
+- [x] 17. Phase 7 part 1: admin console (/admin: review queue with approve/reject + reason, reports, ingest runs, companies opt-out, audit log, header "Admin (n)"). Migration 0009 + SQL test 08. NOT YET APPLIED: apply 0009 BEFORE the deploy goes live (the dashboard now selects rejection_reason). Then make yourself admin with the SQL in the journal. Not yet looked at in a browser with an admin session (design-critic could not review it: no admin screenshots without a real admin).
+
+- [ ] 18. From the admin security review (not blocking): (a) posters can write title/location/salary straight through the API, skipping zod: add DB CHECKs (lengths, salary ranges) in a later migration; (b) closing an ATS job from a report is undone by the next ingest if the job is still on the board: add a `closed_by_admin` flag or document it.
+
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match
 - [ ] Phase 7: admin, audit log, sitemap, about, privacy, Security Advisor, ship-check, README

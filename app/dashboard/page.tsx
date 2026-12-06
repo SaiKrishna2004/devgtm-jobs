@@ -20,7 +20,7 @@ const BADGE: Record<RoleStatus, { label: string; cls: string }> = {
   rejected: { label: "Rejected", cls: "bg-destructive/15 text-destructive" },
 };
 
-type Row = { id: string; title: string; role_family: string; status: RoleStatus; created_at: string; company: { name: string } };
+type Row = { id: string; title: string; role_family: string; status: RoleStatus; rejection_reason: string | null; created_at: string; company: { name: string } };
 
 export default async function Dashboard() {
   const supabase = await createClient();
@@ -29,7 +29,7 @@ export default async function Dashboard() {
 
   const { data } = await supabase
     .from("jobs")
-    .select("id, title, role_family, status, created_at, company:companies!inner(name)")
+    .select("id, title, role_family, status, rejection_reason, created_at, company:companies!inner(name)")
     .eq("posted_by", auth.claims.sub)
     .eq("source", "direct")
     .order("created_at", { ascending: false })
@@ -61,6 +61,9 @@ export default async function Dashboard() {
                   {n} applicant{n === 1 ? "" : "s"}
                 </Link>
               </p>
+              {j.status === "rejected" && j.rejection_reason && (
+                <p className="mt-2 rounded-md bg-destructive/10 px-2.5 py-1.5 text-[13px] text-destructive"><span className="font-medium">Why it was rejected:</span> {j.rejection_reason}</p>
+              )}
             </div>
             <RoleActions id={j.id} title={j.title} status={j.status} href={jobPath({ id: j.id, title: j.title })} />
           </li>

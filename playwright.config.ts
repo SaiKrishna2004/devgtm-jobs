@@ -10,7 +10,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, navigationTimeout: 60_000, trace: "retain-on-failure" },
   projects: [
     { name: "iphone", use: { ...devices["iPhone 13"] } },
-    { name: "desktop", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } }, testMatch: /(feed|dashboard|login)\.spec/ },
+    { name: "desktop", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } }, testMatch: /(feed|dashboard|login|admin)\.spec/ },
   ],
   webServer: {
     command: `npx next dev -p ${PORT}`,

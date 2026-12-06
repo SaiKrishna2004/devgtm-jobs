@@ -163,6 +163,17 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Decisions made as asked: an edit is a new post (migration 0008, in the guard trigger; also covers role family, which affects filtering); sign-in link from fixed `NEXT_PUBLIC_SITE_URL` (production refuses to send without it); close/reopen/edit share 30 changes/hour per user.
 - Lesson: "When a test needs real writes, make the opt-in explicit, because the person who runs it next will not remember why it was dangerous."
 
+- Verified live on iPhone (7 Dec, after 0007 + 0008 + NEXT_PUBLIC_SITE_URL redeploy): Gmail user posts a role -> "In review" (not live). Dashboard shows Open and Closed sections, status badges, applicant count, actions menu. The old TEST role (live before 0006) shows Closed.
+- Sign-in friction: the magic link opened in Gmail's in-app browser, so Safari had no session and asked again. Not a bug (session refresh via proxy.ts works), but worth a hint on the login page.
+
+### 7.17 Admin console (Phase 7, part 1)
+- What happened: the toast promised "usually within 24 h" but a pending role had no reviewer. Built /admin: review queue (full preview, poster email, company and domain, free-mail flag, duplicate flag; approve with confirm, reject with a required reason of up to 300 characters, shown to the poster on their dashboard), reports (dismiss or close job), last 14 ingest runs (red marker if over 26 h), companies (search, opt out and back in), audit log (latest 100), and "Admin (n)" in the header for admins only.
+- Why this shape: the UI is not the guard. Each admin write is one security definer function (migration 0009) that checks is_admin(), changes the row and writes admin_actions in the same transaction; anon cannot execute them. The page gate only redirects. The poster email is read from auth.users inside those functions only.
+- Found by the security-reviewer: HIGH, stored XSS. A poster can write description_html straight through the API (past our server actions), and the admin queue rendered it raw, so a script would run in the admin's session. Fixed by sanitising again at render, as the job page does. LOW: a report-close wrote an audit row even when nothing was closed (fixed in 0009). Left in the queue (item 18): DB CHECKs on title/salary, and ATS jobs closed from a report reopen on the next ingest.
+- Not done: design-critic could not review /admin (no admin screenshots without a real admin session); first look in the browser is yours.
+- Tests: SQL 08 (16 cases: non-admin cannot approve, reject, resolve, opt out, read queue or audit log; anon has no execute; approve and reject write audit rows; poster cannot set the reason; report close/dismiss; opt-out) on PGlite; read-only Playwright checks that /admin redirects when signed out and the header shows no Admin link.
+- Lesson: "A comment saying 'sanitized on write' is a claim about the app, not about the database. Anything a user can write through the API must be treated as untrusted where it is rendered."
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -176,3 +187,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P5-g: FIX_QUEUE #12 part 1 + #13. Prompt: "Feed (UX_STANDARD A and B): sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header; unit + Playwright tests; design-critic at 360/390/1280 light and dark; also bump workflows to v5." Result: pushed (see git log).
 - P5-h: FIX_QUEUE #12 part 2. Prompt: "Login, post and dashboard (A, D, E, F): toasts, confirm dialogs, dashboard with menu/Reopen/Closed section, applicants page, required markers + inline errors, step bar, login check-email state, skeletons; Playwright + SQL reopen test; design-critic and security-reviewer." Result: pushed (see git log); migration 0007 NOT applied.
 - P5-i: part 2 follow-up. Prompt: "0007 applied. Answer whether the e2e test role was ever live; e2e writes need E2E_ALLOW_WRITES=1; edits to live roles = new post in the guard trigger (0008) + SQL tests; fixed NEXT_PUBLIC_SITE_URL for emailRedirectTo; rate limit close/reopen 30/h per user; don't apply 0008." Result: pushed (see git log); 0008 not applied.
+- P5-j: Phase 7 part 1 (FIX_QUEUE 17). Prompt: "Admin console: review queue with approve/reject + reason, reports, ingest runs, companies opt-out, audit log, header Admin (n); migration 0009, SQL tests, Playwright redirect checks; security-reviewer and design-critic." Result: pushed; 0009 NOT applied.
