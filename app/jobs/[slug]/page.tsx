@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
+import { ApplyForm } from "@/components/apply-form";
+import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobRow, jobPath } from "@/components/job-row";
 import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary } from "@/lib/format";
@@ -48,7 +49,7 @@ function jsonLd(job: JobDetail, base: string) {
       name: job.company.name,
       sameAs: job.company.website ?? `https://${job.company.domain}`,
     },
-    directApply: false,
+    directApply: job.source === "direct",
   };
   if (base) ld.url = `${base}${jobPath(job)}`;
   if (job.locations.length) {
@@ -102,6 +103,7 @@ export default async function JobPage({ params }: Props) {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
   const html = sanitizeJobHtml(job.description_html ?? "");
   const c = job.company;
+  const direct = job.source === "direct";
   const chips: string[] = [];
   if (job.workplace !== "unknown") chips.push(WORKPLACE_LABELS[job.workplace]);
   if (job.region) chips.push(REGION_LABELS[job.region]);
@@ -138,11 +140,16 @@ export default async function JobPage({ params }: Props) {
 
           {job.apply_url && (
             <div className="mt-6 hidden md:block">
-              <ApplyButton url={job.apply_url} company={c.name} />
+              <AtsApplyButton jobId={job.id} url={job.apply_url} company={c.name} />
               <p className="mt-2 text-xs text-muted-foreground">Opens {c.name}&apos;s own application form.</p>
             </div>
           )}
-          <VerifiedLine at={job.last_verified_at} company={c.name} />
+          {direct && (
+            <div className="mt-6 hidden md:block">
+              <ApplyAnchor />
+            </div>
+          )}
+          <VerifiedLine at={job.last_verified_at} company={c.name} direct={direct} />
 
           {job.locations.length > 1 && (
             <details className="mt-4 text-sm">
@@ -156,6 +163,7 @@ export default async function JobPage({ params }: Props) {
           )}
 
           <div className="job-desc mt-8 max-w-[68ch] text-[15px] leading-[1.7] md:text-base md:leading-7" dangerouslySetInnerHTML={{ __html: html }} />
+          {direct && <ApplyForm jobId={job.id} company={c.name} />}
         </article>
 
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
@@ -187,7 +195,13 @@ export default async function JobPage({ params }: Props) {
       {job.apply_url && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
           {hasSalary(job) && <p className="font-mono text-sm">{formatSalary(job)}</p>}
-          <div className="flex-1"><ApplyButton url={job.apply_url} company={c.name} /></div>
+          <div className="flex-1"><AtsApplyButton jobId={job.id} url={job.apply_url} company={c.name} /></div>
+        </div>
+      )}
+      {direct && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
+          {hasSalary(job) && <p className="font-mono text-sm">{formatSalary(job)}</p>}
+          <div className="flex-1"><ApplyAnchor /></div>
         </div>
       )}
 
@@ -201,24 +215,22 @@ export default async function JobPage({ params }: Props) {
   );
 }
 
-function ApplyButton({ url, company }: { url: string; company: string }) {
+function ApplyAnchor() {
   return (
     <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:w-auto md:max-w-sm"
+      href="#apply"
+      className="flex h-11 w-full items-center justify-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:w-auto md:max-w-sm"
     >
-      <span className="truncate">Apply on {company}&apos;s site</span> <ExternalLink className="size-4 shrink-0" aria-hidden />
+      Apply now
     </a>
   );
 }
 
-function VerifiedLine({ at, company }: { at: string; company: string }) {
+function VerifiedLine({ at, company, direct }: { at: string; company: string; direct: boolean }) {
   return (
     <p className="mt-4 flex items-start gap-2 text-[13px] text-muted-foreground">
       <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-      <span>Verified live · checked {ago(at)} · from {company}&apos;s careers page</span>
+      <span>{direct ? `Posted directly on DevGTM Jobs by ${company}` : <>Verified live · checked {ago(at)} · from {company}&apos;s careers page</>}</span>
     </p>
   );
 }

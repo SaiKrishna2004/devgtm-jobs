@@ -1,0 +1,94 @@
+"use server";
+
+import { z } from "zod";
+import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
+import { allow } from "@/lib/rate-limit";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyTurnstile } from "@/lib/turnstile";
+
+const MAX_PDF = 5 * 1024 * 1024;
+
+const applySchema = z.object({
+  job_id: z.string().uuid(),
+  name: z.string().trim().min(1, "Enter your name").max(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid email").max(254),
+  linkedin_url: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/(in|pub)\/[\w%.\-/]+\/?$/i, "Use your LinkedIn profile link (https://linkedin.com/in/…)")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  note: z.string().trim().max(2000, "Keep the note under 2000 characters").optional().or(z.literal("").transform(() => undefined)),
+});
+
+export async function applyToJob(_prev: FormState, fd: FormData): Promise<FormState> {
+  const n = Date.now();
+  const f = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  const fail = (error: string): FormState => ({ error, fields: f, n });
+
+  if (!(await verifyTurnstile(f["cf-turnstile-response"]))) return fail(BOT_ERROR);
+  const p = applySchema.safeParse(f);
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Check the form");
+
+  const file = fd.get("resume");
+  if (!(file instanceof File) || file.size === 0) return fail("Attach your resume as a PDF.");
+  if (file.size > MAX_PDF) return fail("The resume must be under 5 MB.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  // Trust the file's bytes, not its name or declared type.
+  if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return fail("That file isn't a PDF.");
+
+  if (!(await allow("apply", 5))) return fail(RATE_ERROR);
+
+  const admin = createAdminClient();
+  const { data: job } = await admin.from("jobs").select("id").eq("id", p.data.job_id).eq("status", "live").eq("source", "direct").maybeSingle();
+  if (!job) return fail("This role is no longer accepting applications.");
+
+  // Cheap duplicate check before storing a file (the unique index is still the real guard).
+  const { data: dup } = await admin.from("applications").select("id").eq("job_id", job.id).ilike("email", p.data.email).maybeSingle();
+  if (dup) return fail("You've already applied to this role with that email.");
+
+  const path = `${job.id}/${crypto.randomUUID()}.pdf`;
+  const up = await admin.storage.from("resumes").upload(path, bytes, { contentType: "application/pdf", upsert: false });
+  if (up.error) return fail(GENERIC_ERROR);
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const { error } = await admin.from("applications").insert({
+    job_id: job.id,
+    applicant_user_id: auth?.claims?.sub ?? null,
+    name: p.data.name,
+    email: p.data.email,
+    linkedin_url: p.data.linkedin_url ?? null,
+    note: p.data.note ?? null,
+    resume_path: path,
+  });
+  if (error) {
+    await admin.storage.from("resumes").remove([path]);
+    return fail(error.code === "23505" ? "You've already applied to this role with that email." : GENERIC_ERROR);
+  }
+  return { ok: true, message: "Application sent. The hiring team will see it in their dashboard.", n };
+}
+
+/** Outbound ATS click (growth metric). Rate limited; no .select() so nothing is read back. */
+export async function logApplyClick(jobId: string): Promise<void> {
+  if (!z.string().uuid().safeParse(jobId).success) return;
+  if (!(await allow("click", 60))) return;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  await createAdminClient().from("apply_clicks").insert({ job_id: jobId, user_id: auth?.claims?.sub ?? null });
+}
+
+/** "Did you apply?" -> Yes. Signed-in users get the job moved to Applied; others are told how to track it. */
+export async function markApplied(jobId: string): Promise<{ saved: boolean }> {
+  if (!z.string().uuid().safeParse(jobId).success) return { saved: false };
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const uid = auth?.claims?.sub;
+  if (!uid) return { saved: false };
+  const { error } = await supabase
+    .from("saved_jobs")
+    .upsert({ user_id: uid, job_id: jobId, stage: "applied", updated_at: new Date().toISOString() }, { onConflict: "user_id,job_id" });
+  return { saved: !error };
+}

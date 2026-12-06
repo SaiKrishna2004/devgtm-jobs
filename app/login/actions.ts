@@ -1,0 +1,45 @@
+"use server";
+
+import { headers } from "next/headers";
+import { z } from "zod";
+import { allow } from "@/lib/rate-limit";
+import { createClient } from "@/lib/supabase/server";
+import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, safeNext, type FormState } from "@/lib/form-state";
+
+const schema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
+
+export async function sendMagicLink(_prev: FormState, fd: FormData): Promise<FormState> {
+  const parsed = schema.safeParse({ email: fd.get("email") });
+  if (!parsed.success) return { error: "Enter a valid email address.", n: Date.now() };
+
+  const token = fd.get("cf-turnstile-response");
+  // Supabase Auth has CAPTCHA protection on and verifies this token itself. Tokens are single-use, so we do NOT
+  // call siteverify here as well.
+  if (typeof token !== "string" || token.length < 10) return { error: BOT_ERROR, n: Date.now() };
+
+  if (!(await allow("login", 5))) return { error: RATE_ERROR, n: Date.now() };
+
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  const next = safeNext(fd.get("next"));
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+    options: {
+      captchaToken: token,
+      emailRedirectTo: `${proto}://${host}/auth/confirm?next=${encodeURIComponent(next)}`,
+    },
+  });
+  if (error) {
+    const msg = /captcha/i.test(error.message) ? BOT_ERROR : /rate|seconds/i.test(error.message) ? RATE_ERROR : GENERIC_ERROR;
+    return { error: msg, n: Date.now() };
+  }
+  return { ok: true, message: "Check your inbox. The link works for 15 minutes.", n: Date.now() };
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+}

@@ -25,7 +25,8 @@ export function SiteHeader() {
             </a>
           </div>
           <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
-            {/* Post a job / Sign in are added in phase 5, About / Privacy in phase 7: no links to pages that do not exist yet. */}
+            <Link href="/post" className="rounded px-2 py-1.5 text-muted-foreground hover:text-foreground">Post a job</Link>
+            <Link href="/dashboard" className="rounded px-2 py-1.5 text-muted-foreground hover:text-foreground">Dashboard</Link>
             <ThemeSwitcher />
           </nav>
         </div>
