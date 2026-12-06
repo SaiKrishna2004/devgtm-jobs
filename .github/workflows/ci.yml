@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test --if-present
+      - run: npm audit --audit-level=high
+      - name: Service role key must never reach client code
+        run: |
+          if grep -rn "SUPABASE_SERVICE_ROLE_KEY" app components 2>/dev/null; then
+            echo "Service role key referenced in client-facing code"; exit 1; fi
+          if grep -rn "NEXT_PUBLIC_.*SERVICE" . --include=*.ts --include=*.tsx --exclude-dir=node_modules; then
+            echo "Secret exposed through NEXT_PUBLIC_"; exit 1; fi

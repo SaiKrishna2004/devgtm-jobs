@@ -1,0 +1,40 @@
+name: Daily ingest
+
+on:
+  schedule:
+    - cron: "17 3 * * *"     # every day 03:17 UTC (08:47 IST)
+  workflow_dispatch: {}       # "Run workflow" button, handy in the live demo
+
+permissions:
+  contents: write             # to commit data/last-run.json (keeps the schedule active)
+
+concurrency:
+  group: daily-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run ingest
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          ALERTS_FROM_EMAIL: ${{ secrets.ALERTS_FROM_EMAIL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run ingest
+      - name: Record last run
+        run: |
+          git config user.name "devgtm-bot"
+          git config user.email "devgtm-bot@users.noreply.github.com"
+          git add data/last-run.json
+          git diff --cached --quiet || git commit -m "chore: daily ingest $(date -u +%F)"
+          git push
