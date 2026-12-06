@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { refreshJobs } from "@/lib/revalidate";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractYearsMin } from "@/lib/facts";
 import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
 import { slugify } from "@/lib/format";
@@ -100,7 +100,6 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
     const limit = /daily posting limit/i.test(error?.message ?? "");
     return { error: limit ? "You've reached today's limit of 10 posts. Try again tomorrow." : GENERIC_ERROR, preview: html, fields: f, n };
   }
-  revalidateTag("jobs", "max");
-  revalidatePath("/dashboard");
+  refreshJobs();
   redirect(`/dashboard?posted=${row.status === "live" ? "live" : "pending"}`);
 }

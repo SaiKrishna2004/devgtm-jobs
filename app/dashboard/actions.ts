@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { refreshJobs } from "@/lib/revalidate";
 import { GENERIC_ERROR, type FormState } from "@/lib/form-state";
 import { UUID_RE } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
@@ -22,8 +22,7 @@ export async function closeJob(fd: FormData) {
   const { supabase } = await user();
   // RLS limits this to the poster's own jobs; the extra filters keep it to open direct posts.
   await supabase.from("jobs").update({ status: "closed", closed_at: new Date().toISOString() }).eq("id", id).eq("source", "direct").in("status", ["live", "pending"]);
-  revalidateTag("jobs", "max");
-  revalidatePath("/dashboard");
+  refreshJobs();
 }
 
 export async function updateJob(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -50,6 +49,6 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
     .eq("source", "direct")
     .select("id");
   if (error || !data?.length) return { error: GENERIC_ERROR, fields: f, n };
-  revalidateTag("jobs", "max");
+  refreshJobs();
   redirect("/dashboard");
 }
