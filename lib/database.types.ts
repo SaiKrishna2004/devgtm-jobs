@@ -326,6 +326,7 @@ export type Database = {
         Row: {
           apply_url: string | null
           closed_at: string | null
+          card_key: string | null
           content_hash: string | null
           pay_checked_at: string | null
           company_id: string
@@ -361,6 +362,7 @@ export type Database = {
         Insert: {
           apply_url?: string | null
           closed_at?: string | null
+          card_key?: string | null
           content_hash?: string | null
           pay_checked_at?: string | null
           company_id: string
@@ -395,6 +397,7 @@ export type Database = {
         Update: {
           apply_url?: string | null
           closed_at?: string | null
+          card_key?: string | null
           content_hash?: string | null
           pay_checked_at?: string | null
           company_id?: string
@@ -547,6 +550,17 @@ export type Database = {
       }
     }
     Views: {
+      live_jobs: {
+        Row: {
+          id: string | null; title: string | null; role_family: string | null; location: string | null; workplace: string | null; region: string | null
+          is_founding: boolean | null; years_min: number | null; seniority: string | null; countries: string[] | null; visa_sponsorship: boolean | null
+          salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null; salary_basis: string | null
+          first_seen_at: string | null; posted_at: string | null; last_verified_at: string | null; dedupe_key: string | null; company_id: string | null
+          card_key: string | null; shown_at: string | null; pay_usd: number | null; company_slug: string | null; company_name: string | null; company_category: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       company_hiring_signals: {
         Row: {
           category: string | null
@@ -564,6 +578,11 @@ export type Database = {
       }
     }
     Functions: {
+      feed: { Args: { p: Json }; Returns: Json }
+      feed_card: { Args: { rep: string; locs: string[] }; Returns: Json }
+      feed_new_since: { Args: { p: Json }; Returns: number }
+      feed_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      feed_top: { Args: { p: Json; lim: number }; Returns: Json }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window: string }
         Returns: boolean

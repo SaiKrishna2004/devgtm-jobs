@@ -12,6 +12,7 @@ import { fetchGreenhouse } from "../lib/ats/greenhouse";
 import { fetchLever } from "../lib/ats/lever";
 import { fetchGreenhousePay } from "../lib/ats/greenhouse";
 import { fetchLogo } from "../lib/logos";
+import { FEED_QUERIES } from "./feed-urls";
 
 try { process.loadEnvFile(resolve(process.cwd(), ".env.local")); } catch { /* env may be set already */ }
 const FETCHERS = { ashby: fetchAshby, greenhouse: fetchGreenhouse, lever: fetchLever } as const;
@@ -79,5 +80,23 @@ async function phases() {
   }, null, 2));
 }
 
+/** Feed response time over HTTP: every URL in FEED_QUERIES, `rounds` times each, p50/p95 of time to first byte and of the full response. */
+async function http() {
+  const base = (process.argv[3] ?? "https://devgtm-jobs.vercel.app").replace(/\/+$/, "");
+  const rounds = Number(process.argv[4] ?? 3);
+  const ttfb: number[] = [], total: number[] = [];
+  let bytes = 0, n = 0;
+  for (let r = 0; r < rounds; r++) for (const q of FEED_QUERIES) {
+    const t = performance.now();
+    const res = await fetch(`${base}/?${new URLSearchParams(q).toString()}`, { headers: { "cache-control": "no-cache" } });
+    const first = performance.now() - t;
+    const body = await res.arrayBuffer();
+    ttfb.push(first); total.push(performance.now() - t); bytes += body.byteLength; n++;
+    if (!res.ok) throw new Error(`${q}: HTTP ${res.status}`);
+  }
+  const r0 = (x: number) => Math.round(x);
+  console.log(JSON.stringify({ base, requests: n, ttfb_ms: { p50: r0(pct(ttfb, 50)), p95: r0(pct(ttfb, 95)), max: r0(Math.max(...ttfb)) }, total_ms: { p50: r0(pct(total, 50)), p95: r0(pct(total, 95)), max: r0(Math.max(...total)) }, mean_kb: Math.round(bytes / n / 1024) }, null, 2));
+}
+
 const which = process.argv[2];
-(which === "boards" ? boards() : which === "feed" ? feed() : which === "phases" ? phases() : Promise.reject(new Error("usage: measure-scale.ts boards|feed"))).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+(which === "boards" ? boards() : which === "feed" ? feed() : which === "phases" ? phases() : which === "http" ? http() : Promise.reject(new Error("usage: measure-scale.ts boards|feed|phases|http [baseUrl] [rounds]"))).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

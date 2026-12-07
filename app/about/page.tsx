@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LocalTime } from "@/components/local-time";
 import { createClient } from "@/lib/supabase/server";
 import { REO_URL } from "@/lib/format";
-import { getLiveJobs } from "@/lib/jobs";
+import { getStats } from "@/lib/jobs";
 
 export const metadata: Metadata = {
   title: "About",
@@ -20,12 +20,11 @@ const LAYERS: [string, string][] = [
 ];
 
 export default async function About() {
-  const [last, jobs] = await Promise.all([
+  const [last, stats] = await Promise.all([
     createClient().then((s) => s.rpc("last_ingest_at")).then((r) => (typeof r.data === "string" ? r.data : null)).catch(() => null),
-    getLiveJobs().catch(() => []),
+    getStats().catch(() => ({ roles: 0, companies: 0 })),
   ]);
-  const roles = new Set(jobs.map((j) => j.dedupe_key)).size;
-  const companies = new Set(jobs.map((j) => j.company_id)).size;
+  const { roles, companies } = stats;
   return (
     <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6 sm:py-14">
       <div className="max-w-[680px]">

@@ -3,6 +3,7 @@
  * Fetch each verified company's own ATS board -> keep GTM roles -> normalize -> upsert -> close vanished jobs.
  * A failed board fetch closes nothing.
  */
+import { collapseNearDuplicates } from "../lib/near-duplicates";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -320,6 +321,29 @@ async function main() {
   if (nextState.length) {
     const { error } = await supabase.from("board_state").upsert(nextState, { onConflict: "company_id" });
     if (error) console.warn("WARN: board_state upsert failed:", error.message);
+  }
+
+  // Near-duplicate cards (migration 0021): decided here by the same TypeScript as always, stored in jobs.card_key so the SQL feed can group on it.
+  // NULL means "its own dedupe_key". Runs over every live job, so it also backfills the first time after the migration.
+  try {
+    const live: { id: string; company_id: string; title: string; location: string | null; posted_at: string | null; first_seen_at: string; dedupe_key: string; card_key: string | null }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("jobs").select("id, company_id, title, location, posted_at, first_seen_at, dedupe_key, card_key").eq("status", "live").order("id").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      live.push(...(data ?? []).map((r) => ({ ...r, dedupe_key: r.dedupe_key ?? r.id })));
+      if (!data || data.length < 1000) break;
+    }
+    const collapsed = new Map(collapseNearDuplicates(live).map((r) => [r.id, r.dedupe_key]));
+    const changes = live.filter((r) => { const want = collapsed.get(r.id) !== r.dedupe_key ? collapsed.get(r.id)! : null; return want !== r.card_key; });
+    const byKey = new Map<string | null, string[]>();
+    for (const r of changes) { const want = collapsed.get(r.id) !== r.dedupe_key ? collapsed.get(r.id)! : null; (byKey.get(want) ?? byKey.set(want, []).get(want)!).push(r.id); }
+    for (const [key, ids] of byKey) for (let i = 0; i < ids.length; i += 200) {
+      const { error } = await supabase.from("jobs").update({ card_key: key }).in("id", ids.slice(i, i + 200));
+      if (error) throw new Error(error.message);
+    }
+    console.log(`Cards: ${changes.length} job(s) changed card group`);
+  } catch (e) {
+    errors.push({ company: "-", error: `card_key: ${e instanceof Error ? e.message : "failed"}` });
   }
 
   if (REJECTED_LOG) writeFileSync(REJECTED_LOG, rejected.map((r) => `${r.company}\t${r.title}\t${r.url ?? ""}`).join("\n"));

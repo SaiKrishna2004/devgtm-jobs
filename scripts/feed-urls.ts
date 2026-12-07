@@ -1,0 +1,23 @@
+/** 20 real feed URLs (query strings) used to prove the Postgres feed returns exactly what the old in-memory code did, and to time it. */
+export const FEED_QUERIES: string[] = [
+  "",
+  "page=2",
+  "page=7",
+  "family=sales",
+  "family=sales,solutions&workplace=remote",
+  "region=emea",
+  "country=United States&workplace=remote",
+  "country=India",
+  "country=United Kingdom,Germany&level=senior",
+  "level=entry&years=0-2",
+  "minpay=150&basis=ote",
+  "minpay=100&nopay=1&sort=salary",
+  "salary=1&sort=salary",
+  "founding=1",
+  "category=Database",
+  "category=AI dev tools,AI infra&family=devrel,marketing",
+  "q=account executive",
+  "company=supabase",
+  "posted=7d&family=customer_success",
+  "sort=company&family=partnerships,revops",
+];

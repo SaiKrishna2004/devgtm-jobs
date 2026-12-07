@@ -36,3 +36,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Saved searches (0015 pending), display titles, Geist in OG images, UI leftovers, Advisor fixes in 0015, docs/ROADMAP.md.
 - Accounts (0018 pending): sign in = sign up, /welcome, /account (profile, default resume, export, delete), avatar menu with Sign out, apply prefill, tracker Reo banner; security review fixed an open-redirect bypass and made delete failure-safe.
 - Account follow-ups (0019 pending): name nudge, canonical country select, My jobs (/me/jobs, old URL redirects), menu trigger with chevron and first name, dark-mode menu fixes.
+- Batch S step 2 (0021 pending): feed computed in Postgres (live_jobs view, feed(), facets, cap in SQL); old JS kept as lib/feed-reference.ts; 225/225 pages identical on 20 real URLs (npm run feed:equiv). Near-duplicate detection stays in TS and is stored as jobs.card_key at ingest, to avoid a second copy of the city rules.
