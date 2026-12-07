@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { KNOWN_COUNTRIES } from "@/lib/countries";
+import { PROFILE_COUNTRIES } from "@/lib/profile";
 import { safeNext } from "@/lib/form-state";
 import { domainCandidates, isFreeMailDomain } from "@/lib/post-schema";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +36,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           <WelcomeForm
             next={next} emailDomain={domain} freeMail={free} company={company}
             defaults={{ full_name: p?.full_name ?? "", intent: p?.intent ?? "", headline: p?.headline ?? "", country: p?.country ?? "", linkedin_url: p?.linkedin_url ?? "" }}
-            countries={[...KNOWN_COUNTRIES].filter((c) => c !== "Anywhere").sort()}
+            countries={PROFILE_COUNTRIES}
           />
         </div>
       </div>

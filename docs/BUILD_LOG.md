@@ -35,3 +35,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Launch readiness: about, privacy, sitemap, robots, OG images, cached logos, /admin 307; pay display fix (0014 pending).
 - Saved searches (0015 pending), display titles, Geist in OG images, UI leftovers, Advisor fixes in 0015, docs/ROADMAP.md.
 - Accounts (0018 pending): sign in = sign up, /welcome, /account (profile, default resume, export, delete), avatar menu with Sign out, apply prefill, tracker Reo banner; security review fixed an open-redirect bypass and made delete failure-safe.
+- Account follow-ups (0019 pending): name nudge, canonical country select, My jobs (/me/jobs, old URL redirects), menu trigger with chevron and first name, dark-mode menu fixes.

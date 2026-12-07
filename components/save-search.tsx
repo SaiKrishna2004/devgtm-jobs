@@ -8,7 +8,7 @@ import { useSaved } from "@/components/saved-provider";
 import { useToast } from "@/components/toaster";
 
 /**
- * "Save this search": names the current filters and sort and keeps them (max 20) under My applications > Searches.
+ * "Save this search": names the current filters and sort and keeps them (max 20) under My jobs > Searches.
  * Signed-out visitors get a sign-in link instead. `params` are the feed URL keys; the server re-parses them.
  */
 export function SaveSearch({ params, suggested, next }: { params: Record<string, string>; suggested: string; next: string }) {
@@ -33,7 +33,7 @@ export function SaveSearch({ params, suggested, next }: { params: Record<string,
         start(async () => {
           const r = await saveSearch(name, params);
           if (!r.ok) return setErr(r.limited ? "Too many changes this hour. Try again later." : r.error ?? "That didn't work. Please try again.");
-          toast({ title: "Search saved", description: "Find it under My applications, Searches." });
+          toast({ title: "Search saved", description: "Find it under My jobs, Searches." });
           setOpen(false);
         });
       }}

@@ -10,6 +10,7 @@ import { SavedProvider } from "@/components/saved-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FlashToast } from "@/components/flash-toast";
+import { ProfileNudge } from "@/components/profile-nudge";
 
 import { siteUrl } from "@/lib/site";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
           <ToastProvider>
             <SavedProvider>
               <SiteHeader />
+              <ProfileNudge />
               <Suspense><FlashToast /></Suspense>
               {children}
               <SiteFooter />

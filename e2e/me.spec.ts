@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 // Read-only: nothing here signs in for real or writes. (Status rules are covered by supabase/tests/09_applications_status_checks.sql.)
-test("/me/applications sends a signed-out visitor to login and keeps the way back", async ({ page }) => {
-  await page.goto("/me/applications?tab=saved");
-  await expect(page).toHaveURL(/\/login\?next=(%2F|\/)me(%2F|\/)applications/);
+test("/me/jobs sends a signed-out visitor to login and keeps the way back", async ({ page }) => {
+  await page.goto("/me/jobs?tab=saved");
+  await expect(page).toHaveURL(/\/login\?next=(%2F|\/)me(%2F|\/)jobs/);
+});
+
+test("the old /me/applications address redirects to /me/jobs and keeps ?tab", async ({ page }) => {
+  const res = await page.request.get("/me/applications?tab=searches", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers()["location"]).toBe("/me/jobs?tab=searches");
 });
 
 test("Save on a feed card sends a signed-out visitor to login and back to the feed", async ({ page }) => {

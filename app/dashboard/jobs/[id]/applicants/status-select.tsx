@@ -5,7 +5,7 @@ import { useToast } from "@/components/toaster";
 import { EMPLOYER_STATUSES, STATUS_LABELS, type AppStatus, type EmployerStatus } from "@/lib/application-status";
 import { setApplicationStatus } from "@/app/dashboard/actions";
 
-/** The employer's status control for one applicant. The candidate sees the change on "My applications". */
+/** The employer's status control for one applicant. The candidate sees the change on "My jobs". */
 export function StatusSelect({ id, name, initial }: { id: string; name: string; initial: AppStatus }) {
   const toast = useToast();
   const [status, setStatus] = useState<AppStatus>(initial);

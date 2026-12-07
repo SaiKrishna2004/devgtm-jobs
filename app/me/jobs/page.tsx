@@ -15,10 +15,10 @@ import { describeFilters, jsonToFilters } from "@/lib/saved-searches";
 import { openSearch } from "../actions";
 import { DeleteSearchButton, RemoveButton, StageSelect, WithdrawButton } from "./row-actions";
 
-export const metadata: Metadata = { title: "My applications", robots: { index: false } };
+export const metadata: Metadata = { title: "My jobs", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const TABS = [["in-app", "In-app"], ["tracked", "Tracked"], ["saved", "Saved"], ["searches", "Searches"]] as const;
+const TABS = [["in-app", "Applied here"], ["tracked", "Tracking"], ["saved", "Saved"], ["searches", "Searches"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 type App = { id: string; status: string; status_updated_at: string; created_at: string; job_id: string; job_title: string; job_open: boolean; company_name: string; company_slug: string };
@@ -37,7 +37,7 @@ const Closed = () => <span className="rounded bg-muted px-1.5 py-0.5 text-xs fon
 export default async function MyApplications({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims?.sub) redirect("/login?next=/me/applications");
+  if (!auth?.claims?.sub) redirect("/login?next=/me/jobs");
   const sp = await searchParams;
   const tab: Tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as Tab) : "in-app";
 
@@ -144,12 +144,12 @@ export default async function MyApplications({ searchParams }: { searchParams: P
 
   return (
     <main className="mx-auto max-w-[900px] px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">My applications</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">My jobs</h1>
       <p className="mt-1 text-sm text-muted-foreground">Where every application stands. Only you can see this page.</p>
-      <nav aria-label="My applications sections" className="mt-5 flex flex-wrap gap-1 rounded-lg border bg-muted/40 p-1">
+      <nav aria-label="My jobs sections" className="mt-5 flex flex-wrap gap-1 rounded-lg border bg-muted/40 p-1">
         {TABS.map(([k, label]) => (
           <Link
-            key={k} href={`/me/applications?tab=${k}`} aria-current={k === tab ? "page" : undefined}
+            key={k} href={`/me/jobs?tab=${k}`} aria-current={k === tab ? "page" : undefined}
             className={`inline-flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:flex-none ${k === tab ? "bg-background font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}{count(k) !== null && <span className="font-mono text-xs text-muted-foreground">{count(k)}</span>}

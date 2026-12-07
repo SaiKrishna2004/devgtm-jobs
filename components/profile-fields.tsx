@@ -1,9 +1,11 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { Field, fieldProps } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 import { INTENTS, INTENT_LABELS, type Intent } from "@/lib/profile";
 
+const sel = "flex h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-sm";
 const inp = "h-11 text-base aria-[invalid=true]:border-destructive md:h-9 md:text-sm";
 
 /** The profile fields shared by /welcome and /account. Values come back from the server on every result (the form remounts). */
@@ -33,8 +35,14 @@ export function ProfileFields({ v, errors, countries, intent, onIntent }: {
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="country" label="Country" error={errors.country}>
-          <Input {...fieldProps("country", errors.country)} className={inp} maxLength={60} autoComplete="country-name" list="countries" defaultValue={v.country} />
-          <datalist id="countries">{countries.map((c) => <option key={c} value={c} />)}</datalist>
+          {/* A native select: type a few letters to jump to a country, and it is the best picker on a phone. */}
+          <div className="relative">
+            <select {...fieldProps("country", errors.country)} defaultValue={v.country ?? ""} autoComplete="country-name" className={`${sel} appearance-none pr-9 aria-[invalid=true]:border-destructive`}>
+              <option value="">Not specified</option>
+              {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </Field>
         <Field id="linkedin_url" label="LinkedIn" error={errors.linkedin_url}>
           <Input {...fieldProps("linkedin_url", errors.linkedin_url)} className={inp} type="url" maxLength={300} placeholder="https://linkedin.com/in/you" defaultValue={v.linkedin_url} />

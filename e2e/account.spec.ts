@@ -92,7 +92,7 @@ test("new user: welcome, profile, default resume, apply prefilled, export, delet
   await page.getByLabel("Find a job").check();
   await page.locator("#linkedin_url").fill("https://www.linkedin.com/in/ada-e2e");
   await page.locator("#headline").fill("Senior Account Executive");
-  await page.locator("#country").fill("United Kingdom");
+  await page.locator("#country").selectOption("United Kingdom");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/account$/);
 

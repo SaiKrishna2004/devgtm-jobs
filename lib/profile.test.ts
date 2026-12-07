@@ -13,6 +13,9 @@ test("profile: lengths match the database limits", () => {
   assert.equal(profileSchema.safeParse({ full_name: "x".repeat(120) }).success, true);
   assert.equal(profileSchema.safeParse({ full_name: "A", headline: "x".repeat(101) }).success, false);
   assert.equal(profileSchema.safeParse({ full_name: "A", country: "x".repeat(61) }).success, false);
+  assert.equal(profileSchema.safeParse({ full_name: "A", country: "Narnia" }).success, false);
+  assert.equal(profileSchema.parse({ full_name: "A", country: " united kingdom " }).country, "United Kingdom");
+  assert.equal(profileSchema.safeParse({ full_name: "A", country: "Anywhere" }).success, false);
   assert.equal(profileSchema.safeParse({ full_name: "A", intent: "wizard" }).success, false);
 });
 

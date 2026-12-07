@@ -98,7 +98,7 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - The poster email is read from `auth.users` only inside those functions, so only admins see it. `rejection_reason` is written only by `admin_reject_job`; the guard trigger resets it on any poster update. The poster sees the reason on their own dashboard.
 - Admin accounts are made by a data change (SQL Editor), never from the app. Tests: `supabase/tests/08_admin_checks.sql`.
 
-## 10f. My applications
+## 10f. My jobs
 - `applications.status` is changed only by `set_application_status()` (security definer; UPDATE on the table stays revoked). The poster of that job (or an admin, audited) sets employer statuses; only the applicant sets `withdrawn`. The status is validated before any lookup, and "not found" is the answer for both a missing and a foreign application.
 - Candidates read their own data through `my_applications()` and `my_saved_jobs()`, which filter on `auth.uid()` and return no applicant data and no employer notes (none exist). A title is returned only if the role was ever public, so saving a hidden role's UUID reveals nothing.
 - Status changes have their own budget (200/h per user); save, stage and withdraw share 60/h. Tests: `supabase/tests/09_applications_status_checks.sql`.
@@ -147,4 +147,5 @@ default: a migration must grant EXECUTE on purpose.
 - **Delete:** a server action that acts only on the session's own user. Needs the typed phrase and a rate limit (3 a day), refuses admin accounts, then: remove files, write the audit row, close the roles they posted, delete the auth user (cascades remove the profile, saved jobs, saved searches). If deleting the user fails the audit row is taken back. Removing files twice is harmless, so a retry after any failure is safe.
 - **What stays:** applications already sent (employers keep them until the 180-day purge; detached from the account), apply clicks (detached), companies the user created (detached) and roles they posted (closed, detached). Foreign keys are `ON DELETE SET NULL` for these (0018). `admin_actions.admin_id` stays restrictive.
 - **Audit table:** `account_audit` holds a random id, the date and counts. No name, no email. Admin read only; written by the server with the service role.
+- **Country (migration 0019):** `profiles.country` must be one of the 41 countries on the feed's list (database CHECK `profiles_country_known`, and zod in the action, which also fixes the spelling). 0019 first rewrote existing values that matched a name (any case) to the canonical spelling and set the rest to NULL. `lib/countries.test.ts` fails if the CHECK list and `lib/countries.ts` drift.
 

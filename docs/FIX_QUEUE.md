@@ -106,6 +106,22 @@ Rules
 
 - [x] 35. Migration 0017 (revoke the unused confirm_subscription / unsubscribe RPCs), SECURITY.md lists the 20 remaining Advisor warnings, README for reviewers. Also fixed in the same pass: /privacy still described email alerts (not built) and did not mention saved searches (built). NOT YET APPLIED: apply 0017, then push.
 
+- [x] 36. (built; migration 0019 NOT YET APPLIED, push held) Claude chat's walkthrough as admin in Chrome (7 Dec ~6:20 PM, desktop). Works: avatar menu (name/email, My applications, Saved searches, Dashboard, Account, Admin (0), Sign out); /account sections (profile, default resume, sign out / all devices, download data, delete with "Admin accounts can't be deleted here"); Searches tab empty state; Reo tracker banner. Fix:
+  - (a) Accounts created before 0018 have no name and are never sent to /welcome (only first sign-in is). Show a one-line "Add your name to finish your profile" nudge on signed-in pages until full_name is set, and the menu says "Your account" meanwhile.
+  - (b) Country on /welcome and /account is free text. Use the same country list as the feed filter (searchable select), so profile data is clean.
+  - (d) Sai couldn't find Sign out (7 Dec): it sits inside the avatar menu, which isn't obviously a menu. Make the trigger read as one: on desktop show the first name + a chevron next to the avatar; on mobile the avatar gets a chevron too. Keep Sign out as the last item and on /account.
+  - (c) Naming: the page is "My applications" but holds Saved jobs and Saved searches too. Rename to "My jobs" (tabs: Applied here, Tracking, Saved, Searches); menu items point to the tabs. Keep /me/applications as a redirect.
+
+- [ ] 37. [Scheduled 7 Dec: a-d in FINAL_SCOPE Batch 2; e-g moved to ROADMAP] From the Grok gap analysis (reviewed by Claude chat, 7 Dec). Most of its P0s were already built (it fetched the site without running JavaScript). Worth doing:
+  - (a) Freshness headline: "1,258 GTM roles at 45 companies · refreshed today 9:50 IST · 86 new this week" (real numbers from the DB).
+  - (b) Accessibility: cards render the mobile and desktop meta twice in the DOM ("Posted 2d ago" twice), so screen readers read it twice. Hide the inactive copy with aria-hidden, or render once.
+  - (c) Apply-type cue on cards and the job page: "Apply here" (direct post, in-app, prefilled) vs "Apply on company site". Direct posts sort first within equal dates only if that's honest (no ranking tricks).
+  - (d) Empty state v2: offer the one-click broadeners that would return results ("Remove $150k+ (shows 42)", "Show Hybrid too", "All Sales roles").
+  - (e) "Hiring fast" signal: a sort option "Hiring momentum" (company roles added in the last 30 days) and a small "Hiring fast" badge for the top decile. Data already exists. Fits Reo's intent-signal story.
+  - (f) Preferences -> "For you": /welcome and /account store preferred role families, countries, workplace and minimum pay; the feed gets a "For you / All roles" toggle that applies them as normal filters (transparent, no scoring).
+  - (g) SEO landing pages: /roles/[family] and /roles/[family]/[country] (e.g. /roles/sales/united-kingdom) with real counts, in the sitemap. Useful for the launch campaign.
+  Roadmap, not now: email alerts (decided), skills/stack tags, company stage/size (needs a trusted source; Reo data could power it), PWA/web push, kanban tracker. Not doing: AI match %, auto-apply, WhatsApp bot, referral graph (they conflict with "accurate, no AI scoring" or need scale we don't have).
+
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match
 - [ ] Phase 7: admin, audit log, sitemap, about, privacy, Security Advisor, ship-check, README

@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   // The OG image routes read the Geist font files from disk; make sure Vercel ships them with those functions.
   outputFileTracingIncludes: { "/opengraph-image": ["./lib/og-fonts/**"], "/jobs/[slug]/opengraph-image": ["./lib/og-fonts/**"] },
+  // "My applications" became "My jobs" (FIX_QUEUE 36c). Old links and bookmarks keep working, and ?tab=... is carried over.
+  async redirects() {
+    return [{ source: "/me/applications", destination: "/me/jobs", permanent: false }];
+  },
   async headers() {
     return [
       {

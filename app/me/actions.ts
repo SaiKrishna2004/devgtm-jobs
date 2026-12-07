@@ -104,10 +104,10 @@ export async function deleteSearch(searchId: string): Promise<MeResult> {
 
 /** Open a saved search: stamp "last looked" now (so "N new" restarts from zero), then go to the feed with its filters. */
 export async function openSearch(searchId: string): Promise<void> {
-  const back = "/me/applications?tab=searches";
+  const back = "/me/jobs?tab=searches";
   if (!id.safeParse(searchId).success) redirect(back);
   const u = await me();
-  if (!u) redirect("/login?next=/me/applications%3Ftab%3Dsearches");
+  if (!u) redirect("/login?next=/me/jobs%3Ftab%3Dsearches");
   if (!(await withinSearches(u.uid))) redirect(back);
   const db = loose(u.supabase);
   const { data } = await db.from("saved_searches").select("params").eq("id", searchId).eq("user_id", u.uid).maybeSingle();

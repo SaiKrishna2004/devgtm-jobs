@@ -41,12 +41,12 @@ for (const w of [360, 390]) {
         await page.getByRole("button", { name: /^Account menu for Ada Lovelace/ }).click();
         await expect(page.getByTestId("account-identity")).toContainText("Ada Lovelace");
         await expect(page.getByTestId("account-identity")).toContainText("x@example.com");
-        for (const item of ["Dashboard", "My applications", "Saved searches", "Account", "Sign out"]) await expect(page.getByRole("menuitem", { name: item })).toBeVisible();
-        for (const item of ["My applications", "Sign out"]) expect((await page.getByRole("menuitem", { name: item }).boundingBox())!.height, `${item} tap target`).toBeGreaterThanOrEqual(43.5);
+        for (const item of ["Dashboard", "My jobs", "Saved searches", "Account", "Sign out"]) await expect(page.getByRole("menuitem", { name: item })).toBeVisible();
+        for (const item of ["My jobs", "Sign out"]) expect((await page.getByRole("menuitem", { name: item }).boundingBox())!.height, `${item} tap target`).toBeGreaterThanOrEqual(43.5);
         if (state === "admin") await expect(page.getByRole("menuitem", { name: "Admin (3)" })).toBeVisible();
         else await expect(page.getByRole("menuitem", { name: /^Admin/ })).toHaveCount(0);
       } else {
-        await expect(page.getByRole("link", { name: "My applications" })).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "My jobs" })).toHaveCount(0);
         await expect(nav.getByRole("link", { name: "Sign in" })).toBeVisible();
         await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
         await expect(page.getByRole("link", { name: /^Admin/ })).toHaveCount(0);
@@ -68,9 +68,17 @@ for (const w of [360, 390, 1280]) {
       expect(box.width, "avatar tap width").toBeGreaterThanOrEqual(44);
       expect(box.height, "avatar tap height").toBeGreaterThanOrEqual(44);
     }
-    await page.getByRole("button", { name: /^Account menu for Ada Lovelace/ }).click();
+    // The trigger reads as a menu: avatar + chevron everywhere, and the first name beside them from sm up.
+    const trigger = page.getByTestId("account-menu");
+    await expect(trigger.locator("svg")).toBeVisible();
+    if (w >= 640) await expect(trigger).toContainText("Ada"); else await expect(trigger.getByText("Ada", { exact: true })).toBeHidden();
+    await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    await trigger.click();
     await expect(page.getByTestId("account-identity")).toContainText("Ada Lovelace");
     await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+    // Sign out is the last item.
+    const items = await page.getByRole("menuitem").allInnerTexts();
+    expect(items[items.length - 1].trim()).toBe("Sign out");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }

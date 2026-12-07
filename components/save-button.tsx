@@ -9,7 +9,7 @@ import { saveJob, unsaveJob } from "@/app/me/actions";
 
 /**
  * Save / Saved. Signed out: goes to login and comes back here. A job you already track (applied, interviewing...)
- * shows as "Tracking" and is managed on My applications, so a stray click can't un-track it.
+ * shows as "Tracking" and is managed on My jobs, so a stray click can't un-track it.
  * `variant="icon"` is the card button; `"full"` is the job page button.
  */
 export function SaveButton({ jobId, title, variant = "icon" }: { jobId: string; title: string; variant?: "icon" | "full" }) {
@@ -25,7 +25,7 @@ export function SaveButton({ jobId, title, variant = "icon" }: { jobId: string; 
 
   const click = () => {
     if (!signedIn) return router.push(`/login?next=${encodeURIComponent(path + query)}`);
-    if (tracking) return router.push("/me/applications?tab=tracked");
+    if (tracking) return router.push("/me/jobs?tab=tracked");
     start(async () => {
       const wasSaved = saved;
       set(jobId, wasSaved ? null : "saved");                       // optimistic
@@ -34,12 +34,12 @@ export function SaveButton({ jobId, title, variant = "icon" }: { jobId: string; 
         set(jobId, wasSaved ? "saved" : null);
         return toast({ title: r.limited ? "Too many changes this hour" : "Couldn't update your saved jobs", description: r.error ?? "Please try again.", variant: "error" });
       }
-      toast({ title: wasSaved ? "Removed from saved" : "Saved", description: wasSaved ? undefined : "Find it under My applications." });
+      toast({ title: wasSaved ? "Removed from saved" : "Saved", description: wasSaved ? undefined : "Find it under My jobs." });
     });
   };
 
   const label = tracking ? "Tracking" : saved ? "Saved" : "Save";
-  const aria = tracking ? `Tracking ${title}. Open My applications` : saved ? `Remove ${title} from saved jobs` : `Save ${title}`;
+  const aria = tracking ? `Tracking ${title}. Open My jobs` : saved ? `Remove ${title} from saved jobs` : `Save ${title}`;
   // Three states, three looks: outline (not saved), filled violet (saved), check mark (tracking an application).
   const Icon = tracking
     ? <BookmarkCheck className="size-5 text-foreground" aria-hidden />

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ANYWHERE, KNOWN_COUNTRIES } from "./countries";
 
 export const INTENTS = ["seeker", "hirer", "both"] as const;
 export type Intent = (typeof INTENTS)[number];
@@ -9,6 +10,10 @@ export const LINKEDIN_RE = /^https:\/\/(www\.)?linkedin\.com\/[^\s]+$/i;
 export const DELETE_PHRASE = "delete my account";
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
+/** The countries the /welcome and /account forms offer: the same list the feed filter uses, without "Anywhere". Also enforced by the database (0019). */
+export const PROFILE_COUNTRIES: string[] = [...KNOWN_COUNTRIES].filter((c) => c !== ANYWHERE).sort();
+const COUNTRY_BY_LOWER = new Map(PROFILE_COUNTRIES.map((c) => [c.toLowerCase(), c]));
+
 const optional = (max: number, msg: string) =>
   z.string().trim().max(max, msg).optional().or(z.literal("")).transform((v) => (v ? v : null));
 
@@ -16,7 +21,9 @@ export const profileSchema = z.object({
   full_name: z.string().trim().min(1, "Enter your name").max(120, "Keep your name under 120 characters"),
   intent: z.enum(INTENTS).optional().or(z.literal("")).transform((v) => (v ? v : null)),
   headline: optional(100, "Keep your title under 100 characters"),
-  country: optional(60, "Keep the country under 60 characters"),
+  // One of the countries the feed filter offers, stored in its canonical spelling ("" or missing means not given).
+  country: z.string().optional().transform((v) => (v ?? "").trim()).transform((v) => (v === "" ? null : COUNTRY_BY_LOWER.get(v.toLowerCase()) ?? v))
+    .refine((v) => v === null || PROFILE_COUNTRIES.includes(v), "Choose a country from the list"),
   linkedin_url: z.string().trim().max(300, "That link is too long")
     .refine((v) => v === "" || LINKEDIN_RE.test(v), "Use your LinkedIn link, starting with https://linkedin.com/ or https://www.linkedin.com/")
     .optional().transform((v) => (v ? v : null)),

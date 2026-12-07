@@ -6,6 +6,7 @@ import { FormError } from "@/components/form-error";
 import { Field, fieldProps, useFocusFirstError } from "@/components/form-field";
 import { ProfileFields } from "@/components/profile-fields";
 import { useToast } from "@/components/toaster";
+import { notifyProfileChanged } from "@/components/use-my-profile";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,7 @@ function ProfileSection({ defaults, countries, email }: { defaults: Record<strin
   const errors = state.errors ?? {};
   const [intent, setIntent] = useState<Intent | "">((defaults.intent as Intent) || "");
   useFocusFirstError(state.n, Object.keys(errors).length > 0);
-  useEffect(() => { if (state.ok) toast({ title: "Profile saved" }); }, [state.ok, state.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (state.ok) { toast({ title: "Profile saved" }); notifyProfileChanged(); } }, [state.ok, state.n]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section aria-labelledby="profile-h" className="mt-8">
       <h2 id="profile-h" className={h2}>Profile</h2>
@@ -92,7 +93,7 @@ function SessionSection() {
       <h2 id="session-h" className={h2}>Sign out</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         <form action={signOutHere}><Button type="submit" variant="outline" className="h-11 md:h-9">Sign out</Button></form>
-        <form action={signOutEverywhere}><Button type="submit" variant="outline" className="h-11 md:h-9">Sign out of all devices</Button></form>
+        <form action={signOutEverywhere}><Button type="submit" variant="ghost" className="h-11 text-muted-foreground md:h-9">Sign out of all devices</Button></form>
       </div>
     </section>
   );
@@ -135,7 +136,7 @@ function DeleteSection({ isAdmin }: { isAdmin: boolean }) {
       </p>
       {isAdmin ? <p className="mt-3 text-sm">Admin accounts can&apos;t be deleted here.</p> : (
         <div className="mt-4">
-          <Button type="button" variant="destructive" className="h-11 md:h-9" onClick={() => { setTyped(""); setOpen(true); }}>Delete my account…</Button>
+          <Button type="button" variant="destructive" className="h-11 md:h-9 dark:bg-red-600 dark:text-white dark:hover:bg-red-500" onClick={() => { setTyped(""); setOpen(true); }}>Delete my account…</Button>
         </div>
       )}
       <AlertDialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>

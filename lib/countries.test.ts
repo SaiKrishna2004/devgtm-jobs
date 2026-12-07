@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANYWHERE, parseCountries } from "./countries";
+import { readFileSync } from "node:fs";
+import { ANYWHERE, KNOWN_COUNTRIES, parseCountries } from "./countries";
 
 // Real location strings from the live board (7 Dec 2026), incl. Cloudflare's.
 const cases: [string, string[]][] = [
@@ -59,4 +60,12 @@ for (const [loc, want] of cases) test(`countries: ${loc}`, () => assert.deepEqua
 test("empty and null give nothing", () => {
   assert.deepEqual(parseCountries(null), []);
   assert.deepEqual(parseCountries(""), []);
+});
+
+test("migration 0019 lists exactly the countries the feed filter knows (minus Anywhere)", () => {
+  const sql = readFileSync("supabase/migrations/0019_profile_country.sql", "utf8");
+  const check = sql.slice(sql.indexOf("profiles_country_known"));
+  const inDb = [...check.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+  const inApp = [...KNOWN_COUNTRIES].filter((c) => c !== ANYWHERE).sort();
+  assert.deepEqual(inDb, inApp, "update the profiles_country_known list in a new migration when lib/countries.ts gains a country");
 });

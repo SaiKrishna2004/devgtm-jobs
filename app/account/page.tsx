@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { KNOWN_COUNTRIES } from "@/lib/countries";
+import { PROFILE_COUNTRIES } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { AccountSections } from "./account-sections";
 
@@ -24,7 +24,7 @@ export default async function AccountPage() {
           isAdmin={p?.role === "admin"}
           hasResume={!!p?.default_resume_path}
           defaults={{ full_name: p?.full_name ?? "", intent: p?.intent ?? "", headline: p?.headline ?? "", country: p?.country ?? "", linkedin_url: p?.linkedin_url ?? "" }}
-          countries={[...KNOWN_COUNTRIES].filter((c) => c !== "Anywhere").sort()}
+          countries={PROFILE_COUNTRIES}
         />
       </div>
     </main>

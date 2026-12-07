@@ -77,7 +77,7 @@ Logo: `companies.logo_url`, else Google favicon service for the domain (128px), 
 ## 5. Design rules (judged on the call)
 - Calm, editorial, technical: Linear changelog meets Vercel docs. Not a template.
 - Geist Sans + Geist Mono (mono for salary, dates, counts). Zinc neutrals + one accent from Reo's logo. Light and dark.
-- Header: DevGTM Jobs wordmark, "by Reo.Dev" with Reo logo (one link, 44 px target), Post a job, then "Sign in" when signed out and "Dashboard" (plus "My applications", and "Admin (n)" for admins) when signed in; on phones the signed-in links collapse into one "Menu". Decided 7 Dec.
+- Header: DevGTM Jobs wordmark, "by Reo.Dev" with Reo logo (one link, 44 px target), Post a job, then "Sign in" when signed out and "Dashboard" (plus "My jobs", and "Admin (n)" for admins) when signed in; on phones the signed-in links collapse into one "Menu". Decided 7 Dec.
 - Banner: the brief's copy, "Landed your next role at a top tech company? Try Reo free to sell better.", slim bar
   under the header plus one inline card after the 6th job. Links: `https://www.reo.dev/?utm_source=devgtm_jobs&utm_medium=banner&utm_campaign=<header|inline|tracker>`.
 - Job row: 32px logo, title, company · location · workplace chip, salary right-aligned in mono, "New" dot (first seen < 48h),
