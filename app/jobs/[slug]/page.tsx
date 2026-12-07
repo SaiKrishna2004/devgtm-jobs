@@ -129,7 +129,7 @@ export default async function JobPage({ params }: Props) {
               <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{job.title}</h1>
               <p className="mt-1 text-muted-foreground">
                 <Link href={`/?company=${c.slug}`} className="text-foreground hover:underline">{c.name}</Link>
-                {job.locations.length > 0 && <> · {locationSummary(job.locations)}</>}
+                <> · {locationSummary(job.locations)}</>
               </p>
             </div>
             <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto"><ShareButton title={job.title} /><SaveButton jobId={job.id} title={job.title} variant="full" /></div>

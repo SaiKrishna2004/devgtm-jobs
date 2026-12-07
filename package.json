@@ -8,8 +8,9 @@
     "verify-sources": "tsx scripts/verify-sources.ts",
     "upsert-companies": "tsx scripts/upsert-companies.ts",
     "ingest": "tsx scripts/ingest.ts",
+    "audit:data": "tsx scripts/data-audit.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/*.test.ts",
+    "test": "tsx --test lib/*.test.ts lib/ats/*.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:write": "E2E_ALLOW_WRITES=1 playwright test"
   },

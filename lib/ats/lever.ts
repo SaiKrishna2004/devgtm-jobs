@@ -1,19 +1,21 @@
 import { fetchJson } from "./http";
 import type { RawJob } from "./types";
 import type { Salary } from "../facts";
+import { vetPay } from "../pay";
 
 type LeverList = { text?: string; content?: string };
 export type LeverJob = {
   id: string; text: string; categories?: { location?: string }; workplaceType?: string; createdAt?: number;
   description?: string; lists?: LeverList[]; additional?: string; hostedUrl?: string; applyUrl?: string;
   salaryRange?: { min?: number; max?: number; currency?: string; interval?: string };
+  salaryDescription?: string; salaryDescriptionPlain?: string;
 };
 
-function salary(r: LeverJob["salaryRange"]): Salary | null {
+export function leverSalary(r: LeverJob["salaryRange"], label?: string): Salary | null {
   if (!r?.min || !r?.max || !r.currency) return null;
   const iv = (r.interval ?? "").toLowerCase();
   const period = iv.includes("hour") ? "hour" : iv.includes("month") ? "month" : "year";
-  return { min: Math.round(r.min), max: Math.round(r.max), currency: r.currency, period };
+  return vetPay({ min: Math.round(r.min), max: Math.round(r.max), currency: r.currency, period }, { label });
 }
 
 export async function fetchLever(slug: string): Promise<RawJob[]> {
@@ -35,6 +37,6 @@ export function mapLever(posts: LeverJob[]): RawJob[] {
       (j.lists ?? []).map((l) => `<h3>${l.text ?? ""}</h3><ul>${l.content ?? ""}</ul>`).join("") +
       (j.additional ?? ""),
     apply_url: j.applyUrl ?? j.hostedUrl ?? null,
-    salary: salary(j.salaryRange),
+    salary: leverSalary(j.salaryRange, j.salaryDescriptionPlain ?? j.salaryDescription),
   }));
 }

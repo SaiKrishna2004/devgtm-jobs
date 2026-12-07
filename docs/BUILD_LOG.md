@@ -29,3 +29,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Fix 19: failed queries show an error state with retry (never empty); admin collapses into a Menu on mobile; admin tabs wrap; full dates in viewer time zone.
 - My applications (Phase 6): employer-set application status decided in the DB (0010, not applied), Save buttons, /me/applications with In-app/Tracked/Saved tabs.
 - Polish pass: job page share + report form, filter order, header Sign in / 44px Reo link / compact banner, login hint, dashboard meta; 0011 written (not applied).
+- Data quality: pay gate (OTE/commission/implausible dropped), Cloudflare locations from metadata, audit:data, near-duplicate collapse built (off).

@@ -98,8 +98,10 @@ export function splitLocations(raw: string | null | undefined): string[] {
   return out;
 }
 
-/** "Chicago, USA +4 more" */
+export const NO_LOCATION = "Location not listed";
+
+/** "Chicago, USA +4 more". A card never shows an empty location: no places means "Location not listed". */
 export function locationSummary(locations: string[]): string {
-  if (locations.length === 0) return "";
+  if (locations.length === 0) return NO_LOCATION;
   return locations.length === 1 ? locations[0] : `${locations[0]} +${locations.length - 1} more`;
 }

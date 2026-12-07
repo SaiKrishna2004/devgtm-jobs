@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { collapseNearDuplicates } from "@/lib/near-duplicates";
 import { createClient as createAnon } from "@supabase/supabase-js";
 import { POSTED_LABELS, parsePosted, parseSort, sortByCompany, sortBySalary, withinPosted, type Posted, type Sort } from "@/lib/feed-sort";
 import { hasSalary, splitLocations, FAMILY_LABELS, REGION_LABELS, WORKPLACE_LABELS } from "@/lib/format";
@@ -53,6 +54,12 @@ const COMPANY_COLS =
 const JOB_COLS =
   "id, title, role_family, location, workplace, region, is_founding, years_min, visa_sponsorship, salary_min, salary_max, salary_currency, salary_period, first_seen_at, posted_at, last_verified_at, dedupe_key, company_id";
 
+/**
+ * Near-duplicates (same company + title + city, different workplace) collapse to one card, the newest (lib/near-duplicates.ts).
+ * OFF until the owner has seen how many cards it removes (`npm run audit:data` prints them). Flip to true to ship.
+ */
+const COLLAPSE_NEAR_DUPLICATES = false;
+
 /** One cached read of every live job (~1.4k rows, no descriptions). Everything else is computed from it. */
 export const getLiveJobs = unstable_cache(
   async (): Promise<JobRow[]> => {
@@ -74,9 +81,9 @@ export const getLiveJobs = unstable_cache(
       }
       if (!data || data.length < 1000) break;
     }
-    return out;
+    return COLLAPSE_NEAR_DUPLICATES ? collapseNearDuplicates(out) : out;
   },
-  ["live-jobs-v1"],
+  ["live-jobs-v2"],
   { revalidate: 3600, tags: ["jobs"] },
 );
 

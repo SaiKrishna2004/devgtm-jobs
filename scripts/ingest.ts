@@ -8,6 +8,8 @@ import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../lib/database.types";
 import { classifyTitle, type RoleFamily } from "../lib/classify";
+import { audit, loadLive } from "./data-audit";
+import { samePay } from "../lib/pay";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractWorkplace, extractYearsMin, type Salary } from "../lib/facts";
 import { htmlToText, isAllowedApplyUrl, sanitizeJobHtml } from "../lib/sanitize";
 import { fetchAshby } from "../lib/ats/ashby";
@@ -33,6 +35,7 @@ type JobInsert = Database["public"]["Tables"]["jobs"]["Insert"];
 const FAMILIES: RoleFamily[] = ["sales", "solutions", "devrel", "marketing", "revops", "customer_success", "partnerships"];
 const REOPEN_WINDOW_MS = 30 * 24 * 3600 * 1000;
 const GAP_MS = 300;
+const FORCE_PAY = process.env.FORCE_PAY === "1";
 
 // Must match the generated jobs.dedupe_key column (0002_suppression.sql).
 const dedupeKey = (companyId: string, title: string, workplace: string) =>
@@ -97,7 +100,7 @@ async function main() {
   if (rErr || !run) throw new Error(`ingest_runs insert failed: ${rErr?.message}`);
 
   const errors: { company: string; error: string }[] = [];
-  const stats = { checked: 0, listings: 0, seen: 0, new: 0, closed: closedUnlisted,  rejectedUrl: 0, rejectedTitle: 0 };
+  const stats = { checked: 0, listings: 0, seen: 0, new: 0, closed: closedUnlisted,  rejectedUrl: 0, rejectedTitle: 0, payConflicts: 0 };
   const rejected: { company: string; title: string; url: string | null }[] = [];
 
   for (const [i, c] of companies.entries()) {
@@ -117,7 +120,7 @@ async function main() {
     // Existing non-direct rows for this company (any status) for first_seen_at and closing logic.
     const { data: existingRows, error: eErr } = await supabase
       .from("jobs")
-      .select("id, external_id, status, first_seen_at, closed_at, dedupe_key, salary_min, source")
+      .select("id, external_id, status, first_seen_at, closed_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, source")
       .eq("company_id", c.id)
       .neq("source", "direct")
       .limit(5000);
@@ -151,16 +154,29 @@ async function main() {
 
       const html = sanitizeJobHtml(j.description_html);
       const text = htmlToText(html);
+      // Pay: the ATS's structured figure wins (already vetted in the mapper). Greenhouse needs one extra request per job;
+      // a job that already has a stored figure keeps it unless FORCE_PAY=1 (used after a pay-rule change to re-vet everything).
       let salary: Salary | null = j.salary;
-      if (!salary && ats === "greenhouse" && !(prev && prev.salary_min)) {
-        await sleep(GAP_MS);
-        try {
-          salary = await fetchGreenhousePay(c.ats_slug!, j.external_id);
-        } catch {
-          /* pay is optional; keep going */
+      if (!salary && ats === "greenhouse") {
+        if (prev?.salary_min && prev.salary_max && prev.salary_currency && prev.salary_period && !FORCE_PAY) {
+          salary = { min: prev.salary_min, max: prev.salary_max, currency: prev.salary_currency, period: prev.salary_period as Salary["period"] };
+        } else {
+          await sleep(GAP_MS);
+          try {
+            salary = await fetchGreenhousePay(c.ats_slug!, j.external_id);
+          } catch {
+            /* pay is optional; keep going */
+          }
         }
       }
-      salary ??= extractSalary(text);
+      // The description may state pay too. If it disagrees with the ATS figure we do not know which is right: show none.
+      const textPay = extractSalary(text, j.location);
+      if (salary && textPay && !samePay(salary, textPay)) {
+        stats.payConflicts++;
+        salary = null;
+      } else {
+        salary ??= textPay;
+      }
 
       const workplace = extractWorkplace(j.location, j.workplace_hint, text);
       const key = dedupeKey(c.id, j.title, workplace);
@@ -238,7 +254,7 @@ async function main() {
   await refreshSite();
 
   console.log(`\nRun ${run.id}: ${stats.checked} boards, ${stats.listings} listings, kept ${stats.seen} GTM (${stats.new} new), closed ${stats.closed}`);
-  console.log(`Rejected: ${stats.rejectedTitle} by title classifier, ${stats.rejectedUrl} by apply-URL check. Errors: ${errors.length}`);
+  console.log(`Rejected: ${stats.rejectedTitle} by title classifier, ${stats.rejectedUrl} by apply-URL check. Errors: ${errors.length}. Pay dropped because the ATS and the description disagree: ${stats.payConflicts}`);
 
   console.log("\nLive jobs per role family:");
   let total = 0;
@@ -270,6 +286,12 @@ async function main() {
   console.log(`Top companies by live jobs (of ${perCompany.size} with any):`);
   for (const [n, k] of top.slice(0, 5)) console.log(`  ${n.padEnd(14)} ${String(k).padStart(4)}  ${((100 * k) / total).toFixed(1)}%`);
   console.log(`  top 5 together ${((100 * top.slice(0, 5).reduce((a, [, k]) => a + k, 0)) / total).toFixed(1)}%`);
+
+  try {
+    console.log("\n" + audit(await loadLive(supabase)).summary);
+  } catch (e) {
+    console.warn("WARN: data audit failed:", e instanceof Error ? e.message : e);
+  }
 
   if (total === 0) {
     console.error("HEALTH: 0 live jobs");

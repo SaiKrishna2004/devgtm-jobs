@@ -19,3 +19,9 @@ test("ago floors, so 47h is 1d (never '2d' while still inside the 48h New window
   assert.equal(ago(new Date(Date.now() - 47 * 3600e3).toISOString()), "1d ago");
   assert.equal(ago(new Date(Date.now() - 50 * 3600e3).toISOString()), "2d ago");
 });
+
+test("an empty location is never shown empty", () => {
+  assert.equal(locationSummary([]), "Location not listed");
+  assert.equal(locationSummary(splitLocations(null)), "Location not listed");
+  assert.equal(locationSummary(splitLocations("Distributed")), "Distributed");
+});

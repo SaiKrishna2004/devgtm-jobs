@@ -21,7 +21,7 @@ const ENGINEERING_WORDS =
 const RULES: Array<[RoleFamily, RegExp]> = [
   ["solutions", /\b(solutions? (engineer\w*|architect\w*|consultant\w*)|sales engineer\w*|pre-?sales|forward[- ]deployed|deployed engineer\w*|customer engineer\w*|field engineer\w*)\b/i],
   ["devrel", /\b(developer (advocate|relations|advocacy|evangelist)|devrel|evangelist|community (manager|lead|director|programs?)|head of community|(manager|lead|director|head)[ ,]+(of )?(developer )?community)\b|^community$/i],
-  ["revops", /\b(revenue operations|sales operations|sales ops|revops|gtm (engineer|operations|systems|ops|strategy|enablement|planning)|go-to-market (engineer|operations|systems)|marketing operations|marketing ops|deal desk|deal strategy|(sales|field|technical gtm) enablement|sales strategy|commercial operations|field operations|revenue strateg\w*|gtm\b.*\b(?:strateg\w*|planning|ops|operations))\b/i],
+  ["revops", /\b(business systems|systems analyst|revenue operations|sales operations|sales ops|revops|gtm (engineer|operations|systems|ops|strategy|enablement|planning)|go-to-market (engineer|operations|systems)|marketing operations|marketing ops|deal desk|deal strategy|(sales|field|technical gtm) enablement|sales strategy|commercial operations|field operations|revenue strateg\w*|gtm\b.*\b(?:strateg\w*|planning|ops|operations))\b/i],
   ["customer_success", /\b(customer success|technical account manage\w*|onboarding|implementation|customer experience)\b/i],
   ["partnerships", /\b(partnerships?|partner (manager|development|alliances?|success|lead|director|sales|gtm|programs?)|alliances?|channel|(?:cloud )?marketplace (?:lead|manager|director))\b/i],
   ["marketing", /\b(marketing|public relations|analyst relations|new media|storytelling|customer advocacy)\b/i],
@@ -50,6 +50,20 @@ export function classifySeniority(title: string): Seniority {
   if (/\b(lead|principal|staff)\b/.test(t)) return "lead";
   if (/\bmanager\b/.test(t) && !NON_LEAD_MANAGER.test(t)) return "lead";
   return "mid";
+}
+
+/** Why a title got its family, for the data audit. `weak` = decided by a generic keyword, or the title has a word that often means a non-GTM job. */
+const RISKY_WORDS = /\b(analyst|operations|ops|systems|strategy|enablement|program|data|assistant|specialist)\b/i;
+export function classifyDetail(title: string): { family: RoleFamily; matched: string; weak: boolean } | null {
+  const family = classifyFamily(title);
+  if (!family) return null;
+  const t = title.trim();
+  let matched = "";
+  let last = false;
+  for (const [f, re] of RULES) {
+    if (f === family && re.test(t)) { matched = t.match(re)?.[0] ?? ""; last = f === "marketing" && re === RULES[RULES.length - 1][1]; break; }
+  }
+  return { family, matched, weak: last || RISKY_WORDS.test(t) };
 }
 
 export function classifyTitle(title: string): { family: RoleFamily; seniority: Seniority } | null {

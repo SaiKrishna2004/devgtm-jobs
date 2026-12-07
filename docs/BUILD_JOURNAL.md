@@ -208,6 +208,20 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Header at 360 with the admin Menu overlapped by 4 px after "by" became always visible; found by the header test, fixed by tightening paddings.
 - Lesson: "Making something always visible costs width somewhere else; the test that measures the gap catches it, the eye does not."
 
+### 7.21 Data quality (FIX_QUEUE 23)
+- Rule applied: if we are not sure, show nothing. Real causes, from the raw ATS payloads:
+  - n8n Renewals Specialist "EUR 20k-50k": no ATS pay at all. The text fallback read a customer account size ("typically EUR 20k-50k ARR") as a salary. Text pay now needs pay words nearby, never ARR/revenue/budget words, never OTE, and never a bare "$" in Canada/Australia/etc.
+  - LiveKit SDR London "GBP 98k-132k": the currency was right (the ATS says GBP), but the figure is OTE (the label is on the tier, which we never read). LangChain SDR London "GBP 110k": no OTE label, but commission is offered and the figure is not called base: basis unknown. Temporal AE "USD 80k-85k": really is the BASE salary ("Base Salary $80K - $85K" + equal commission), so it stays. New gate lib/pay.ts: OTE dropped, commission without "base" dropped, per-period bounds, 3x width rule; the ATS figure and a description figure that disagree both go.
+  - Two more found by the audit: OpenRouter and CodeRabbit entered "$200 - $240" a YEAR in Ashby (they meant $200k). We do not guess the k: dropped.
+  - Greenhouse: several pay ranges in mixed currencies are ambiguous: none. Same currency: the full span.
+  - Found while reading ingest: a Greenhouse job that already had a stored salary skipped the pay fetch and then wrote null over it. Fixed (kept unless FORCE_PAY=1).
+- Locations: Cloudflare's "Distributed" (73 of 539 postings) is a bare word; the real places are in the "Job Posting Location" field, else the offices. Mapped in ghLocation(); the card says "Location not listed" instead of nothing. No usable location: 296 -> 6.
+- Near-duplicates: same company + normalized title + shared city, any workplace. Teleport's NYC pair is one group. Built as a pure function with tests and wired in OFF: it removes 7 cards today (6 Datadog, where the same job parses as "unknown" and "hybrid"). Needs your OK to switch on.
+- Classifier: fixed the one you named (Business Systems Analyst is RevOps); the other proposals are in the report, not applied.
+- audit:data (scripts/data-audit.ts) prints salary outliers per currency+family (p5/p95), no-location jobs, near-duplicates, weakest classifier decisions; its one-line summary ends every ingest log. npm test now also runs lib/ats tests (they were never running).
+- Before -> after, production, after one FORCE_PAY ingest: salary 763 -> 503 of 1400/1394 live; outside p5-p95 60 -> 39; no usable location 296 -> 6; near-duplicate groups 7 -> 7 (collapse off); low-confidence titles 366 -> 110 (definition tightened, not a quality change).
+- Lesson: "A number that is correct but unlabelled is a wrong number to the reader. The fix for OTE is a label, and until we have one, silence."
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -225,3 +239,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P5-k: FIX_QUEUE 19. Prompt: "Four issues from live admin testing: dashboard empty state hiding a failed query; mobile header with Admin (n); admin tabs scrolled off; times in viewer local time. design-critic on header and admin." Result: pushed; no migration.
 - P6-a: FIX_QUEUE 21. Prompt: "My applications for job seekers: employer-set status on in-app applications (0010, decided in the DB), tracker for ATS applications, Save buttons, /me/applications with In-app/Tracked/Saved tabs; SQL, unit and Playwright tests; security-reviewer and design-critic." Result: pushed; 0010 NOT applied.
 - P6-b: polish task. Prompt: "FIX_QUEUE 12 part 3, 14, 16, 20, 22: job page (share, report form), filter sheet order, login hint, dashboard meta, header decisions, withdraw copy, migration 0011 written not applied; design-critic at 360/390/1280." Result: pushed; 0011 NOT applied.
+- P6-c: FIX_QUEUE 23. Prompt: "Data quality: pull raw ATS payloads for the salary, location, duplicate and classifier suspects, find real causes, fix with unit tests on real strings, build npm run audit:data, run ingest once against production and give before/after." Result: pushed; collapse OFF pending approval.

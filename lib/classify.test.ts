@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classifyTitle, classifySeniority } from "./classify";
+import { classifyFamily, classifyTitle, classifySeniority } from "./classify";
 
 const keep: Array<[string, string, string]> = [
   ["Account Executive, Commercial", "sales", "mid"],
@@ -108,3 +108,10 @@ for (const [title, family] of audit) {
     assert.equal(classifyTitle(title)?.family ?? null, family);
   });
 }
+
+test("Business Systems Analyst, Sales and Marketing is RevOps, not Marketing (LangChain, 7 Dec 2026)", () => {
+  assert.equal(classifyFamily("Business Systems Analyst, Sales and Marketing"), "revops");
+  assert.equal(classifyFamily("Business Systems Analyst, GTM Systems"), "revops");
+  assert.equal(classifyFamily("Senior Growth Marketing Analyst"), "marketing");
+  assert.equal(classifyFamily("Analyst Relations Manager | United States | Remote"), "marketing");
+});
