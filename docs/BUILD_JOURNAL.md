@@ -243,7 +243,8 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Fix: payParts() returns the exact native text plus a separate small "≈ $214k" with a tooltip (unit tested). About and Privacy are plain pages; About reads the last ingest time through last_ingest_at() (migration 0014: one timestamp, ingest_runs stays admin-only). sitemap.ts and robots.ts; next/og cards for home and each job (title, company, exact pay if shown, Reo mark) plus twitter large-card tags. Logos are fetched once during ingest from the company's own domain (Google's favicon service only as a server-side fallback), byte-checked (no SVG), stored in a public 'logos' bucket that only the service role can write; the browser calls no third party. proxy.ts redirects signed-out /admin with a real 307.
 - Found while writing Privacy: the 180-day purge deleted application rows but left the resume FILES in Storage. The ingest now removes those files first, so the page tells the truth.
 - Lesson: "Writing the privacy page is an audit. Every sentence you cannot honestly write is a bug."
-- Held: migration 0014 must be applied before the deploy (/about calls last_ingest_at(); logos need the bucket). After applying: run the ingest to cache logos.
+- 7 Dec (after apply): contrast measured from the real CSS tokens (lib/contrast.test.ts). Dark theme passes (muted text 7.85:1 on background, 6.0:1 on muted). LIGHT failed: muted text was 4.35:1 on muted chips and 4.24:1 on brand-soft; token darkened 45.1% -> 42% (4.76:1+). The test fails if a token regresses.
+- (was) Held: migration 0014 must be applied before the deploy (/about calls last_ingest_at(); logos need the bucket). After applying: run the ingest to cache logos.
 
 ---
 

@@ -48,8 +48,8 @@ export default function Privacy() {
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">Your choices and contact</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-        To see, correct or delete your data, or to ask us to remove your company, contact Reo.Dev through{" "}
-        <a href="https://www.reo.dev" target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">reo.dev</a> and mention DevGTM Jobs. To report a wrong or closed job, use the “Report this job” button on that job.
+        To see, correct or delete your data, or to ask us to remove your company, email{" "}
+        <a href="mailto:saikrishnacoc2004@gmail.com" className="text-foreground underline underline-offset-4">saikrishnacoc2004@gmail.com</a>. To report a wrong or closed job, use the “Report this job” button on that job.
       </p>
 
 
