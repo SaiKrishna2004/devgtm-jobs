@@ -5,15 +5,11 @@ import { CompanySignals } from "@/components/company-signals";
 import { FAMILY_LABELS, locationSummary, WORKPLACE_LABELS, ago, displayTitle, hasSalary, payParts, slugify } from "@/lib/format";
 import { shownDate, type Card } from "@/lib/jobs";
 
-const NEW_DOT_MS = 24 * 3600 * 1000;   // the dot means "posted in the last 24 hours"; on most cards it would mean nothing
-
 export function jobPath(c: { id: string; title: string }) {
   return `/jobs/${c.id}-${slugify(c.title)}`;
 }
 
-export function JobRow({ card, now, showSignals = true }: { card: Card; now: number; showSignals?: boolean }) {
-  // "New" only from the ATS publish date, so the initial backfill is never "new".
-  const isNew = !!card.posted_at && now - new Date(card.posted_at).getTime() < NEW_DOT_MS;
+export function JobRow({ card, showSignals = true }: { card: Card; now?: number; showSignals?: boolean }) {
   const meta = [card.company.name, locationSummary(card.locations)].filter(Boolean);
   return (
     <li className="relative">
@@ -24,12 +20,10 @@ export function JobRow({ card, now, showSignals = true }: { card: Card; now: num
         <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2 md:items-center">
-            {/* Title and meta share one left edge; the "new" dot sits after the title (inline on mobile, beside it when the title truncates). */}
+            {/* Title and meta share one left edge. */}
             <h3 className="min-w-0 text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">
               {displayTitle(card.title)}
-              {isNew && <span title="New in the last 24 hours" role="img" aria-label="New" className="ml-1.5 inline-block size-1.5 rounded-full bg-brand align-middle md:hidden" />}
             </h3>
-            {isNew && <span title="New in the last 24 hours" role="img" aria-label="New" className="hidden size-1.5 shrink-0 rounded-full bg-brand md:block" />}
             {card.is_founding && <span className="hidden shrink-0 rounded bg-muted px-1.5 text-[11px] font-medium text-brand sm:inline">Founding</span>}
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">

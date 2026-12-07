@@ -172,3 +172,34 @@ test("hostile URL values are ignored, not trusted", async ({ page }) => {
   // While the page streams in, the finished page sits hidden next to the loading skeleton for a moment: scope to the visible Jobs region.
   await expect(page.getByRole("region", { name: "Jobs" }).getByTestId("count")).toBeVisible();
 });
+
+test.describe("hero line", () => {
+  const num = (s: string | null) => Number((s ?? "").replace(/[^\d]/g, ""));
+  test("the hero count, the list count and the About count are the same number", async ({ page }) => {
+    await page.goto("/");
+    const hero = num(await page.getByTestId("hero-roles").textContent());
+    const list = num(await page.getByRole("region", { name: "Jobs" }).getByTestId("count").textContent());
+    expect(hero).toBeGreaterThan(0);
+    expect(hero).toBe(list);
+    await page.goto("/about");
+    await expect(page.getByText("live roles at")).toContainText(hero.toLocaleString("en-US"));
+  });
+  for (const scheme of ["light", "dark"] as const) for (const width of [390, 1280]) {
+    test(`hero at ${width}px ${scheme}: ${width < 640 ? "two lines" : "one line"}, relative refresh time, one logo box, no new dot`, async ({ browser }) => {
+      const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto("/");
+      const stats = page.getByTestId("hero-stats");
+      await expect(stats).toContainText(/Refreshed (today|yesterday|\d{1,2} \w{3}), \d{1,2}:\d{2}\s?(AM|PM)/);
+      const lines = await stats.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+      expect(lines).toBe(width < 640 ? 2 : 1);
+      await expect(page.getByRole("img", { name: "New" })).toHaveCount(0);
+      const logos = page.locator("main li a > span.rounded-lg.border");
+      const boxes = await logos.evaluateAll((els) => els.slice(0, 12).map((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return [Math.round(r.width), Math.round(r.height), cs.borderTopWidth, cs.borderTopLeftRadius].join("/"); }));
+      expect(new Set(boxes).size, `logo boxes differ: ${boxes.join(", ")}`).toBe(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await page.screenshot({ path: `test-results/polish/${scheme}-${width}-home.png` });
+      await ctx.close();
+    });
+  }
+});

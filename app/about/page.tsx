@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LocalTime } from "@/components/local-time";
 import { createClient } from "@/lib/supabase/server";
 import { ReoLink } from "@/components/reo-link";
-import { getStats } from "@/lib/jobs";
+import { getHeadlineRoles, getStats } from "@/lib/jobs";
 
 export const metadata: Metadata = {
   title: "About",
@@ -22,7 +22,7 @@ const LAYERS: [string, string][] = [
 export default async function About() {
   const [last, stats] = await Promise.all([
     createClient().then((s) => s.rpc("last_ingest_at")).then((r) => (typeof r.data === "string" ? r.data : null)).catch(() => null),
-    getStats().catch(() => ({ roles: 0, companies: 0 })),
+    Promise.all([getHeadlineRoles(), getStats()]).then(([roles, st]) => ({ roles, companies: st.companies })).catch(() => ({ roles: 0, companies: 0 })),
   ]);
   const { roles, companies } = stats;
   return (

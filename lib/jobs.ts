@@ -221,6 +221,14 @@ export async function countNewSince(f: Filters, sinceIso: string): Promise<numbe
   return Number(data ?? 0);
 }
 
+/**
+ * The number the hero, the About page and the unfiltered list all show: it IS the unfiltered feed's total (the same cached query as the
+ * home page), so the three can never disagree, not even for the minutes between two cache refreshes.
+ */
+export async function getHeadlineRoles(): Promise<number> {
+  return (await getFeed(parseFilters({}))).total;
+}
+
 /** Headline numbers: distinct roles and companies with a live role. */
 export const getStats = unstable_cache(
   async (): Promise<{ roles: number; companies: number }> => {

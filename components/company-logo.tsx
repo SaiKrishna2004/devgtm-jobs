@@ -1,18 +1,26 @@
 "use client";
 import { useState } from "react";
 
-/** Our own cached copy (companies.logo_url, a Supabase Storage URL written by ingest), else a monogram. No third-party calls from the browser. */
+/**
+ * One container for every company logo (cards, job page, company block): a rounded square with a thin border and even padding.
+ * The picture sits on white so a dark-on-transparent logo is readable in dark mode too. No logo: the same box with a monogram.
+ * Our own cached copy (companies.logo_url, a Supabase Storage URL written by ingest); no third-party calls from the browser.
+ */
 export function CompanyLogo({ name, logoUrl, size = 32 }: { name: string; domain?: string; logoUrl?: string | null; size?: number }) {
-  const sources = logoUrl ? [logoUrl] : [];
-  const [i, setI] = useState(0);
+  const [failed, setFailed] = useState(false);
   const box = { width: size, height: size };
-  if (i >= sources.length) {
+  const frame = "flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border";
+  if (!logoUrl || failed) {
     return (
-      <span style={box} aria-hidden className="flex shrink-0 items-center justify-center rounded-md bg-muted font-mono text-xs font-medium text-muted-foreground">
+      <span style={box} aria-hidden className={`${frame} bg-muted text-xs font-semibold text-muted-foreground`}>
         {name.slice(0, 1).toUpperCase()}
       </span>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={sources[i]} alt="" style={box} loading="lazy" onError={() => setI(i + 1)} className="shrink-0 rounded-md border bg-white object-contain p-0.5" />;
+  return (
+    <span style={{ ...box, padding: Math.round(size / 8) }} className={`${frame} bg-white`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logoUrl} alt="" loading="lazy" onError={() => setFailed(true)} className="size-full object-contain" />
+    </span>
+  );
 }
