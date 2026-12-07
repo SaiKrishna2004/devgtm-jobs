@@ -1,28 +1,33 @@
 import type { Filters } from "@/lib/jobs";
 
+/** The URL parameters for a set of filters, as a plain object (only known keys, normalised values). */
+export function filtersToParams(f: Filters): Record<string, string> {
+  const p: Record<string, string> = {};
+  if (f.q) p.q = f.q;
+  if (f.family.length) p.family = f.family.join(",");
+  if (f.region.length) p.region = f.region.join(",");
+  if (f.workplace.length) p.workplace = f.workplace.join(",");
+  if (f.category.length) p.category = f.category.join(",");
+  if (f.country.length) p.country = f.country.join(",");
+  if (f.level.length) p.level = f.level.join(",");
+  if (f.years.length) p.years = f.years.join(",");
+  if (f.minpay) p.minpay = String(f.minpay);
+  if (f.basis) p.basis = f.basis;
+  if (f.nopay && (f.minpay || f.basis)) p.nopay = "1";
+  if (f.founding) p.founding = "1";
+  if (f.salary) p.salary = "1";
+  if (f.company) p.company = f.company;
+  if (f.posted) p.posted = f.posted;
+  if (f.sort !== "newest") p.sort = f.sort;
+  if (f.page > 1) p.page = String(f.page);
+  return p;
+}
+
 /** Build a "/?..." URL from filters plus a patch. Any change except page resets to page 1. */
 export function href(f: Filters, patch: Partial<Filters> = {}): string {
   const n = { ...f, ...patch };
   if (!("page" in patch)) n.page = 1;
-  const p = new URLSearchParams();
-  if (n.q) p.set("q", n.q);
-  if (n.family.length) p.set("family", n.family.join(","));
-  if (n.region.length) p.set("region", n.region.join(","));
-  if (n.workplace.length) p.set("workplace", n.workplace.join(","));
-  if (n.category.length) p.set("category", n.category.join(","));
-  if (n.country.length) p.set("country", n.country.join(","));
-  if (n.level.length) p.set("level", n.level.join(","));
-  if (n.years.length) p.set("years", n.years.join(","));
-  if (n.minpay) p.set("minpay", String(n.minpay));
-  if (n.basis) p.set("basis", n.basis);
-  if (n.nopay && (n.minpay || n.basis)) p.set("nopay", "1");
-  if (n.founding) p.set("founding", "1");
-  if (n.salary) p.set("salary", "1");
-  if (n.company) p.set("company", n.company);
-  if (n.posted) p.set("posted", n.posted);
-  if (n.sort !== "newest") p.set("sort", n.sort);
-  if (n.page > 1) p.set("page", String(n.page));
-  const s = p.toString();
+  const s = new URLSearchParams(filtersToParams(n)).toString();
   return s ? `/?${s}` : "/";
 }
 

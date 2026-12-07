@@ -69,7 +69,7 @@ export function TurnstileWidget({ resetKey = 0 }: { resetKey?: number }) {
 
   return (
     <>
-      <div ref={box} className="min-h-[65px]" />
+      <div ref={box} className="min-h-[72px]" />
       <input ref={input} type="hidden" name="cf-turnstile-response" />
     </>
   );

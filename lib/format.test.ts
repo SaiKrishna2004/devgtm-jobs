@@ -52,3 +52,36 @@ test("payParts: the native figure is exact, only the USD conversion is approxima
   assert.equal(usd.tooltip, null);
   assert.equal(payParts({ salary_min: null, salary_max: null, salary_currency: null, salary_period: null }), null);
 });
+
+// Real live titles (7 Dec 2026) -> what people see.
+const titles: [string, string][] = [
+  ["Enterprise Account Executive, Growth | Remote | Netherlands", "Enterprise Account Executive, Growth"],
+  ["Analyst Relations Manager | United States | Remote", "Analyst Relations Manager"],
+  ["Commercial  Solutions Engineer | UK | Remote ", "Commercial Solutions Engineer"],
+  [" Enterprise Account Executive, Acquisition | DMV | Remote", "Enterprise Account Executive, Acquisition"],
+  ["Enterprise Account Executive, Acquisition | Tokyo, Japan", "Enterprise Account Executive, Acquisition"],
+  ["Future Sales Openings: Account Executive, US |Remote| ", "Future Sales Openings: Account Executive, US"],
+  ["Manager, Solutions Engineering | NorBen | Remote", "Manager, Solutions Engineering"],
+  ["Regional Marketing Associate | East or Central US | Remote", "Regional Marketing Associate"],
+  ["Senior Commercial Account Executive, Acquisition | CA | Remote ", "Senior Commercial Account Executive, Acquisition"],
+  ["Senior Product Marketing Manager  | Germany | Remote", "Senior Product Marketing Manager"],
+  ["Senior Solutions Engineer | East Coast/Central - Remote", "Senior Solutions Engineer"],
+  ["Senior Solutions Engineer, Acquisition | Mid Atlantic or Southeast | Remote", "Senior Solutions Engineer, Acquisition"],
+  ["Strategic Channel Manager | Remote | West Coast US", "Strategic Channel Manager"],
+  ["Strategic Account Executive, Growth | Bay Area | Remote |", "Strategic Account Executive, Growth"],
+  ["Senior Enterprise Account Executive, Acquisition | Bengaluru, India", "Senior Enterprise Account Executive, Acquisition"],
+  // Not a place: stays. No pipe: untouched.
+  ["Account Executive | Enterprise | Remote", "Account Executive | Enterprise"],
+  ["Customer Success Manager", "Customer Success Manager"],
+  ["Enterprise Account Executive - NYC", "Enterprise Account Executive - NYC"],
+];
+for (const [raw, shown] of titles) {
+  test(`displayTitle: ${raw.trim()}`, async () => {
+    const { displayTitle } = await import("./format");
+    assert.equal(displayTitle(raw), shown);
+  });
+}
+test("displayTitle never returns an empty title", async () => {
+  const { displayTitle } = await import("./format");
+  assert.equal(displayTitle("Remote | Germany"), "Remote | Germany");
+});

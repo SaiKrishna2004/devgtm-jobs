@@ -63,6 +63,7 @@ export function ReviewButtons({ id, title, company }: { id: string; title: strin
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              tone="destructive"
               onClick={(e) => {
                 if (!reason.trim()) { e.preventDefault(); setErr("Add a reason the poster can act on."); return; }
                 run(() => rejectJob(id, reason), { title: "Role rejected" }, () => setReason(""));
@@ -88,7 +89,7 @@ export function ReportButtons({ id, title }: { id: number; title: string }) {
           <AlertDialogDescription>“{title}” leaves the feed and every open report on it is resolved.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => run(() => resolveReport(id, true), { title: "Job closed" })}>Close job</AlertDialogAction>
+            <AlertDialogAction tone="destructive" onClick={() => run(() => resolveReport(id, true), { title: "Job closed" })}>Close job</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -110,7 +111,7 @@ export function OptOutButton({ id, name, optedOut }: { id: string; name: string;
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => run(() => setCompanyOptOut(id, !optedOut), { title: optedOut ? "Company opted back in" : "Company opted out" })}>
+            <AlertDialogAction tone={optedOut ? "primary" : "destructive"} onClick={() => run(() => setCompanyOptOut(id, !optedOut), { title: optedOut ? "Company opted back in" : "Company opted out" })}>
               {optedOut ? "Opt back in" : "Opt out"}
             </AlertDialogAction>
           </AlertDialogFooter>

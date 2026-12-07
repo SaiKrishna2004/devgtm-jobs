@@ -1,5 +1,5 @@
 import { ogCard, OG_SIZE } from "@/lib/og-card";
-import { UUID_RE, FAMILY_LABELS, WORKPLACE_LABELS, ago, locationSummary, payParts } from "@/lib/format";
+import { displayTitle, UUID_RE, FAMILY_LABELS, WORKPLACE_LABELS, ago, locationSummary, payParts } from "@/lib/format";
 import { getJobDetail } from "@/lib/jobs";
 
 export const alt = "Job at a dev-tool company on DevGTM Jobs";
@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const badge = pay ? `${pay.text}${pay.basis ? ` ${pay.basis}` : ""}` : job.posted_at ? `Posted ${ago(job.posted_at)}` : "Verified live, daily";
   return ogCard({
     eyebrow: FAMILY_LABELS[job.role_family] ?? "GTM",
-    title: job.title,
+    title: displayTitle(job.title),
     lines: [[job.company.name, locationSummary(job.locations), job.workplace !== "unknown" ? WORKPLACE_LABELS[job.workplace] : null].filter(Boolean).join(" · ")],
     badge,
   });

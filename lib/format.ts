@@ -1,3 +1,4 @@
+import { parseCountries } from "./countries";
 import { formatDistanceToNowStrict } from "date-fns";
 
 export const FAMILY_LABELS: Record<string, string> = {
@@ -126,4 +127,27 @@ export function payParts(p: Pay & { pay_usd?: number | null; pay_converted?: boo
   if (!p.pay_converted || !p.pay_usd) return { text, basis, usd: null, tooltip: null };
   const k = Math.round(p.pay_usd / 1000);
   return { text, basis, usd: `≈ $${k}k`, tooltip: `≈ $${k}k a year in USD at the latest daily rate (approx.). The ${p.salary_currency?.toUpperCase()} figure is exact.` };
+}
+
+const LOCATION_WORDS = new Set(("remote hybrid onsite on site in office flexible east west north south central northeast southeast northwest southwest coast mid atlantic bay area dmv emea apac apj amer namer latam eu europe us usa uk ca norben nordics benelux region area or and of the").split(" "));
+const isLocationish = (seg: string) => {
+  const t = seg.trim();
+  if (!t) return true; // an empty piece ("Remote |") goes with its neighbours
+  if (parseCountries(t).length > 0) return true;
+  const words = t.toLowerCase().replace(/[^a-z ]+/g, " ").split(/\s+/).filter(Boolean);
+  return words.length > 0 && words.every((w) => LOCATION_WORDS.has(w));
+};
+
+/**
+ * The title as shown to people. ATS titles often end with " | Remote | Netherlands" or "| East Coast | Remote", which the
+ * meta line already says. Trailing location/workplace segments are dropped (display only; the stored title is untouched);
+ * a segment that is not a place ("| Enterprise") stays, and a title never shrinks to nothing. Runs of spaces collapse.
+ */
+export function displayTitle(raw: string): string {
+  const clean = raw.replace(/\s+/g, " ").trim();
+  if (!clean.includes("|")) return clean;
+  const parts = clean.split(/\s*\|\s*/);
+  while (parts.length > 1 && isLocationish(parts[parts.length - 1])) parts.pop();
+  const out = parts.join(" | ").trim();
+  return out.length >= 3 && !(parts[0].split(" ").length <= 2 && isLocationish(parts[0])) ? out : clean;
 }

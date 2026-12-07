@@ -34,15 +34,15 @@ export function ActiveChips({ f, companyName }: { f: Filters; companyName: strin
             href={c.to}
             scroll={false}
             aria-label={`Remove filter: ${c.label}`}
-            className="relative inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border bg-brand-soft px-3 text-[13px] text-brand outline-none before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border bg-brand-soft px-3 text-[13px] text-brand outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
           >
             {c.label}
-            <X className="size-3.5" aria-hidden />
+            <X className="size-4" aria-hidden />
           </Link>
         </li>
       ))}
       <li className="shrink-0">
-        <Link href={href(f, CLEARED)} scroll={false} className="relative inline-flex h-8 items-center whitespace-nowrap px-2 text-[13px] underline underline-offset-4 outline-none before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={href(f, CLEARED)} scroll={false} className="inline-flex min-h-11 items-center whitespace-nowrap px-2 text-[13px] underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8">
           Clear all
         </Link>
       </li>

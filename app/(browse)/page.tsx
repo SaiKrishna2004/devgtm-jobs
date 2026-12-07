@@ -7,7 +7,9 @@ import { MobileFilters } from "@/components/mobile-filters";
 import { ReoInline } from "@/components/reo-inline";
 import { SearchBox } from "@/components/search-box";
 import { PostedSelect, SortSelect } from "@/components/sort-select";
+import { SaveSearch } from "@/components/save-search";
 import { getFeed, parseFilters } from "@/lib/jobs";
+import { filtersToJson, isSavable, suggestName } from "@/lib/saved-searches";
 import { activeCount, CLEARED, href } from "@/lib/url";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -66,6 +68,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               )}
             </p>
             <ActiveChips f={f} companyName={feed.companyName} />
+            {isSavable(f) && <SaveSearch key={JSON.stringify(filtersToJson(f))} params={filtersToJson(f)} suggested={suggestName(f)} next={href(f)} />}
           </div>
           {feed.items.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border/60 px-6 py-12 text-center">

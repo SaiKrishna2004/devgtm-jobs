@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SaveButton } from "@/components/save-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { CompanySignals } from "@/components/company-signals";
-import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, hasSalary, payParts, slugify } from "@/lib/format";
+import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, displayTitle, hasSalary, payParts, slugify } from "@/lib/format";
 import { shownDate, type Card } from "@/lib/jobs";
 
 export function jobPath(c: { id: string; title: string }) {
@@ -24,7 +24,7 @@ export function JobRow({ card, now, showSignals = true }: { card: Card; now: num
           <div className="flex items-start gap-2 md:items-center">
             {/* Title and meta share one left edge; the "new" dot sits after the title (inline on mobile, beside it when the title truncates). */}
             <h3 className="min-w-0 text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">
-              {card.title}
+              {displayTitle(card.title)}
               {isNew && <span title="New in the last 48 hours" role="img" aria-label="New" className="ml-1.5 inline-block size-1.5 rounded-full bg-brand align-middle md:hidden" />}
             </h3>
             {isNew && <span title="New in the last 48 hours" role="img" aria-label="New" className="hidden size-1.5 shrink-0 rounded-full bg-brand md:block" />}

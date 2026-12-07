@@ -19,6 +19,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The OG image routes read the Geist font files from disk; make sure Vercel ships them with those functions.
+  outputFileTracingIncludes: { "/opengraph-image": ["./lib/og-fonts/**"], "/jobs/[slug]/opengraph-image": ["./lib/og-fonts/**"] },
   async headers() {
     return [
       {

@@ -61,7 +61,7 @@ export function RoleActions({ id, title, status, href }: { id: string; title: st
           <AlertDialogDescription>It leaves the public board. You can reopen it.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={close}>Close role</AlertDialogAction>
+            <AlertDialogAction tone="destructive" onClick={close}>Close role</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

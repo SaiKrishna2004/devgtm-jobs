@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/components/toaster";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { STAGES, STAGE_LABELS, type Stage } from "@/lib/application-status";
-import { removeTracked, setStage, withdrawApplication, type MeResult } from "../actions";
+import { deleteSearch, removeTracked, setStage, withdrawApplication, type MeResult } from "../actions";
 
 const small = "inline-flex h-11 items-center justify-center rounded-lg border px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 md:h-9";
 
@@ -51,7 +51,7 @@ export function RemoveButton({ jobId, title, saved }: { jobId: string; title: st
           <AlertDialogDescription>“{title}” leaves your list. This does not touch any application you sent.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => run(() => removeTracked(jobId), { title: saved ? "Removed from saved" : "Stopped tracking" })}>{saved ? "Remove" : "Stop tracking"}</AlertDialogAction>
+            <AlertDialogAction tone="destructive" onClick={() => run(() => removeTracked(jobId), { title: saved ? "Removed from saved" : "Stopped tracking" })}>{saved ? "Remove" : "Stop tracking"}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -71,7 +71,27 @@ export function WithdrawButton({ appId, title, company }: { appId: string; title
           <AlertDialogDescription>{company} will see that you withdrew from “{title}”. The employer keeps what you sent (your details and resume) until it is deleted automatically after 180 days. You can’t undo this; you would need to apply again.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
-            <AlertDialogAction onClick={() => run(() => withdrawApplication(appId), { title: "Application withdrawn" })}>Withdraw</AlertDialogAction>
+            <AlertDialogAction tone="destructive" onClick={() => run(() => withdrawApplication(appId), { title: "Application withdrawn" })}>Withdraw</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+export function DeleteSearchButton({ searchId, name }: { searchId: string; name: string }) {
+  const { run, busy } = useRun();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={small} disabled={busy} onClick={() => setOpen(true)}>Delete</button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogTitle>Delete “{name}”?</AlertDialogTitle>
+          <AlertDialogDescription>The saved search is removed. Roles on the board are not affected.</AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction tone="destructive" onClick={() => run(() => deleteSearch(searchId), { title: "Search deleted" })}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

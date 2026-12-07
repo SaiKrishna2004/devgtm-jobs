@@ -246,7 +246,15 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - 7 Dec (after apply): contrast measured from the real CSS tokens (lib/contrast.test.ts). Dark theme passes (muted text 7.85:1 on background, 6.0:1 on muted). LIGHT failed: muted text was 4.35:1 on muted chips and 4.24:1 on brand-soft; token darkened 45.1% -> 42% (4.76:1+). The test fails if a token regresses.
 - (was) Held: migration 0014 must be applied before the deploy (/about calls last_ingest_at(); logos need the bucket). After applying: run the ingest to cache logos.
 
+- Decision (Sai, 7 Dec): email alerts cut to "save a search" with a new-since-last-visit count. Full email alerts go on the roadmap. Reason: the brief lists alerts as a nice-to-have, and the time is better spent on the core experience and the campaign.
+
 ---
+
+### 7.25 Saved searches, display titles, Geist OG, UI leftovers, Advisor scan (FIX_QUEUE 30, 25, 31)
+- **What happened:** Added saved searches (migration 0015, own-rows RLS, DB-enforced max 20, "Searches" tab with "N new since you last looked", Open, Delete with confirm). Added `displayTitle()` (strips trailing " | location/workplace" segments, display only) on cards, job page, page title and OG image; loaded Geist into next/og. Fixed sticky Preview/Publish bar, confirm-dialog colours (destructive red / brand / outline Cancel), login alignment, 44 px header and chip targets. Scanned our own migrations for Supabase Advisor issues and fixed them in 0015.
+- **Why:** Saved searches give returning users a reason to come back without email; titles like "Analyst Relations Manager | United States | Remote" repeated what the meta line says; the OG image used a fallback font with double word gaps.
+- **Fix:** Stored filters are a flat JSON of strings, re-parsed by the feed's own `parseFilters` on every read (never SQL, never a raw redirect). 0015 also pins `job_dedupe_key` search_path, wraps `auth.uid()`/`is_admin()` in `(select ...)` in 17 policies (auth_rls_initplan), and indexes 7 foreign keys. First OG font attempt used `fetch(import.meta.url)`, which fails at prerender; switched to `readFile` plus `outputFileTracingIncludes`. Reviewers: security found no high issues (added rate limit to `openSearch`, own bucket for searches, advisory lock in the limit trigger); design found a banner-link hit area overlapping the wordmark and wrapping in the save form (fixed).
+- **Lesson:** Rewriting live policies is safe only if each is compared with its latest definition (a policy dropped in 0004 broke the first draft of 0015 in the local test run). Read files at build time with `readFile`, not `fetch`, and tell Vercel to ship them.
 
 ## Prompt log (Phase 5 onward)
 
@@ -267,3 +275,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-d: FIX_QUEUE 26-27. Prompt: "All approved: collapse on, classifier table, salary_basis (migration 0012, not applied), pay labels, Vercel Cron watchdog with GitHub dispatch, admin columns." Result: committed, push held until 0012 is applied.
 - P6-e: FIX_QUEUE 28. Prompt: "Feed upgrade: sort bar, country filter (0013), pay filter with FX, seniority, experience, alignment, company signals, audit by basis; hold the push until 0013 is applied." Result: committed locally, push held.
 - P6-f: FIX_QUEUE 29a + 24. Prompt: "Native currency never gets an approximation sign; then about, privacy, sitemap, robots, OG images, cached logos, real 307 for /admin; migration if needed, hold the push." Result: committed, push held for 0014.
+- P6-g: FIX_QUEUE 30, 25, 31 + Security Advisor. Prompt: "Next task: FIX_QUEUE items 30, 25, 31, plus the Security Advisor check... saved searches (0015, hold the push), leftovers, Geist in next/og, strip location suffix from titles, ROADMAP.md."

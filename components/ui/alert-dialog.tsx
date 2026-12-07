@@ -28,7 +28,13 @@ const AlertDialogTitle = ({ className, ...p }: React.ComponentProps<typeof Primi
 const AlertDialogDescription = ({ className, ...p }: React.ComponentProps<typeof Primitive.Description>) => <Primitive.Description className={cn("text-sm text-muted-foreground", className)} {...p} />;
 const AlertDialogFooter = ({ className, ...p }: React.ComponentProps<"div">) => <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...p} />;
 const btn = "inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60 sm:h-10";
-const AlertDialogCancel = ({ className, ...p }: React.ComponentProps<typeof Primitive.Cancel>) => <Primitive.Cancel className={cn(btn, "border hover:bg-accent", className)} {...p} />;
-const AlertDialogAction = ({ className, ...p }: React.ComponentProps<typeof Primitive.Action>) => <Primitive.Action className={cn(btn, "bg-brand text-brand-foreground hover:opacity-90", className)} {...p} />;
+const AlertDialogCancel = ({ className, ...p }: React.ComponentProps<typeof Primitive.Cancel>) => <Primitive.Cancel className={cn(btn, "border border-input bg-background hover:bg-accent", className)} {...p} />;
+/** Confirm button: brand for ordinary confirmations, red (tone="destructive") for anything that closes, removes, rejects or withdraws. White on red-700/600 is 5:1+ in both themes. */
+const AlertDialogAction = ({ className, tone = "primary", ...p }: React.ComponentProps<typeof Primitive.Action> & { tone?: "primary" | "destructive" }) => (
+  <Primitive.Action
+    className={cn(btn, tone === "destructive" ? "bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700" : "bg-brand text-brand-foreground hover:opacity-90", className)}
+    {...p}
+  />
+);
 
 export { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction };

@@ -6,7 +6,7 @@ import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { CompanySignals } from "@/components/company-signals";
 import { JobRow, jobPath } from "@/components/job-row";
-import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary, payParts } from "@/lib/format";
+import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary, payParts, displayTitle } from "@/lib/format";
 import { ReportJob } from "@/components/report-job";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
@@ -30,14 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const where = job.locations[0] ?? REGION_LABELS[job.region ?? ""] ?? "";
   const pay = hasSalary(job) ? ` ${formatSalary(job)}.` : "";
   const text = htmlToText(job.description_html ?? "").replace(/\s+/g, " ").slice(0, 110);
-  const description = `${job.title} at ${job.company.name}${where ? `, ${where}` : ""}.${pay} ${text}`.trim().slice(0, 158);
+  const shown = displayTitle(job.title);
+  const description = `${shown} at ${job.company.name}${where ? `, ${where}` : ""}.${pay} ${text}`.trim().slice(0, 158);
   const url = jobPath(job);
   return {
-    title: `${job.title} at ${job.company.name}`,
+    title: `${shown} at ${job.company.name}`,
     description,
     alternates: { canonical: url },
-    openGraph: { title: `${job.title} at ${job.company.name}`, description, url, type: "website" },
-    twitter: { card: "summary_large_image", title: `${job.title} at ${job.company.name}`, description },
+    openGraph: { title: `${shown} at ${job.company.name}`, description, url, type: "website" },
+    twitter: { card: "summary_large_image", title: `${shown} at ${job.company.name}`, description },
   };
 }
 
@@ -45,7 +46,7 @@ function jsonLd(job: JobDetail, base: string) {
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    title: job.title,
+    title: displayTitle(job.title),
     description: sanitizeJobHtml(job.description_html ?? ""),
     datePosted: job.posted_at ?? job.first_seen_at,
     identifier: { "@type": "PropertyValue", name: job.company.name, value: job.id },
@@ -128,13 +129,13 @@ export default async function JobPage({ params }: Props) {
           <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
             <CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} size={48} />
             <div className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
-              <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{job.title}</h1>
+              <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{displayTitle(job.title)}</h1>
               <p className="mt-1 text-muted-foreground">
                 <Link href={`/?company=${c.slug}`} className="text-foreground hover:underline">{c.name}</Link>
                 <> · {locationSummary(job.locations)}</>
               </p>
             </div>
-            <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto"><ShareButton title={job.title} /><SaveButton jobId={job.id} title={job.title} variant="full" /></div>
+            <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto"><ShareButton title={displayTitle(job.title)} /><SaveButton jobId={job.id} title={job.title} variant="full" /></div>
           </div>
 
           <ul className="mt-5 flex flex-wrap gap-2 text-[13px]">

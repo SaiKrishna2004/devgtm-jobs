@@ -289,6 +289,15 @@ function countByMulti(rows: JobRow[], keys: (j: JobRow) => string[]): Map<string
   return m;
 }
 
+/** How many roles matching these filters were posted after `sinceIso` (the date shown on cards: posted_at, else first_seen_at). */
+export async function countNewSince(f: Filters, sinceIso: string): Promise<number> {
+  const all = await getLiveJobs();
+  const now = Date.now();
+  const since = new Date(sinceIso).getTime();
+  const fresh = all.filter((j) => matches(j, f, now) && new Date(shownDate(j)).getTime() > since);
+  return toCards(fresh).length;
+}
+
 export async function getFeed(f: Filters): Promise<Feed> {
   const all = await getLiveJobs();
   const now = Date.now();

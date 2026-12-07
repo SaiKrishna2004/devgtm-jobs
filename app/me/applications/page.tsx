@@ -9,15 +9,19 @@ import { STAGE_LABELS, STAGE_TONE, STATUS_HINTS, STATUS_LABELS, STATUS_TONE, isA
 import { queryState } from "@/lib/query-state";
 import { loose } from "@/lib/supabase/loose";
 import { createClient } from "@/lib/supabase/server";
-import { RemoveButton, StageSelect, WithdrawButton } from "./row-actions";
+import { countNewSince } from "@/lib/jobs";
+import { describeFilters, jsonToFilters } from "@/lib/saved-searches";
+import { openSearch } from "../actions";
+import { DeleteSearchButton, RemoveButton, StageSelect, WithdrawButton } from "./row-actions";
 
 export const metadata: Metadata = { title: "My applications", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const TABS = [["in-app", "In-app"], ["tracked", "Tracked"], ["saved", "Saved"]] as const;
+const TABS = [["in-app", "In-app"], ["tracked", "Tracked"], ["saved", "Saved"], ["searches", "Searches"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 type App = { id: string; status: string; status_updated_at: string; created_at: string; job_id: string; job_title: string; job_open: boolean; company_name: string; company_slug: string };
+type Search = { id: string; name: string; params: unknown; created_at: string; last_viewed_at: string };
 type Saved = { job_id: string; stage: string; updated_at: string; job_title: string; job_open: boolean; company_name: string; company_slug: string };
 
 const Empty = ({ title, hint, cta }: { title: string; hint: string; cta: string }) => (
@@ -37,17 +41,48 @@ export default async function MyApplications({ searchParams }: { searchParams: P
   const tab: Tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as Tab) : "in-app";
 
   const db = loose(supabase);
-  const [appsRes, savedRes] = await Promise.all([db.rpc("my_applications"), db.rpc("my_saved_jobs")]);
+  const [appsRes, savedRes, searchRes] = await Promise.all([db.rpc("my_applications"), db.rpc("my_saved_jobs"), db.from("saved_searches").select("id, name, params, created_at, last_viewed_at").order("created_at", { ascending: false })]);
+  const searches = queryState<Search>(searchRes as { data: Search[] | null; error: unknown });
+  const searchRows = searches.kind === "rows" ? searches.rows : [];
   const apps = queryState<App>(appsRes as { data: App[] | null; error: unknown });
   const saved = queryState<Saved>(savedRes as { data: Saved[] | null; error: unknown });
   const appRows = apps.kind === "rows" ? apps.rows : [];
   const savedRows = saved.kind === "rows" ? saved.rows : [];
   const tracked = savedRows.filter((r) => r.stage !== "saved");
   const justSaved = savedRows.filter((r) => r.stage === "saved");
-  const count = (k: Tab): number | null => (k === "in-app" ? (apps.kind === "error" ? null : appRows.length) : saved.kind === "error" ? null : k === "tracked" ? tracked.length : justSaved.length);
+  const count = (k: Tab): number | null => k === "searches" ? (searches.kind === "error" ? null : searchRows.length) : (k === "in-app" ? (apps.kind === "error" ? null : appRows.length) : saved.kind === "error" ? null : k === "tracked" ? tracked.length : justSaved.length);
 
   let body: React.ReactNode;
-  if (tab === "in-app") {
+  if (tab === "searches") {
+    const items = searches.kind === "rows"
+      ? await Promise.all(searchRows.map(async (r) => {
+          const f = jsonToFilters(r.params); // validated again, through the feed's own parser
+          return { r, f, fresh: f ? await countNewSince(f, r.last_viewed_at).catch(() => null) : null };
+        }))
+      : [];
+    body = searches.kind === "error" ? <QueryError what="your saved searches" /> : items.length === 0 ? (
+      <Empty title="No saved searches yet" hint="Set filters on the board, then choose “Save this search”. You can keep up to 20 and see here what is new since you last looked." cta="Browse roles" />
+    ) : (
+      <ul className="divide-y divide-border/60 rounded-lg border">
+        {items.map(({ r, f, fresh }) => (
+          <li key={r.id} className="px-4 py-4">
+            <p className="font-medium">{r.name}</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{f ? (describeFilters(f).join(" · ") || "Every role") : "These filters can no longer be read."}</p>
+            <p className="mt-2 text-sm">
+              {fresh == null ? <span className="text-muted-foreground">New roles unavailable right now</span>
+                : fresh > 0 ? <span className="rounded bg-brand-soft px-2 py-0.5 text-xs font-medium text-foreground">{fresh} new since you last looked</span>
+                : <span className="text-muted-foreground">Nothing new since you last looked</span>}
+              <span className="ml-3 text-xs text-muted-foreground">Last looked <LocalTime iso={r.last_viewed_at} dateOnly /></span>
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {f && <form action={openSearch.bind(null, r.id)}><button type="submit" className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring md:h-9">Open</button></form>}
+              <DeleteSearchButton searchId={r.id} name={r.name} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  } else if (tab === "in-app") {
     body = apps.kind === "error" ? <QueryError what="your applications" /> : appRows.length === 0 ? (
       <Empty title="No in-app applications yet" hint="Roles posted directly on DevGTM Jobs have an Apply form. When you apply, the hiring team’s updates show up here." cta="Browse roles" />
     ) : (

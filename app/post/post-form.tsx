@@ -95,13 +95,13 @@ export function PostForm({ companies, emailDomain, personalEmail }: { companies:
         )}
 
         <FormError error={state.error} n={state.n} focus={!state.errors || Object.keys(state.errors).length === 0} />
-        <div className="flex gap-3">
-          <Button type="submit" variant="outline" disabled={pending} className="h-11 md:h-9" onClick={() => setIntent("preview")}>Preview</Button>
+        <div className="sticky bottom-0 z-20 -mx-4 flex gap-3 border-t bg-background/95 px-4 sm:-mx-6 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:px-0 md:backdrop-blur-none" data-testid="post-actions">
+          <Button type="submit" variant="outline" disabled={pending} className="h-11 flex-1 md:h-9 md:flex-none" onClick={() => setIntent("preview")}>Preview</Button>
           {state.preview && (
             <Button
               type="button"
               disabled={pending}
-              className="h-11 md:h-9"
+              className="h-11 flex-1 md:h-9 md:flex-none"
               onClick={() => setConfirm(String(new FormData(formRef.current!).get("title") ?? v.title ?? "this role"))}
             >
               {pending ? "Publishing…" : "Publish"}
