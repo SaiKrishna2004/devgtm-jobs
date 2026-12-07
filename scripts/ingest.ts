@@ -3,6 +3,7 @@
  * Fetch each verified company's own ATS board -> keep GTM roles -> normalize -> upsert -> close vanished jobs.
  * A failed board fetch closes nothing.
  */
+import { refineLocation } from "../lib/location-hint";
 import { fetchSmartRecruiters } from "../lib/ats/smartrecruiters";
 import { fetchRecruitee } from "../lib/ats/recruitee";
 import { collapseNearDuplicates } from "../lib/near-duplicates";
@@ -224,6 +225,7 @@ async function main() {
         stats.rejectedUrl++; rejUrl++;
         continue;
       }
+      const loc = refineLocation(j.location, j.title);   // a bare "Remote" takes the place the title names
       const prev = existing.get(j.external_id);
       if (prev && (prev.status === "rejected" || prev.status === "pending")) continue; // admin decision stands
       const h = jobHash(j);
@@ -264,7 +266,7 @@ async function main() {
         }
       }
       // The description may state pay too. If it disagrees with the ATS figure we do not know which is right: show none.
-      const textPay = extractSalary(text, j.location);
+      const textPay = extractSalary(text, loc);
       if (salary && textPay && !samePay(salary, textPay)) {
         stats.payConflicts++;
         salary = null;
@@ -282,10 +284,10 @@ async function main() {
         title: j.title.slice(0, 300),
         role_family: cls.family,
         seniority: cls.seniority,
-        location: j.location,
-        countries: parseCountries(j.location),
+        location: loc,
+        countries: parseCountries(loc),
         workplace,
-        region: extractRegion(j.location, text),
+        region: extractRegion(loc, text),
         is_founding: extractFounding(j.title, text),
         years_min: extractYearsMin(text),
         visa_sponsorship: extractVisa(text),

@@ -6,7 +6,7 @@ A job board for sales, solutions, DevRel, marketing, RevOps, customer success an
 
 ![The feed](docs/screenshots/feed.png)
 
-Right now: 110 verified companies (98 with a live role today) and 2,633 live postings, 1,151 of them with a salary. The board shows 2,267 roles. The gap is checked: 361 postings are the same role (same company, title and workplace) listed in several places, and 5 more are near-duplicates (same company, title and city, different workplace). 2,633 − 361 − 5 = 2,267. How it holds up as it grows: [docs/SCALING.md](docs/SCALING.md).
+Right now: 110 verified companies (99 with a live role today) and 2,636 live postings, 1,149 of them with a salary. The board shows 2,269 roles. The gap of 367 is checked: postings that are the same role listed in several places (same company, title and workplace), plus a few near-duplicates (same company, title and city, different workplace). How it holds up as it grows: [docs/SCALING.md](docs/SCALING.md).
 
 ---
 
@@ -15,7 +15,7 @@ Right now: 110 verified companies (98 with a live role today) and 2,633 live pos
 | The brief asked for | What is built |
 |---|---|
 | Claude Code, GitHub, Vercel, Supabase, free tiers | All of them, free tiers only. See [Stack](#4-stack-and-how-it-was-built). |
-| Daily cron that finds new dev-tool GTM jobs | GitHub Actions runs `scripts/ingest.ts` every day at 03:17 UTC. A "Run workflow" button runs it on demand. |
+| Daily cron that finds new dev-tool GTM jobs | GitHub Actions runs `scripts/ingest.ts` twice a day, at 03:17 and 15:17 UTC. A "Run workflow" button runs it on demand. |
 | Title, company, logo, location, salary, description, apply link | All seven on every job. No salary posted means "Not disclosed". We never guess. |
 | Only real, live postings from genuine dev-tool companies, and how it is checked | Five accuracy layers. See [section 2](#2-how-jobs-are-sourced-and-kept-accurate). |
 | Simple frontend with design taste | URL-driven filters (country, role, level, pay, workplace and more), sort bar, mobile layout, light and dark theme. |
@@ -51,11 +51,11 @@ Full detail: [docs/SOURCING.md](docs/SOURCING.md). The short version is five lay
 - A figure next to commission or bonus with no label is of unknown basis. It is dropped.
 - Amounts that are impossible for the period, and ranges wider than 3x, are dropped. We do not "fix" them.
 - Native currency is shown exactly. Only the small "≈ $174k" conversion is approximate, from daily FX rates.
-- Today: 277 jobs show base pay, 342 show OTE, 532 show a figure with no label.
+- Today: 278 jobs show base pay, 340 show OTE, 531 show a figure with no label.
 
-**The audit report.** `npm run audit:data` reads the live data and lists what looks wrong: salary outliers (92 flagged), jobs with no usable location (39), and low-confidence titles (233). Country is known for 2,560 of 2,633 jobs. Most of the data fixes started from this report.
+**The audit report.** `npm run audit:data` reads the live data and lists what looks wrong: salary outliers (94 flagged against the middle 90%, none of them impossible: single odd figures like "$50,003" are now hidden at ingest), jobs with no usable location (19, down from 39 after a bare "Remote" started taking the place its title names), and low-confidence titles (233). Country is known for 2,559 of 2,636 jobs. Most of the data fixes started from this report.
 
-**Schedule and watchdog.** The ingest runs daily at 03:17 UTC. It fails the run (and GitHub emails the owner) if more than 30% of boards fail or it finds no jobs at all. A second daily check on Vercel (05:47 UTC) looks at when the last run finished. If it is older than 20 hours, it starts the GitHub workflow itself. The site shows "last refreshed" from the database.
+**Schedule and watchdog.** The ingest runs twice a day, at 03:17 and 15:17 UTC. It fails the run (and GitHub emails the owner) if more than 30% of boards fail or it finds no jobs at all. A second daily check on Vercel (05:47 UTC) looks at when the last run finished. If it is older than 14 hours, it starts the GitHub workflow itself. The site shows "last refreshed" from the database.
 
 ## 3. Security
 

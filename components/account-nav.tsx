@@ -63,17 +63,19 @@ export function AccountNav() {
       <DropdownMenu>
         <DropdownMenuTrigger
           className="relative ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border py-1 pl-1 pr-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted"
-          aria-label={`Account menu for ${label}${pending ? `, ${pending} to review` : ""}`}
+          aria-label={`Account menu for ${label}${!me.name.trim() ? ", add your name" : ""}${pending ? `, ${pending} to review` : ""}`}
           data-testid="account-menu"
         >
           <span aria-hidden className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
             {initials(me.name, me.email)}
+            {!me.name.trim() && pending === 0 && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-background bg-brand" />}
             {pending > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] font-medium leading-4 text-white">{pending > 99 ? "99+" : pending}</span>}
           </span>
           <span aria-hidden className="hidden max-w-[9ch] truncate text-sm font-medium text-foreground/80 sm:inline">{firstName}</span>
           <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={6} collisionPadding={12} className="w-72 max-w-[calc(100vw-1.5rem)] shadow-lg dark:border-white/15 dark:bg-neutral-900 dark:shadow-black/60">
+          {!me.name.trim() && <DropdownMenuItem asChild className="min-h-11 font-medium text-brand" data-testid="name-nudge"><Link href="/account">Add your name to finish your profile</Link></DropdownMenuItem>}
           <div className="px-2 py-2" data-testid="account-identity">
             <p className={`truncate text-sm ${me.name ? "font-medium" : "text-muted-foreground"}`}>{me.name || "Your account"}</p>
             <p className="truncate text-xs text-muted-foreground">{me.email}</p>

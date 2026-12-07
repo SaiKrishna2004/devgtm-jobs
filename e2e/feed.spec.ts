@@ -169,5 +169,6 @@ test("title and meta share one left edge", async ({ page }) => {
 test("hostile URL values are ignored, not trusted", async ({ page }) => {
   const res = await page.goto("/?minpay=999999&basis=x%27%3B--&level=<script>&years=../../&country=" + "A".repeat(500) + "&sort=%00");
   expect(res!.status()).toBeLessThan(500);
-  await expect(page.getByTestId("count")).toBeVisible();
+  // While the page streams in, the finished page sits hidden next to the loading skeleton for a moment: scope to the visible Jobs region.
+  await expect(page.getByRole("region", { name: "Jobs" }).getByTestId("count")).toBeVisible();
 });

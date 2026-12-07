@@ -41,7 +41,7 @@ const STATUS_TONE: Record<string, string> = {
   closed: "bg-muted text-muted-foreground", rejected: "bg-destructive/15 text-destructive",
 };
 const SOURCES = ["direct", "greenhouse", "ashby", "lever", "smartrecruiters", "recruitee"];
-const STALE_MS = 26 * 3600 * 1000;
+const STALE_MS = 15 * 3600 * 1000;   // two runs a day: 15 h without one is late
 
 type Queue = {
   id: string; title: string; role_family: string; location: string | null; workplace: string; description_html: string; created_at: string;

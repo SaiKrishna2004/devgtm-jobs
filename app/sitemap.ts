@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/`, changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${siteUrl}/privacy`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${siteUrl}/terms`, changeFrequency: "monthly", priority: 0.3 },
     ...jobs.map((j) => ({ url: `${siteUrl}${jobPath(j)}`, lastModified: j.last_verified_at, changeFrequency: "daily" as const, priority: 0.7 })),
   ];
 }

@@ -1,5 +1,5 @@
 /** Pure decisions for the ingest watchdog (app/api/cron/ingest-watchdog). Times in ms. */
-export const STALE_HOURS = 20;
+export const STALE_HOURS = 14;   // two runs a day, 12 h apart: 14 h without a run means one was missed
 export const UNFINISHED_MINUTES = 20;
 
 export type RunRow = { id: number; started_at: string; finished_at: string | null };

@@ -28,38 +28,22 @@ async function signIn(page: import("@playwright/test").Page, next: string) {
   await page.goto(`/auth/confirm?token_hash=${data.properties.hashed_token}&type=magiclink&next=${encodeURIComponent(next)}`);
 }
 
-test("no name: nudge shows, dismisses for the session, returns next session, and goes once a name is saved", async ({ page, browser }) => {
+test("no name: the account menu offers to add one (no extra bar), and it goes once a name is saved", async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, "/");
-  const nudge = page.getByTestId("name-nudge");
-  await expect(nudge).toContainText("Add your name to finish your profile");
-  await expect(page.getByTestId("account-menu")).toHaveAttribute("aria-label", new RegExp(`^Account menu for ${email}`));
+  await expect(page.getByTestId("account-menu")).toHaveAttribute("aria-label", new RegExp(`^Account menu for ${email}, add your name`));
+  expect(await page.getByRole("note").count(), "no separate bar under the header").toBe(0);
   await page.getByTestId("account-menu").click();
+  const item = page.getByTestId("name-nudge");
+  await expect(item).toContainText("Add your name to finish your profile");
   await expect(page.getByTestId("account-identity")).toContainText("Your account");
-  await page.keyboard.press("Escape");
-  expect((await nudge.getByRole("link", { name: "Add name" }).boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
-
-  // Dismiss: gone for this session, even after a reload and a page change.
-  await nudge.getByRole("button", { name: "Dismiss" }).click();
-  await expect(nudge).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByTestId("account-menu")).toBeVisible();
+  expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  await item.click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.locator("#full_name").fill("Lee Legacy");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByTestId("account-menu")).toHaveAttribute("aria-label", /^Account menu for Lee Legacy/);
+  await page.getByTestId("account-menu").click();
   await expect(page.getByTestId("name-nudge")).toHaveCount(0);
-
-  // A new session (fresh browser context) shows it again.
-  const ctx = await browser.newContext();
-  const other = await ctx.newPage();
-  await signIn(other, "/");
-  await expect(other.getByTestId("name-nudge")).toBeVisible();
-  // It links to /account and is not shown there. Saving a name removes it and updates the menu without a reload.
-  await other.getByRole("link", { name: "Add name" }).click();
-  await expect(other).toHaveURL(/\/account$/);
-  await expect(other.getByTestId("name-nudge")).toHaveCount(0);
-  await other.locator("#full_name").fill("Lee Legacy");
-  await other.getByRole("button", { name: "Save profile" }).click();
-  await expect(other.getByTestId("account-menu")).toHaveAttribute("aria-label", /^Account menu for Lee Legacy/);
-  await other.goto("/");
-  await expect(other.getByTestId("name-nudge")).toHaveCount(0);
   expect((await admin.from("profiles").select("full_name").eq("id", uid).single()).data?.full_name).toBe("Lee Legacy");
-  await ctx.close();
 });

@@ -151,3 +151,6 @@ export function displayTitle(raw: string): string {
   const out = parts.join(" | ").trim();
   return out.length >= 3 && !(parts[0].split(" ").length <= 2 && isLocationish(parts[0])) ? out : clean;
 }
+
+/** "Grafana Labs" -> "Grafana Labs'", "Vercel" -> "Vercel's". */
+export const possessive = (name: string) => (/s$/i.test(name.trim()) ? `${name}'` : `${name}'s`);

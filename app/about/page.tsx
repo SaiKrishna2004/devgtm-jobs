@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 const LAYERS: [string, string][] = [
-  ["A hand-checked company list.", "Every company is a real dev-tool or infra company, checked one by one. We do not scrape job boards that list everything."],
+  ["Companies are checked automatically, then approved.", "A company is added only if its hiring system provably belongs to it (the board and its website point at each other) and it shows a developer signal, such as a public GitHub organisation or developer docs. An admin then approves it. 110 companies pass today. We do not scrape job boards that list everything."],
   ["Jobs come from the company's own careers page only.", "We read the public feed of the company's own hiring system (Ashby, Greenhouse, Lever or Recruitee) and check that the Apply link points back to the company."],
   ["A fixed rule decides what counts as a GTM role.", "Sales, solutions, developer relations, marketing, revenue operations, customer success and partnerships. No AI guesses: the same title always gets the same answer."],
-  ["Every day we look again.", "A role disappears from the board only when the company's page loads fine and no longer lists it, so a bad day on their side never wipes the board."],
+  ["Twice a day we look again.", "A role disappears from the board only when the company's page loads fine and no longer lists it, so a bad day on their side never wipes the board."],
   ["You can tell us it's wrong.", "Every job has a “Report this job” button. Reports go to a person, and wrong or closed roles are removed."],
 ];
 
@@ -52,7 +52,7 @@ export default async function About() {
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">How often it updates</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-        Every day. {last ? <>The board was last refreshed <LocalTime iso={last} className="font-medium text-foreground" />.</> : "Refreshed every day."}
+        Twice a day, at 03:17 and 15:17 UTC. {last ? <>The board was last refreshed <LocalTime iso={last} className="font-medium text-foreground" />.</> : "Refreshed twice a day."}
       </p>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
         Pay is shown only when the company states it. It is labelled <span className="text-foreground">base</span> or <span className="text-foreground">OTE</span> when the posting says which, and shown in the company&apos;s own currency. The dollar figure beside it is an estimate.

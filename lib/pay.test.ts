@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { extractSalary } from "./facts";
 import { ashbySalary } from "./ats/ashby";
 import { ghLocation, payFromRanges } from "./ats/greenhouse";
-import { samePay, vetPay } from "./pay";
+import { judgePay, samePay, vetPay } from "./pay";
 
 // Real Ashby payloads (fetched 7 Dec 2026, includeCompensation=true), trimmed to the compensation block.
 const liveKitLondon = {
@@ -104,4 +104,11 @@ test("a named location is kept; 'Distributed; Hybrid' keeps its hint; nothing kn
   assert.equal(ghLocation({ location: { name: "Distributed; Hybrid" }, offices: [], metadata: [] }).hint, "Distributed; Hybrid");
   assert.equal(ghLocation({ location: { name: "" }, offices: [], metadata: [] }).location, null);
   assert.equal(ghLocation({}).location, null);
+});
+
+test("a single odd figure is a placeholder and is hidden; a round single figure and a real range are kept", () => {
+  assert.equal(judgePay({ min: 50003, max: 50003, currency: "USD", period: "year" }).pay, null);
+  assert.equal(judgePay({ min: 50003, max: 50003, currency: "USD", period: "year" }).why, "placeholder_amount");
+  assert.ok(judgePay({ min: 150000, max: 150000, currency: "USD", period: "year" }).pay);
+  assert.ok(judgePay({ min: 61920, max: 66000, currency: "USD", period: "year" }).pay);
 });

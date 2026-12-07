@@ -1,5 +1,6 @@
 "use client";
 
+import { possessive } from "@/lib/format";
 import { useActionState, useState } from "react";
 import { applyToJob } from "@/app/jobs/[slug]/actions";
 import { FormError } from "@/components/form-error";
@@ -49,7 +50,7 @@ export function ApplyForm({ jobId, company }: { jobId: string; company: string }
         <TurnstileWidget resetKey={state.n ?? 0} />
         <FormError error={state.error} n={state.n} />
         <Button type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</Button>
-        <p className="text-xs text-muted-foreground">Your resume goes only to {company}&apos;s hiring team and is deleted after 180 days.</p>
+        <p className="text-xs text-muted-foreground">Your resume goes only to {possessive(company)} hiring team and is deleted after 180 days.</p>
       </form>
     </section>
   );

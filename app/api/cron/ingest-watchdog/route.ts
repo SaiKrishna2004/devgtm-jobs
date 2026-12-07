@@ -5,7 +5,7 @@ import { shouldDispatch, unfinishedToFail, type RunRow } from "@/lib/ingest-watc
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Backup for the GitHub schedule (GitHub can skip scheduled runs). Vercel Cron calls this once a day with
-// `Authorization: Bearer $CRON_SECRET`. If the newest ingest run is older than 20 h it asks GitHub to run the workflow.
+// `Authorization: Bearer $CRON_SECRET`. If the newest ingest run is older than 14 h it asks GitHub to run the workflow.
 // Ingest is idempotent, so a double run is harmless. Same pattern as /api/revalidate: rate limit first, constant-time secret check,
 // no details in any response.
 const WORKFLOW_URL = "https://api.github.com/repos/SaiKrishna2004/devgtm-jobs/actions/workflows/daily-ingest.yml/dispatches";

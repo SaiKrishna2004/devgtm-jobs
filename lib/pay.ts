@@ -8,6 +8,7 @@ import type { Salary } from "./facts";
  *  - Impossible-for-the-period amounts are dropped, never "fixed": Ashby shows "$200 - $240" a year for what is plainly
  *    $200k-$240k (OpenRouter, CodeRabbit) but we do not guess the missing "k".
  *  - Ranges wider than 3x are treated as data errors.
+ *  - A single figure that is not a multiple of 500 (min = max = 50,003) is a placeholder: dropped.
  */
 export const OTE_RE = /\bOTE\b|on[- ]target|total (?:cash|comp(?:ensation)?)|target (?:cash|total)|incl(?:uding|udes?)? (?:commission|bonus)/i;
 const BASE_RE = /\bbase\b/i;
@@ -21,7 +22,7 @@ export type PayContext = {
   variablePay?: boolean;
 };
 
-export type PayVerdict = { pay: Salary | null; why: "ok" | "none" | "ote" | "unknown_basis" | "bad_currency" | "bad_range" | "implausible_amount" | "too_wide" };
+export type PayVerdict = { pay: Salary | null; why: "placeholder_amount" | "ok" | "none" | "ote" | "unknown_basis" | "bad_currency" | "bad_range" | "implausible_amount" | "too_wide" };
 
 /** The decision and the reason for it (the audit counts the reasons). */
 export function judgePay(s: Salary | null | undefined, ctx: PayContext = {}): PayVerdict {
@@ -34,6 +35,8 @@ export function judgePay(s: Salary | null | undefined, ctx: PayContext = {}): Pa
   const [lo, hi] = BOUNDS[s.period];
   if (s.min < lo || s.max > hi) return { pay: null, why: "implausible_amount" };
   if (s.max / s.min > 3) return { pay: null, why: "too_wide" };
+  // One odd single figure ("$50,003") is a placeholder, not a salary (MongoDB). A real single figure is round.
+  if (s.min === s.max && s.min % 500 !== 0) return { pay: null, why: "placeholder_amount" };
   const basis = ote ? "ote" : BASE_RE.test(label) ? "base" : null;
   return { pay: { ...s, basis }, why: ote ? "ote" : "ok" };
 }

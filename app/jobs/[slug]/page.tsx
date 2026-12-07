@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { possessive } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
@@ -149,7 +150,7 @@ export default async function JobPage({ params }: Props) {
           {job.apply_url && (
             <div className="mt-6 hidden md:block">
               <AtsApplyButton jobId={job.id} url={job.apply_url} company={c.name} />
-              <p className="mt-2 text-xs text-muted-foreground">Opens {c.name}&apos;s own application form.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Opens {possessive(c.name)} own application form.</p>
             </div>
           )}
           {direct && (
@@ -231,7 +232,7 @@ function ApplyAnchor() {
       href="#apply"
       className="flex h-11 w-full items-center justify-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:w-auto md:max-w-sm"
     >
-      Apply now
+      Apply here
     </a>
   );
 }
@@ -240,7 +241,7 @@ function VerifiedLine({ at, company, direct }: { at: string; company: string; di
   return (
     <p className="mt-4 flex items-start gap-2 text-[13px] text-muted-foreground">
       <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-      <span>{direct ? `Posted directly on DevGTM Jobs by ${company}` : <>Verified live · checked {ago(at)} · from {company}&apos;s careers page</>}</span>
+      <span>{direct ? `Posted directly on DevGTM Jobs by ${company}` : <>Verified live · checked {ago(at)} · from {possessive(company)} careers page</>}</span>
     </p>
   );
 }

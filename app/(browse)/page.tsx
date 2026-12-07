@@ -8,7 +8,9 @@ import { ReoInline } from "@/components/reo-inline";
 import { SearchBox } from "@/components/search-box";
 import { PostedSelect, SortSelect } from "@/components/sort-select";
 import { SaveSearch } from "@/components/save-search";
-import { getFeed, parseFilters } from "@/lib/jobs";
+import { countNewSince, getFeed, getStats, parseFilters } from "@/lib/jobs";
+import { LocalTime } from "@/components/local-time";
+import { createClient } from "@/lib/supabase/server";
 import { filtersToJson, isSavable, suggestName } from "@/lib/saved-searches";
 import { activeCount, CLEARED, href } from "@/lib/url";
 
@@ -28,6 +30,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     );
   }
   const now = Date.now();
+  // Live numbers for the hero line. Any one of them failing just drops that part; the board never fails because of it.
+  const [stats, newWeek, last] = await Promise.all([
+    getStats().catch(() => null),
+    countNewSince(parseFilters({}), new Date(now - 7 * 86_400_000).toISOString()).catch(() => null),
+    createClient().then((s) => s.rpc("last_ingest_at")).then((r) => (typeof r.data === "string" ? r.data : null)).catch(() => null),
+  ]);
 
   let jobIndex = 0;
   const seenCompany = new Set<string>(); // company signals show on a company's first card on the page, not on every row
@@ -37,8 +45,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           GTM jobs at dev-tool and infra companies
         </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Verified live, daily.
+        <p className="mt-1.5 text-sm text-muted-foreground" data-testid="hero-stats">
+          {stats && stats.roles > 0 ? (
+            <>
+              <span className="font-medium tabular-nums text-foreground">{stats.roles.toLocaleString("en-US")}</span> GTM roles · <span className="font-medium tabular-nums text-foreground">{stats.companies.toLocaleString("en-US")}</span> dev-tool companies
+              {newWeek != null && newWeek > 0 && <> · <span className="font-medium tabular-nums text-foreground">{newWeek.toLocaleString("en-US")}</span> new this week</>}
+              {last && <> · refreshed <LocalTime iso={last} className="text-foreground" /></>}
+            </>
+          ) : "Verified live, twice a day."}
         </p>
       </section>
 

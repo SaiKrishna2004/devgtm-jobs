@@ -1,5 +1,6 @@
 "use client";
 
+import { possessive } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
@@ -27,8 +28,9 @@ export function AtsApplyButton({ jobId, url, company }: { jobId: string; url: st
         onClick={() => { setAsked(true); void logApplyClick(jobId); }}
         className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:w-auto md:max-w-sm"
       >
-        <span className="truncate">Apply on {company}&apos;s site</span> <ExternalLink className="size-4 shrink-0" aria-hidden />
+        <span className="truncate">Apply on {possessive(company)} site</span> <ExternalLink className="size-4 shrink-0" aria-hidden />
       </a>
+      <p className="mt-1.5 text-center text-xs text-muted-foreground">Opens {possessive(company)} own careers page in a new tab.</p>
       {show && done === null && (
         <div role="status" className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border bg-background p-3 text-sm shadow-sm">
           <span>Did you apply?</span>

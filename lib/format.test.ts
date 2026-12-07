@@ -85,3 +85,10 @@ test("displayTitle never returns an empty title", async () => {
   const { displayTitle } = await import("./format");
   assert.equal(displayTitle("Remote | Germany"), "Remote | Germany");
 });
+
+import { possessive } from "./format";
+test("possessive: names ending in s take only an apostrophe", () => {
+  assert.equal(possessive("Grafana Labs"), "Grafana Labs'");
+  assert.equal(possessive("Vercel"), "Vercel's");
+  assert.equal(possessive("Cloudflare"), "Cloudflare's");
+});
