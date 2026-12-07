@@ -94,6 +94,8 @@ Rules
 - [x] 31. Seen by Claude chat on the live OG image (7 Dec): the layout and the "€205k–€245k OTE" badge look good, but (a) words have double gaps ("Enterprise  Account"), the font word-spacing quirk; load Geist into next/og to fix it; (b) titles with pipe suffixes ("... | Remote | Netherlands") repeat what the meta line says. Strip trailing " | location/workplace" segments for display (cards, job page, OG), keep the raw title stored.
 - [ ] 32. Pre-review cleanup: remove the TESTJOB / TEST- IGNORE test companies and roles from production (admin action or a one-off SQL, logged in the audit log), and check that no test users are left except the two accounts Sai uses for demos.
 
+- [x] 33. Supabase Security Advisor, 40 function-grant warnings: fixed what is ours in migration 0016 (trigger functions private, poster_owns_domain not for anon, private-by-default for new functions), explained the rest in docs/SECURITY.md. Test 14. NOT YET APPLIED: apply 0016, then push.
+
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match
 - [ ] Phase 7: admin, audit log, sitemap, about, privacy, Security Advisor, ship-check, README

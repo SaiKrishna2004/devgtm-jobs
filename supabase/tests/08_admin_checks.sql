@@ -7,7 +7,6 @@ insert into auth.users(id,email) values ('55555555-5555-5555-5555-555555555555',
 update profiles set role='admin' where id='55555555-5555-5555-5555-555555555555';
 insert into companies(id,slug,name,domain,created_by) values ('dddddddd-0000-0000-0000-000000000001','patco','PatCo','patco.dev','66666666-6666-6666-6666-666666666666');
 grant select, insert, update, delete on all tables in schema public to anon, authenticated;
-grant execute on all functions in schema public to anon, authenticated;
 revoke all on function public.admin_pending_count(), public.admin_review_queue(), public.admin_approve_job(uuid), public.admin_reject_job(uuid, text),
        public.admin_resolve_report(bigint, boolean), public.admin_set_company_opt_out(uuid, boolean), public.admin_audit_log(integer) from public, anon;
 grant execute on function public.admin_pending_count(), public.admin_review_queue(), public.admin_approve_job(uuid), public.admin_reject_job(uuid, text),

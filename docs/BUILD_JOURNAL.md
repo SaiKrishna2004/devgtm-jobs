@@ -267,6 +267,13 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - **Why:** A check that only runs on one laptop is a habit, not a guard.
 - **Fix/Lesson:** Proved it by feeding it a "(bad)" row, a "(bad)" NOTICE and a SQL error: each fails the run. The NOTICE case did NOT fail at first: PGlite delivers notices to the handler passed to exec(), not the constructor. Test the failure path of a test runner, not just the happy path. Check count went 73 -> 127 once notices were counted.
 
+### 7.28 Security Advisor: function grants (FIX_QUEUE 33)
+- **What happened:** The Advisor flagged 40 SECURITY DEFINER functions callable through /rest/v1/rpc by anon or signed-in users. Postgres grants EXECUTE to PUBLIC by default, so every function we wrote was exposed unless a migration revoked it.
+- **Why it matters / how triaged:** Not all of them are wrong. Sorted by purpose: trigger-only functions (revoke, triggers fire without EXECUTE); policy helpers `is_admin` and `company_listed` (must stay: anon evaluates the public jobs_read policy); intended RPCs (stay, they check the caller inside). Leaked-password protection is not applicable: magic links only.
+- **Fix:** Migration 0016 revokes the trigger functions and `poster_owns_domain` for anon, and makes new functions private by default (global PUBLIC default plus schema defaults for anon/authenticated; service_role untouched). Accepted items are written down in docs/SECURITY.md.
+- **Found on the way:** test 08 ran `grant execute on all functions in schema public to anon, authenticated`, which silently undid every revoke for the rest of the run, so tests 09+ ran with more access than production. Removed; nothing depended on it. A mutation check (drop one revoke) now makes test 14 fail.
+- **Lesson:** A test fixture that grants everything hides the permission bugs the tests exist to find. Triage warnings by purpose before fixing: a blanket revoke would have broken the public feed.
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
@@ -289,3 +296,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-g: FIX_QUEUE 30, 25, 31 + Security Advisor. Prompt: "Next task: FIX_QUEUE items 30, 25, 31, plus the Security Advisor check... saved searches (0015, hold the push), leftovers, Geist in next/og, strip location suffix from titles, ROADMAP.md."
 - P6-h: SQL test hardening. Prompt: "Fix SQL test 11's two (bad) lines... assert the row is unchanged... confirm the test fails if you grant update/delete... audit tests 01-13 for the same pattern. Then run Playwright, push."
 - P6-i: SQL runner into repo + CI. Prompt: "commit the SQL test runner into the repo (scripts/test-sql.ts, npm run test:sql) with the fixed behaviour... add it to CI if it can run there without production credentials. Then the Advisor warnings below."
+- P6-j: Advisor warnings. Prompt: pasted Security Advisor output (40 SECURITY DEFINER function warnings + leaked password protection); "Then the Advisor warnings below."

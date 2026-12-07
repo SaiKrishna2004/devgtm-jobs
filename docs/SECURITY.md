@@ -107,3 +107,18 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - The daily job fails loudly (GitHub emails the owner) if more than 30% of boards fail or a run finds 0 live jobs.
 - Supabase Security Advisor run before launch, all warnings fixed or explained.
 - Errors shown to users are generic; details go to server logs only.
+
+## Supabase Advisor triage (7 Dec 2026)
+Security Advisor showed 40 WARNs. Fixed in migration 0016, explained below. Test `14_function_grants_checks.sql` pins the result.
+
+| Warning | Functions | Decision |
+|---|---|---|
+| anon / signed-in can execute SECURITY DEFINER (0028, 0029) | `block_suppressed_signup`, `cap_direct_posts`, `guard_company_update`, `guard_direct_jobs`, `handle_new_user`, `hold_duplicate_direct_post`, `rls_auto_enable` | **Fixed.** Trigger-only: EXECUTE revoked from public, anon, authenticated. Triggers fire without it. |
+| same | `poster_owns_domain` | **Fixed for anon**, kept for signed-in (used by policies and triggers for posters). |
+| same | `is_admin`, `company_listed` | **Accepted.** The `jobs_read` / `companies_read` policies call them while anon reads the public feed; revoking would break the board. `is_admin()` only answers about the caller, `company_listed` only about public data. |
+| same | `confirm_subscription`, `unsubscribe`, `closed_job_stub`, `last_ingest_at` | **Accepted, by design.** Public links/pages. Token-based or return public data only. |
+| signed-in can execute | `admin_*`, `my_applications`, `my_saved_jobs`, `set_application_status` | **Accepted, by design.** They are the signed-in API. Each admin function checks `is_admin()` inside; the others filter on `auth.uid()`. Anon cannot call them. |
+| Leaked password protection disabled | Auth setting | **Not applicable.** Sign-in is by magic link only, no password exists to leak. (The setting is also a Pro-plan feature.) |
+
+New functions are private by default from 0016 (default privileges): a migration must grant EXECUTE on purpose.
+
