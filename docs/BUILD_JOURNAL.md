@@ -279,6 +279,11 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - **Found while writing the README:** /privacy still said "Job alerts: your email and the search you want alerts for", but alerts are not built, and it did not mention saved searches, which are. Fixed the copy. (Same lesson as 7.24: every sentence you cannot honestly write is a bug.) Also: the board shows 1,258 roles but the database has 1,402 live postings, because one role posted in several cities is one card. The README says both, with the reason.
 - **Lesson:** An unused public function is attack surface with no benefit. Close it now and write down where to reopen it. A README is the last audit: each claim in it was checked against the code or a command, and two claims I had drafted too strongly were corrected (suppression list, test counts).
 
+### 7.30 README claims re-checked against the code
+- **What happened:** Re-read every README claim against code or a command. Wrong or unprovable: "private notes" (no notes UI exists); a Reo banner "on the tracker" (only header, feed and About have one); "apply-click verifies Turnstile" (it is rate limited only); 81 Playwright tests (it is 83); "Playwright against a local build" (it uses `next dev`); "fails loudly on errors" (precise rule: more than 30% of boards fail, or zero jobs); the near-duplicate count from the audit (7) did not match what the feed merges (5).
+- **The 1,402 vs 1,258 gap, measured:** 1,402 live rows; 1,263 distinct dedupe keys (company + normalized title + workplace), so 139 rows are the same role listed in several places; 1,258 after near-duplicate collapse (same company, title and city, different workplace), so 5 more. 139 + 5 = 144, and the feed total is 1,258. My earlier one-line explanation was right in kind but unmeasured.
+- **Lesson:** I wrote the first README from the spec, and the spec described things the build had dropped. A README is the last audit: check each claim against the code, not against the plan.
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
@@ -303,3 +308,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-i: SQL runner into repo + CI. Prompt: "commit the SQL test runner into the repo (scripts/test-sql.ts, npm run test:sql) with the fixed behaviour... add it to CI if it can run there without production credentials. Then the Advisor warnings below."
 - P6-j: Advisor warnings. Prompt: pasted Security Advisor output (40 SECURITY DEFINER function warnings + leaked password protection); "Then the Advisor warnings below."
 - P6-k: 0017 + Advisor list + reviewer README. Prompt: "Advisor re-check after 0016: 24 warnings left... Migration 0017: revoke EXECUTE on both... update test 14 and SECURITY.md... Then write README.md for reviewers... Commit with the 0017 push. Hold the push until I apply it."
+- P6-l: README fixes. Prompt: "Before pushing, fix three README claims: remove private notes; verify the 1,402 vs 1,258 gap with a real diff; migration command is npx supabase db push --linked. Re-read every claim in README.md against the code and remove anything not true today. Then push."

@@ -104,7 +104,7 @@ Rules
   - Apply form prefills name, email and default resume.
   - Privacy page updated to match.
 
-- [x] 34. Migration 0017 (revoke the unused confirm_subscription / unsubscribe RPCs), SECURITY.md lists the 20 remaining Advisor warnings, README for reviewers. Also fixed in the same pass: /privacy still described email alerts (not built) and did not mention saved searches (built). NOT YET APPLIED: apply 0017, then push.
+- [x] 35. Migration 0017 (revoke the unused confirm_subscription / unsubscribe RPCs), SECURITY.md lists the 20 remaining Advisor warnings, README for reviewers. Also fixed in the same pass: /privacy still described email alerts (not built) and did not mention saved searches (built). NOT YET APPLIED: apply 0017, then push.
 
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match

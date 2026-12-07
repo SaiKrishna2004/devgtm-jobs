@@ -6,7 +6,7 @@ A job board for sales, solutions, DevRel, marketing, RevOps, customer success an
 
 ![The feed](docs/screenshots/feed.png)
 
-Right now: 45 verified companies, 1,402 live postings (shown as 1,258 roles, because one role posted in several cities is one card), 700 of them with a salary.
+Right now: 45 verified companies and 1,402 live postings, 700 of them with a salary. The board shows 1,258 roles. The gap is checked: 139 postings are the same role (same company, title and workplace) listed in several places, and 5 more are near-duplicates (same company, title and city, different workplace). 1,402 − 139 − 5 = 1,258.
 
 ---
 
@@ -14,16 +14,16 @@ Right now: 45 verified companies, 1,402 live postings (shown as 1,258 roles, bec
 
 | The brief asked for | What is built |
 |---|---|
-| Claude Code, GitHub, Vercel, Supabase, free tiers | All of them, free tiers only. See [Stack](#5-stack-and-how-it-was-built). |
+| Claude Code, GitHub, Vercel, Supabase, free tiers | All of them, free tiers only. See [Stack](#4-stack-and-how-it-was-built). |
 | Daily cron that finds new dev-tool GTM jobs | GitHub Actions runs `scripts/ingest.ts` every day at 03:17 UTC. A "Run workflow" button runs it on demand. |
 | Title, company, logo, location, salary, description, apply link | All seven on every job. No salary posted means "Not disclosed". We never guess. |
 | Only real, live postings from genuine dev-tool companies, and how it is checked | Five accuracy layers. See [section 2](#2-how-jobs-are-sourced-and-kept-accurate). |
 | Simple frontend with design taste | URL-driven filters (country, role, level, pay, workplace and more), sort bar, mobile layout, light and dark theme. |
 | Companies sign up and post a job | Magic-link sign-in. A company email address publishes instantly. Any other email goes to a review queue. Admin console to approve or reject. |
 | Job seekers browse and apply | Browse, search and filter with no account. Apply on the company's own form. Direct posts have an in-app form with a PDF resume. |
-| Reo logo and placeholder banner | Reo mark in the header, the brief's banner copy in the header, inline in the feed, and on the tracker. All links carry UTM tags. |
+| Reo logo and placeholder banner | Reo mark in the header, the brief's banner copy in the header and inline in the feed, and a link on the About page. All links carry UTM tags. |
 | Nice to have: email capture and new-job alerts | **Replaced by saved searches** (no email): save a search, see "N new since you last looked". Email alerts are designed in [docs/ROADMAP.md](docs/ROADMAP.md), not built. |
-| Nice to have: saved jobs and tracking | Save a job, then move it through stages with private notes, under My applications. |
+| Nice to have: saved jobs and tracking | Save a job, or track one you applied to elsewhere, and move it through stages under My applications. |
 
 Not built on purpose (reasons in [docs/SPEC.md](docs/SPEC.md) section 6): AI scoring, scraping aggregators, passwords, paid listings, talent profiles. Resume quick match is on the roadmap.
 
@@ -44,26 +44,26 @@ Full detail: [docs/SOURCING.md](docs/SOURCING.md). The short version is five lay
 - Native currency is shown exactly. Only the small "≈ $174k" conversion is approximate, from daily FX rates.
 - Today: 120 jobs show base pay, 195 show OTE, 385 show a figure with no label.
 
-**The audit report.** `npm run audit:data` reads the live data and lists what looks wrong: salary outliers (50 flagged), jobs with no usable location (6), near-duplicate groups (7), low-confidence titles (116). Country is known for 1,364 of 1,402 jobs. Every fix so far started from this report.
+**The audit report.** `npm run audit:data` reads the live data and lists what looks wrong: salary outliers (50 flagged), jobs with no usable location (6), and low-confidence titles (116). Country is known for 1,364 of 1,402 jobs. Most of the data fixes started from this report.
 
-**Schedule and watchdog.** The ingest runs daily at 03:17 UTC and fails loudly on errors. A second daily check on Vercel (05:47 UTC) looks at when the last run finished. If it is older than 20 hours, it starts the GitHub workflow itself. The site shows "last refreshed" from the database.
+**Schedule and watchdog.** The ingest runs daily at 03:17 UTC. It fails the run (and GitHub emails the owner) if more than 30% of boards fail or it finds no jobs at all. A second daily check on Vercel (05:47 UTC) looks at when the last run finished. If it is older than 20 hours, it starts the GitHub workflow itself. The site shows "last refreshed" from the database.
 
 ## 3. Security
 
 Full design: [docs/SECURITY.md](docs/SECURITY.md).
 
-- **Row Level Security is on for every table.** The public key can only read. Anonymous writes (apply, report, apply-click) go through Server Actions that verify Cloudflare Turnstile, validate with zod, check a rate limit on a salted hash of the IP, and only then write with a server-only service key. That key is never in client code, and CI fails the build if it appears there.
+- **Row Level Security is on for every table.** The public key can only read. Anonymous writes go through Server Actions that validate with zod, check a rate limit on a salted hash of the IP, and only then write with a server-only service key. Applying, reporting a job, posting and signing in also verify Cloudflare Turnstile. Apply clicks are rate limited only. That key is never in client code, and CI fails the build if it appears there.
 - **The database enforces the rules, not the UI.** Triggers cap and review direct posts, hold duplicates, guard status changes and stop forged fields. Applicant stages move only through one checked function. Saved searches are limited to 20 per user.
 - **Function grants.** Postgres lets everyone run a function by default. Trigger-only functions are private, unused API functions are closed, and new functions are private until a migration grants them. The Supabase Security Advisor's remaining 20 warnings are each explained in [docs/SECURITY.md](docs/SECURITY.md).
 - **HTML and links.** All job HTML is sanitized with an allowlist at ingest. The server never fetches a user-supplied URL. Errors shown to users are generic.
-- **Tests.** 14 SQL test files (137 checks) run on every push in CI, on an in-memory Postgres, with no credentials: `npm run test:sql`. Beside them: 250 unit tests and 81 Playwright tests (13 of them write to the database and run only with an opt-in flag).
+- **Tests.** 14 SQL test files (137 checks) run on every push in CI, on an in-memory Postgres, with no credentials: `npm run test:sql`. Beside them: 250 unit tests and 83 Playwright tests (13 of them write to the real database and run only with `npm run test:e2e:write`).
 - **We tested the tests.** An early SQL test passed because a blocked UPDATE that matches zero rows raises no error. Now every such check also asserts the data is unchanged afterwards. To prove the tests can fail, we temporarily opened a hole (a grant plus a permissive policy, a dropped revoke) and watched them go red. The runner fails on any "(bad)" line, in notices and in result rows. This found two real problems: a test fixture that granted every function to every role, and a runner that never printed result rows. Both are written up in [docs/BUILD_JOURNAL.md](docs/BUILD_JOURNAL.md).
 
 ## 4. Stack and how it was built
 
 Next.js (App Router, TypeScript, Server Components and Actions), Tailwind, shadcn/ui, Geist, Supabase (Postgres, magic-link Auth, Storage), Vercel Hobby, GitHub Actions. Jobs come from public ATS JSON APIs only. No paid services. Why each choice, and what was rejected: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-**Built with Claude Code.** Every phase, bug, decision and prompt is in [docs/BUILD_JOURNAL.md](docs/BUILD_JOURNAL.md). The rules Claude worked under (stack, hard rules, security, "never invent jobs") are in [CLAUDE.md](CLAUDE.md), with slash commands and reviewer subagents in `.claude/`. Changes were reviewed by a security subagent and a design subagent before commit.
+**Built with Claude Code.** Every phase, bug, decision and prompt is in [docs/BUILD_JOURNAL.md](docs/BUILD_JOURNAL.md). The rules Claude worked under (stack, hard rules, security, "never invent jobs") are in [CLAUDE.md](CLAUDE.md), with slash commands and reviewer subagents in `.claude/`. Most changes were reviewed by a security subagent and a design subagent before commit.
 
 ## 5. Run it locally
 
@@ -95,10 +95,10 @@ Environment variables (names only, never commit values):
 | `npm run audit:data` | The data audit report |
 | `npm test` | Unit tests |
 | `npm run test:sql` | All SQL tests, no database needed |
-| `npm run test:e2e` | Playwright against a local build |
+| `npm run test:e2e` | Playwright against a local dev server (write tests skipped) |
 | `npm run build` | Production build |
 
-**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0017). Write it, run `npm run test:sql`, apply it with `supabase db push`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
+**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0017). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
 
 ## 6. With two more weeks
 
