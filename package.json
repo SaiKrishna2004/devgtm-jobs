@@ -15,6 +15,7 @@
     "test:e2e:write": "E2E_ALLOW_WRITES=1 playwright test",
     "test:sql": "tsx scripts/test-sql.ts",
     "measure": "tsx scripts/measure-scale.ts",
+    "feed:profile": "tsx --env-file=.env.local scripts/feed-profile.ts",
     "feed:equiv": "tsx --env-file=.env.local scripts/feed-equivalence.ts"
   },
   "dependencies": {

@@ -880,6 +880,7 @@ export type Database = {
       }
       company_listed: { Args: { p_company: string }; Returns: boolean }
       confirm_subscription: { Args: { p_token: string }; Returns: boolean }
+      refresh_pay_usd: { Args: Record<PropertyKey, never>; Returns: number }
       feed: { Args: { p: Json }; Returns: Json }
       feed_card: { Args: { locs: string[]; rep: string }; Returns: Json }
       feed_count: {

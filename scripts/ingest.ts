@@ -4,6 +4,7 @@
  * A failed board fetch closes nothing.
  */
 import { collapseNearDuplicates } from "../lib/near-duplicates";
+import { warmPaths } from "../lib/warm-urls";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -50,6 +51,20 @@ const dedupeKey = (companyId: string, title: string, workplace: string) =>
 const FETCHERS = { ashby: fetchAshby, greenhouse: fetchGreenhouse, lever: fetchLever } as const;
 const REJECTED_LOG = process.env.REJECTED_LOG; // optional: dump every rejected title for auditing
 
+/** Visit the top feed pages so the first real visitor finds them cached (a cold page costs one database call, about 0.3 to 1 s). Never fails the run. */
+async function warmSite(site: string) {
+  try {
+    const { data } = await supabase.rpc("feed", { p: { page: 1, page_size: 1, cap: 1 } });
+    const countries = ((data as { facets?: { country?: Record<string, number> } } | null)?.facets?.country) ?? {};
+    const paths = warmPaths(countries);
+    const t = Date.now();
+    let ok = 0;
+    for (let i = 0; i < paths.length; i += 4)
+      await Promise.all(paths.slice(i, i + 4).map(async (p) => { try { const r = await fetch(`${site}${p}`, { signal: AbortSignal.timeout(20_000) }); await r.arrayBuffer(); if (r.ok) ok++; } catch { /* a missed warm-up costs one cold page, nothing else */ } }));
+    console.log(`Warmed ${ok}/${paths.length} feed pages in ${((Date.now() - t) / 1000).toFixed(1)} s`);
+  } catch { console.warn("WARN: cache warm-up failed (pages warm on first visit)"); }
+}
+
 /** Tell the site its cached feed is stale. Never fails the run: the cache expires on its own within an hour. */
 async function refreshSite() {
   const site = process.env.SITE_URL?.replace(/\/+$/, "");
@@ -60,7 +75,7 @@ async function refreshSite() {
   }
   try {
     const res = await fetch(`${site}/api/revalidate`, { method: "POST", headers: { "x-revalidate-secret": secret }, signal: AbortSignal.timeout(10_000) });
-    if (res.ok) console.log("Site cache refreshed");
+    if (res.ok) { console.log("Site cache refreshed"); await warmSite(site); }
     else console.warn(`WARN: cache refresh returned HTTP ${res.status} (feed updates within 1 h)`);
   } catch {
     console.warn("WARN: cache refresh failed (feed updates within 1 h)");
@@ -344,6 +359,15 @@ async function main() {
     console.log(`Cards: ${changes.length} job(s) changed card group`);
   } catch (e) {
     errors.push({ company: "-", error: `card_key: ${e instanceof Error ? e.message : "failed"}` });
+  }
+
+  // Exchange rates move daily and jobs do not (migration 0022 stores pay_usd), so bring every job's yearly USD pay up to date.
+  try {
+    const { data, error } = await supabase.rpc("refresh_pay_usd");
+    if (error) throw new Error(error.message);
+    console.log(`Pay in USD: ${data ?? 0} job(s) updated for today's rates`);
+  } catch (e) {
+    errors.push({ company: "-", error: `refresh_pay_usd: ${e instanceof Error ? e.message : "failed"}` });
   }
 
   if (REJECTED_LOG) writeFileSync(REJECTED_LOG, rejected.map((r) => `${r.company}\t${r.title}\t${r.url ?? ""}`).join("\n"));
