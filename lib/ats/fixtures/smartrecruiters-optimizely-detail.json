@@ -1,0 +1,201 @@
+{
+ "id": "744000165735799",
+ "name": "Value & Adoption Advisor",
+ "uuid": "9f26ea6d-f319-4c60-912e-6b30696a8283",
+ "jobId": "4ab90c6c-b98b-4bfa-9b85-fe42b7f06fdb",
+ "jobAdId": "ef9f1ea6-7516-4f1c-a389-43df8c073dab",
+ "defaultJobAd": true,
+ "refNumber": "REF74C",
+ "company": {
+  "name": "Optimizely",
+  "identifier": "Optimizely"
+ },
+ "location": {
+  "city": "New York",
+  "region": "NY",
+  "country": "us",
+  "remote": false,
+  "hybrid": true,
+  "latitude": "40.7127753",
+  "longitude": "-74.0059728",
+  "fullLocation": "New York, NY, United States"
+ },
+ "customField": [
+  {
+   "fieldId": "6aeb5395e373231293ee82da",
+   "fieldLabel": "Department.",
+   "valueId": "5308711",
+   "valueLabel": "Customer Advocacy"
+  },
+  {
+   "fieldId": "6aeb57152f9b47287b99fa13",
+   "fieldLabel": "Pay Grade",
+   "valueId": "694",
+   "valueLabel": "E-3_VA"
+  },
+  {
+   "fieldId": "6aeb570a22fc935e6dd194a9",
+   "fieldLabel": "Employment Type",
+   "valueId": "38218",
+   "valueLabel": "Salaried Exempt"
+  },
+  {
+   "fieldId": "6aeb5398c0ebc33f74ac3ba4",
+   "fieldLabel": "Business Unit",
+   "valueId": "448568",
+   "valueLabel": "Customer Success"
+  },
+  {
+   "fieldId": "6aeb539a648e56821894b37d",
+   "fieldLabel": "Legal Entity",
+   "valueId": "663011",
+   "valueLabel": "Optimizely North America Inc"
+  },
+  {
+   "fieldId": "6aeb5391e9f790a1366c74e5",
+   "fieldLabel": "Cost Center",
+   "valueId": "2720996",
+   "valueLabel": "CS Value & Adoption"
+  },
+  {
+   "fieldId": "6a326250cd709f7eaf6faf36",
+   "fieldLabel": "Brands",
+   "valueId": "default",
+   "valueLabel": "Optimizely"
+  },
+  {
+   "fieldId": "6aeb5397e373231293ee82db",
+   "fieldLabel": "Division",
+   "valueId": "5308678",
+   "valueLabel": "Customer Advocacy"
+  },
+  {
+   "fieldId": "6aeb538c0ffbb880c645fb67",
+   "fieldLabel": "Job Code",
+   "valueId": "5334064",
+   "valueLabel": "Value & Adoption Advisor"
+  },
+  {
+   "fieldId": "6aec673a58c09ec7a42955f6",
+   "fieldLabel": "Job Title",
+   "valueLabel": "Value & Adoption Advisor"
+  },
+  {
+   "fieldId": "6aeb538f4213adee6d732111",
+   "fieldLabel": "Job Function",
+   "valueId": "663383",
+   "valueLabel": "Customer Success Management"
+  },
+  {
+   "fieldId": "6aeb570b648e56821894b37e",
+   "fieldLabel": "Job Level",
+   "valueId": "29695",
+   "valueLabel": "IC3"
+  },
+  {
+   "fieldId": "COUNTRY",
+   "fieldLabel": "Country/Region",
+   "valueId": "us",
+   "valueLabel": "United States"
+  },
+  {
+   "fieldId": "6aeb60b93d041ff0e1296bc8",
+   "fieldLabel": "Pay Range.",
+   "valueId": "3858",
+   "valueLabel": "United States-E-3_VA_1011"
+  },
+  {
+   "fieldId": "6aeb5709d30676b39e46f341",
+   "fieldLabel": "Travel Requirements",
+   "valueId": "26065",
+   "valueLabel": "10 - 30%"
+  },
+  {
+   "fieldId": "6aeb570d98b89ff3e21ab381",
+   "fieldLabel": "Regular/Temporary",
+   "valueId": "37557",
+   "valueLabel": "Regular"
+  },
+  {
+   "fieldId": "6aeb53926b48412dbef229f1",
+   "fieldLabel": "Location",
+   "valueId": "596",
+   "valueLabel": "US - New York, NY Office"
+  },
+  {
+   "fieldId": "6aeb60b8cbd08536607fd0f3",
+   "fieldLabel": "Pay Grade.",
+   "valueId": "694",
+   "valueLabel": "E-3_VA"
+  },
+  {
+   "fieldId": "6aeb570be373231293ee82dd",
+   "fieldLabel": "Headcount Type",
+   "valueId": "39238",
+   "valueLabel": "Replacement"
+  },
+  {
+   "fieldId": "6aeb538d7b272c4191618ec0",
+   "fieldLabel": "Job Sub Function",
+   "valueId": "5334063",
+   "valueLabel": "Value & Adoption"
+  },
+  {
+   "fieldId": "6aeb57146b48412dbef229f2",
+   "fieldLabel": "Pay Range",
+   "valueId": "3858",
+   "valueLabel": "United States-E-3_VA_1011"
+  }
+ ],
+ "releasedDate": "2026-12-07T12:04:17.830Z",
+ "creator": {
+  "name": "",
+  "avatarUrl": ""
+ },
+ "postingUrl": "https://jobs.smartrecruiters.com/Optimizely/744000165735799-value-adoption-advisor",
+ "applyUrl": "https://jobs.smartrecruiters.com/Optimizely/744000165735799-value-adoption-advisor?oga=true",
+ "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/Optimizely/publication/9f26ea6d-f319-4c60-912e-6b30696a8283?dcr_ci=Optimizely",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p>We're not here to add to the noise. We're here to cut through it- with AI that actually works for marketers.<br>\n<br>\nFrom AI-powered content creation to world-class CMS and the industry's most trusted experimentation platform, Optimizely is the tool modern marketers actually want to use. AI-Ready. Set. Go.<br>\n<br>\n10,000+ brands including H&amp;M, PayPal, and Zoom already get it. So do Gartner, Forrester, and IDC, who consistently recognize us as leaders in MarTech.<br>\n<br>\nBut here's the thing about building great products: it takes great people. Our 1,600+ Optimizers across 12 global offices are curious, collaborative, and refreshingly human. We don't do corporate speak. We do real conversations, big ideas, and genuinely care for the work we make together.<br>\n<br>\nIf you want to be part of a team that's shaping the future of marketing technology \u2014 and actually enjoys doing it \u2014 you're in the right place.<br>\n<br>\nFind us on Instagram: @optimizely</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<p>As the Optimizely AI (Mark) &amp; AI-focused Adoption Advisor, you will help customers operationalize AI across their digital workflows and ways of working. This role is ideal for someone who is not only customer-focused and consultative, but also deeply curious and hands-on with AI technologies, workflows, and emerging use cases. You will act as both a trusted advisor to customers and an internal advocate for AI-forward adoption strategies across the business.&#xa0;</p><p>You will leverage your experience in consultative customer service/sales, solution optimization, and strong project management to help customers identify and implement AI-driven workflows that increase the value they realize from their Optimizely DXP solutions. You will become a subject matter expert in Opal\u2019s AI capabilities and its connection to Experimentation, CMS, CMP, ODP, and the broader Optimizely ecosystem.&#xa0;</p><p><strong>Job Responsibilities&#xa0;</strong></p><ul><li><p>Build on previous product experience, cross-functional partnerships, and internal learning to become a subject matter expert in Mark and core AI use cases across Optimizely\u2019s products. This includes understanding Mark AI workflows, credit consumption model, and common cross-product usage patterns.&#xa0;&#xa0;</p></li></ul><ul><li><p>Deliver white glove customer experiences by consulting directly with high-risk or low-adoption accounts to assess their Mark usage, identify blockers, evaluate AI workflow maturity, and provide actionable guidance.&#xa0;&#xa0;</p></li></ul><ul><li><p>Provide strategic guidance to support the adoption of Mark and product-embedded AI features, driving full value realization and helping customers implement scalable, efficient processes powered by AI.&#xa0;&#xa0;</p></li></ul><ul><li><p>Support a unified customer experience by collaborating with Product, Customer Success, Onboarding/Education, and Professional Services to drive outcome-focused value through Opal\u2019s capabilities and integration across the Optimizely suite.&#xa0;&#xa0;</p></li></ul><ul><li><p>Manage all aspects of Mark adoption including scorecard analysis, maturity assessments, industry benchmarking, identification of AI-driven opportunities, and recommendations for future product functionality or workflow optimization.&#xa0;&#xa0;</p></li></ul><ul><li><p>Maintain and provide comprehensive reporting on key business impacts including Mark adoption trends, credit usage patterns, churn reduction, and overall customer value outcomes tied to AI workflows.&#xa0;&#xa0;</p></li></ul><ul><li><p>Help drive a continuous improvement environment by identifying opportunities to simplify and streamline Mark-related processes, playbooks, and cross-functional recommendations.&#xa0;&#xa0;</p></li></ul><ul><li><p>Help champion and scale AI-forward ways of working internally and externally by identifying emerging AI use cases, sharing best practices, and helping customers and teams adopt AI-driven workflows.&#xa0;&#xa0;</p></li></ul><ul><li><p>Partner cross-functionally to help shape scalable AI adoption motions, enablement approaches, and customer-facing best practices related to AI-assisted workflows.&#xa0;&#xa0;</p></li></ul><ul><li><p>Translate practical AI usage into scalable customer adoption strategies that improve productivity, decision-making, experimentation velocity, or operational efficiency.&#xa0;</p></li></ul>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<p>Knowledge and Experience&#xa0;</p><ul><li><p>2+ years of experience in customer consultation, product adoption, professional services, marketing technology, data-driven optimization, or AI/automation workflows.&#xa0;&#xa0;</p></li></ul><ul><li><p>Strong collaboration and communication skills at all levels of an organization, including end users, vendors, management, and executives.&#xa0;&#xa0;</p></li></ul><ul><li><p>Able to successfully manage and execute on AI-driven customer projects end-to-end in a fast-paced, dynamic environment.&#xa0;&#xa0;</p></li></ul><ul><li><p>Demonstrated hands-on use of AI tools such as ChatGPT, Claude, Copilot, or agent-based workflows is strongly preferred. Candidates should be able to speak concretely about how they have applied AI to improve workflows, productivity, automation, customer engagement, or operational outcomes.&#xa0;&#xa0;</p></li></ul><ul><li><p>Able to translate business problems into AI workflows or automation recommendations that improve productivity, insights, or decision-making.&#xa0;&#xa0;</p></li></ul><ul><li><p>Comfortable independently experimenting with emerging AI tools and workflows, with a strong curiosity for how AI can reshape customer experiences, internal operations, and digital ways of working.&#xa0;&#xa0;</p></li></ul><ul><li><p>Comfortable working with structured and unstructured data and evaluating customer readiness, use cases, and adoption signals across multiple products.&#xa0;&#xa0;</p></li></ul><ul><li><p>Work efficiently in a dynamic setting engaging with numerous customers and supporting them through AI onboarding, enablement, and value realization.&#xa0;&#xa0;</p></li></ul><ul><li><p>Experience working with global customers preferred.&#xa0;</p></li></ul><p>&#xa0;</p><p>Education&#xa0;</p><p>Bachelor's Degree or equivalent work experience&#xa0;</p>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": "<p>All your information will be kept confidential according to EEO guidelines.</p><div sr-tagline=\"\"></div><p><em>Optimizely is committed to a diverse and inclusive workplace. Optimizely is an equal opportunity employer and does not discriminate on the basis of race, national origin, gender, gender identity, sexual orientation, protected veteran status, disability, age, or other legally protected status.</em></p>"
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "it_and_services",
+  "label": "Information Technology And Services"
+ },
+ "function": {
+  "id": "consulting",
+  "label": "Consulting"
+ },
+ "experienceLevel": {
+  "id": "mid_senior_level",
+  "label": "Mid-Senior Level"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}

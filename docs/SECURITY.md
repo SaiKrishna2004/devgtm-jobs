@@ -27,6 +27,8 @@ Free tiers only: Supabase, Vercel, GitHub, Cloudflare Turnstile.
 ## 4. Untrusted content
 - ATS job HTML is sanitized on ingest (allowlist: p, ul, ol, li, strong, em, a, h2-h4, br; links get
   `rel="nofollow noopener noreferrer"`). Employer descriptions are plain text with a tiny formatting subset, escaped on render.
+- The ingest only talks to fixed ATS hosts (`lib/ats/http.ts`): Ashby, Greenhouse, Lever, SmartRecruiters, Workable's documented endpoint, and `{name}.recruitee.com` (one label, letters, digits and hyphens). It follows at most one redirect, and only to another allowed host over https. Tests prove lookalike hosts, `http://`, extra subdomain labels and the cloud metadata address are refused before any request. Board names read from our own company list are pattern-checked before they go into a URL.
+- `jobs.pay_usd` and `jobs.card_key` are derived values on a table a poster can update: a trigger recomputes pay and refuses a client-supplied card key (SQL test 18).
 - Apply URLs must be https and on the ATS or company domain. Logos come only from the company domain, not from user input.
 - Ingest only calls fixed ATS hostnames with timeouts and a response size cap. No user input is ever fetched by the server (no SSRF).
 

@@ -1,0 +1,202 @@
+{
+ "offers": [
+  {
+   "location": "Helmond, Noord-Brabant, Nederland",
+   "careers_url": "https://werkenbij.prismanet.nl/o/begeleider-gehandicaptenzorg-stiphoudt-leefhuis-regio-helmond",
+   "position": 903,
+   "cover_image": null,
+   "translations": {},
+   "postal_code": "5708 EW",
+   "city": "Helmond",
+   "company_name": "Prisma",
+   "salary": {
+    "max": "3708",
+    "min": "2649",
+    "period": "month",
+    "currency": "EUR"
+   },
+   "sharing_image": null,
+   "sharing_description": "Midden in het gezellige centrum van Stiphout (gemeente Helmond, regio Eindhoven) staat sinds januari 2023 Stiphoudt Leefhuis: een bruisende, warme woonplek waar 18 bewoners met een verstandelijke bepe",
+   "state_code": "NB",
+   "options_photo": "off",
+   "department": "Begeleider Wonen",
+   "locations_question_required": true,
+   "requirements": null,
+   "locations_question": "Welke werklocatie heeft je voorkeur?",
+   "on_site": true,
+   "highlight": null,
+   "options_cover_letter": "off",
+   "sharing_title": "Begeleider gehandicaptenzorg in Stiphout, regio Helmond | Ouderinitiatief | 24 tot 28 uur",
+   "category_code": "healthcare",
+   "careers_apply_url": "https://werkenbij.prismanet.nl/o/begeleider-gehandicaptenzorg-stiphoudt-leefhuis-regio-helmond/c/new",
+   "updated_at": "2026-12-01 11:24:25 UTC",
+   "state_name": "Noord-Brabant",
+   "country": "Nederland",
+   "options_cv": "off",
+   "published_at": "2026-12-01 11:24:25 UTC",
+   "locations_question_type": "multiple_choice",
+   "experience_code": "mid_level",
+   "location_question_visible": false,
+   "hybrid": false,
+   "options_phone": "required",
+   "description": "<p><span style=\"color:#595959\">Midden in het gezellige centrum van Stiphout (gemeente Helmond, regio Eindhoven) staat sinds januari 2023 Stiphoudt Leefhuis: een bruisende, warme woonplek waar 18 bewoners met een verstandelijke beperking hun eigen thuis hebben gevonden. Verdeeld over drie woonetages ",
+   "education_code": "vocational",
+   "options_title": "off",
+   "remote": false,
+   "tags": [
+    "EVB",
+    "LVB",
+    "MVB"
+   ],
+   "country_code": "NL",
+   "options_salutation": "off",
+   "employment_type_code": "parttime_fixed_term",
+   "guid": "rpmnw",
+   "dynamic_fields": [
+    {
+     "name": "Campagne",
+     "value": "Geen",
+     "translations": {
+      "nl": {
+       "name": "Campagne",
+       "value": "Geen"
+      }
+     }
+    }
+   ],
+   "id": 2846325,
+   "min_hours": 22,
+   "max_hours": 28,
+   "open_questions": [],
+   "mailbox_email": "job.rpmnw@prisma.recruitee.com",
+   "created_at": "2026-11-30 13:35:25 UTC",
+   "min_hours_per_week": "22",
+   "max_hours_per_week": "28",
+   "status": "published",
+   "slug": "begeleider-gehandicaptenzorg-stiphoudt-leefhuis-regio-helmond",
+   "close_at": null,
+   "title": "Begeleider ouderinitiatief",
+   "locations": [
+    {
+     "id": 178342,
+     "name": "Stiphoudt Leefhuis ",
+     "state": "Noord-Brabant",
+     "country": "Nederland",
+     "city": "Helmond",
+     "translations": {
+      "nl": {
+       "name": "Stiphoudt Leefhuis ",
+       "city": "Helmond",
+       "postal_code": "5708 EW",
+       "street": "Van der Weidenstraat 9",
+       "note": null
+      }
+     },
+     "country_code": "NL",
+     "state_code": "NB",
+     "postal_code": "5708 EW",
+     "street": "Van der Weidenstraat 9",
+     "note": null
+    }
+   ]
+  },
+  {
+   "location": "Druten, Gelderland, Nederland",
+   "careers_url": "https://werkenbij.prismanet.nl/o/flexibele-begeleider-3",
+   "position": 901,
+   "cover_image": null,
+   "translations": {},
+   "postal_code": "6651 TX",
+   "city": "Druten",
+   "company_name": "Prisma",
+   "salary": {
+    "max": "3708",
+    "min": "2649",
+    "period": "month",
+    "currency": "EUR"
+   },
+   "sharing_image": null,
+   "sharing_description": "Ben jij die fijne collega met een hart voor de zorg en die graag een bijdrage levert aan ouderinitiatief de Kroost? Wij zijn op zoek naar een enthousiaste begeleider met flexibele uren die ons team in",
+   "state_code": "GE",
+   "options_photo": "off",
+   "department": "Flexmedewerker",
+   "locations_question_required": true,
+   "requirements": null,
+   "locations_question": "Welke werklocatie heeft je voorkeur?",
+   "on_site": true,
+   "highlight": null,
+   "options_cover_letter": "off",
+   "sharing_title": "Flexibele begeleider",
+   "category_code": "healthcare",
+   "careers_apply_url": "https://werkenbij.prismanet.nl/o/flexibele-begeleider-3/c/new",
+   "updated_at": "2026-11-27 14:38:52 UTC",
+   "state_name": "Gelderland",
+   "country": "Nederland",
+   "options_cv": "off",
+   "published_at": "2026-11-27 14:38:52 UTC",
+   "locations_question_type": "multiple_choice",
+   "experience_code": "experienced",
+   "location_question_visible": false,
+   "hybrid": false,
+   "options_phone": "required",
+   "description": "<p><strong><span style=\"color:#595959\">Ben jij die fijne collega met een hart voor de zorg en die graag een bijdrage levert aan ouderinitiatief de Kroost? Wij zijn op zoek naar een enthousiaste begeleider met flexibele uren die ons team in Druten komt ondersteunen in vakanties of bij ziekte.&nbsp;</",
+   "education_code": "vocational",
+   "options_title": "off",
+   "remote": false,
+   "tags": [
+    "LVB"
+   ],
+   "country_code": "NL",
+   "options_salutation": "off",
+   "employment_type_code": "parttime_fixed_term",
+   "guid": "f6mgm",
+   "dynamic_fields": [
+    {
+     "name": "Campagne",
+     "value": "Vonq_flex",
+     "translations": {
+      "nl": {
+       "name": "Campagne",
+       "value": "Vonq_flex"
+      }
+     }
+    }
+   ],
+   "id": 2844410,
+   "min_hours": 0,
+   "max_hours": 0,
+   "open_questions": [],
+   "mailbox_email": "job.f6mgm@prisma.recruitee.com",
+   "created_at": "2026-11-27 14:32:33 UTC",
+   "min_hours_per_week": "0",
+   "max_hours_per_week": "0",
+   "status": "published",
+   "slug": "flexibele-begeleider-3",
+   "close_at": null,
+   "title": "Flexibele begeleider",
+   "locations": [
+    {
+     "id": 178343,
+     "name": "De Kroost",
+     "state": "Gelderland",
+     "country": "Nederland",
+     "city": "Druten",
+     "translations": {
+      "nl": {
+       "name": "De Kroost",
+       "city": "Druten",
+       "postal_code": "6651 TX",
+       "street": "Bambistraat 5",
+       "note": null
+      }
+     },
+     "country_code": "NL",
+     "state_code": "GE",
+     "postal_code": "6651 TX",
+     "street": "Bambistraat 5",
+     "note": null
+    }
+   ]
+  }
+ ]
+}

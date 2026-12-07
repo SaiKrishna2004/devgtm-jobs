@@ -24,7 +24,7 @@ if (!url || !key) {
 type Verified = {
   name: string; slug: string; domain: string; website: string; category: string;
   github_org: string | null; docs_url: string | null; one_liner: string;
-  ats: "ashby" | "greenhouse" | "lever"; ats_slug: string;
+  ats: "ashby" | "greenhouse" | "lever" | "smartrecruiters" | "recruitee"; ats_slug: string;
   github_stars: number | null; checks_passed: number; verified_at: string;
 };
 

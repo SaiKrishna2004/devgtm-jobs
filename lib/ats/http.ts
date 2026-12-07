@@ -1,5 +1,13 @@
 /** Fixed hostnames, timeout and size cap: ingest never fetches a user-supplied URL (docs/SECURITY.md §4). */
-export const ALLOWED_HOSTS: ReadonlySet<string> = new Set(["api.ashbyhq.com", "boards-api.greenhouse.io", "api.lever.co"]);
+export const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
+  "api.ashbyhq.com", "boards-api.greenhouse.io", "api.lever.co",
+  "api.smartrecruiters.com",   // SmartRecruiters Posting API (documented, public)
+  "www.workable.com",          // Workable's documented public account endpoint; it redirects once to the host below
+  "apply.workable.com",
+]);
+/** Recruitee serves each company from its own subdomain, so that one ATS is allowed by pattern: one label of letters, digits and hyphens, then .recruitee.com. */
+const RECRUITEE_HOST = /^[a-z0-9](?:[a-z0-9-]{0,62})\.recruitee\.com$/;
+export const isAllowedHost = (host: string) => ALLOWED_HOSTS.has(host) || RECRUITEE_HOST.test(host);
 const UA = "DevGTM-Jobs/1.0 (job board ingest)";
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -65,12 +73,21 @@ export function createLimiter(total: number, perHost: number, minGapMs = 0, wait
 /** The ingest's shared limiter: 6 requests at once, at most 2 per ATS host, 100 ms between starts to a host. */
 export const ATS_LIMITER = createLimiter(6, 2, 100);
 
-async function fetchOnce(url: string): Promise<unknown> {
+async function fetchOnce(url: string, redirects = 1): Promise<unknown> {
   const res = await fetch(url, {
     headers: { "User-Agent": UA, Accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    redirect: "error",
+    redirect: "manual",
   });
+  // One redirect at most, and only to another allowed ATS host over https (Workable's documented endpoint hands over to apply.workable.com).
+  if (res.status >= 300 && res.status < 400) {
+    const loc = res.headers.get("location");
+    if (redirects < 1 || !loc) throw new Error("unexpected redirect");
+    const next = new URL(loc, url);
+    if (next.protocol !== "https:" || !isAllowedHost(next.hostname)) throw new Error(`blocked host ${next.hostname}`);
+    await res.body?.cancel();
+    return fetchOnce(next.toString(), redirects - 1);
+  }
   if (!res.ok) throw new HttpError(res.status);
   const reader = res.body?.getReader();
   if (!reader) throw new Error("empty body");
@@ -91,6 +108,6 @@ async function fetchOnce(url: string): Promise<unknown> {
 
 export async function fetchJson(url: string): Promise<unknown> {
   const u = new URL(url);
-  if (u.protocol !== "https:" || !ALLOWED_HOSTS.has(u.hostname)) throw new Error(`blocked host ${u.hostname}`);
+  if (u.protocol !== "https:" || !isAllowedHost(u.hostname)) throw new Error(`blocked host ${u.hostname}`);
   return withRetry(() => ATS_LIMITER.run(u.hostname, () => fetchOnce(url)));
 }

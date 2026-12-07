@@ -3,6 +3,8 @@
  * Fetch each verified company's own ATS board -> keep GTM roles -> normalize -> upsert -> close vanished jobs.
  * A failed board fetch closes nothing.
  */
+import { fetchSmartRecruiters } from "../lib/ats/smartrecruiters";
+import { fetchRecruitee } from "../lib/ats/recruitee";
 import { collapseNearDuplicates } from "../lib/near-duplicates";
 import { warmPaths } from "../lib/warm-urls";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -48,7 +50,7 @@ const FORCE_PAY = process.env.FORCE_PAY === "1";
 const dedupeKey = (companyId: string, title: string, workplace: string) =>
   `${companyId}:${title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}:${workplace}`;
 
-const FETCHERS = { ashby: fetchAshby, greenhouse: fetchGreenhouse, lever: fetchLever } as const;
+const FETCHERS = { ashby: fetchAshby, greenhouse: fetchGreenhouse, lever: fetchLever, smartrecruiters: fetchSmartRecruiters, recruitee: fetchRecruitee } as const;
 const REJECTED_LOG = process.env.REJECTED_LOG; // optional: dump every rejected title for auditing
 
 /** Visit the top feed pages so the first real visitor finds them cached (a cold page costs one database call, about 0.3 to 1 s). Never fails the run. */
@@ -93,7 +95,7 @@ async function main() {
     .select("id, slug, domain, ats, ats_slug")
     .eq("devtool_verified", true)
     .eq("opted_out", false)
-    .in("ats", ["ashby", "greenhouse", "lever"]);
+    .in("ats", ["ashby", "greenhouse", "lever", "smartrecruiters", "recruitee"]);
   if (cErr) throw new Error(`companies query failed: ${cErr.message}`);
   let closedUnlisted = 0;
   const companies = (dbCompanies ?? []).filter((c) => verifiedSlugs.has(c.slug) && c.ats_slug);

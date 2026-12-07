@@ -12,4 +12,4 @@ export type RawJob = {
   salary: Salary | null;           // structured pay only; text fallback happens in ingest
 };
 
-export type AtsName = "ashby" | "greenhouse" | "lever";
+export type AtsName = "ashby" | "greenhouse" | "lever" | "smartrecruiters" | "recruitee";

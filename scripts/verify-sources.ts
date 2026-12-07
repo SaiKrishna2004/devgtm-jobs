@@ -7,6 +7,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { hostOn, nameMatches, norm, recruiteeIdentity, smartRecruitersIdentity } from "../lib/ats/identity";
 
 try {
   process.loadEnvFile(resolve(process.cwd(), ".env.local"));
@@ -14,7 +15,7 @@ try {
   /* env file is optional for this script */
 }
 
-type Ats = "ashby" | "greenhouse" | "lever";
+type Ats = "ashby" | "greenhouse" | "lever" | "smartrecruiters" | "recruitee";
 type Seed = {
   name: string;
   slug: string;
@@ -52,16 +53,20 @@ const ATS_URLS: Record<Ats, (s: string) => string> = {
   ashby: (s) => `https://api.ashbyhq.com/posting-api/job-board/${s}`,
   greenhouse: (s) => `https://boards-api.greenhouse.io/v1/boards/${s}/jobs`,
   lever: (s) => `https://api.lever.co/v0/postings/${s}?mode=json`,
+  smartrecruiters: (s) => `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(s)}/postings?limit=100`,
+  recruitee: (s) => `https://${/^[a-z0-9][a-z0-9-]{0,62}$/.test(s) ? s : "invalid-slug"}.recruitee.com/api/offers/`,
 };
 
 function countJobs(ats: Ats, body: unknown): number {
   if (ats === "lever") return Array.isArray(body) ? body.length : 0;
+  if (ats === "smartrecruiters") { const c = (body as { content?: unknown[] })?.content; return Array.isArray(c) ? c.length : 0; }
+  if (ats === "recruitee") { const o = (body as { offers?: unknown[] })?.offers; return Array.isArray(o) ? o.length : 0; }
   const jobs = (body as { jobs?: unknown[] })?.jobs;
   return Array.isArray(jobs) ? jobs.length : 0;
 }
 
 async function detectAts(slug: string, hint: string) {
-  const order = (["ashby", "greenhouse", "lever"] as Ats[]).sort((a) =>
+  const order = (["ashby", "greenhouse", "lever", "smartrecruiters", "recruitee"] as Ats[]).sort((a) =>
     a === hint ? -1 : 0,
   );
   const tried: string[] = [];
@@ -129,19 +134,13 @@ async function checkDocs(url: string | null) {
 // A slug on an ATS is first come, first served: the "axiom" Greenhouse board is Axiom Law, not axiom.co.
 // So the board must prove it belongs to THIS company: its name matches AND its own links point at our domain.
 const ATS_HOSTS = new Set(["jobs.ashbyhq.com", "boards.greenhouse.io", "job-boards.greenhouse.io", "jobs.lever.co"]);
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-const hostOn = (host: string, domain: string) => host === domain || host.endsWith("." + domain);
-function nameMatches(boardName: string, ours: string) {
-  const a = norm(boardName), b = norm(ours);
-  return a.length > 0 && b.length > 0 && (a === b || a.includes(b) || b.includes(a));
-}
 
 // Do the board's own job texts point at our domain or GitHub org? (Axiom Law's never mention axiom.co.)
 async function ownMentions(c: Seed, ats: Ats): Promise<number> {
-  const url = ats === "ashby" ? `${ATS_URLS.ashby(c.ats_slug)}` : ats === "greenhouse" ? `${ATS_URLS.greenhouse(c.ats_slug)}?content=true` : ATS_URLS.lever(c.ats_slug);
+  const url = ats === "greenhouse" ? `${ATS_URLS.greenhouse(c.ats_slug)}?content=true` : ATS_URLS[ats](c.ats_slug);
   const body = ((await (await get(url)).text()) ?? "").toLowerCase();
-  const jobs = (JSON.parse(body.length ? body : "{}") as { jobs?: unknown[] } | unknown[]);
-  const list = Array.isArray(jobs) ? jobs : jobs.jobs ?? [];
+  const jobs = (JSON.parse(body.length ? body : "{}") as { jobs?: unknown[]; offers?: unknown[]; content?: unknown[] } | unknown[]);
+  const list = Array.isArray(jobs) ? jobs : jobs.jobs ?? jobs.offers ?? jobs.content ?? [];
   const needles = [c.domain.toLowerCase(), c.github_org ? `github.com/${c.github_org.toLowerCase()}` : ""].filter(Boolean);
   return list.filter((j) => needles.some((n) => JSON.stringify(j).includes(n))).length;
 }
@@ -188,6 +187,14 @@ async function checkIdentityCore(c: Seed, ats: Ats | null): Promise<{ ok: boolea
       // Custom-domain job links must be ours. ATS-hosted links alone are accepted on the name match.
       const ok = nameOk && offDomain.length === 0;
       return { ok, nameOk, note: `board "${name}", job links ${[...hosts].join("/") || "none"}${ok ? "" : ` (expected ${c.name} / ${c.domain})`}` };
+    }
+    if (ats === "recruitee") {
+      const offers = ((await (await get(ATS_URLS.recruitee(c.ats_slug))).json()) as { offers?: { company_name?: string; careers_url?: string }[] }).offers ?? [];
+      return recruiteeIdentity(offers, c.name, c.domain);
+    }
+    if (ats === "smartrecruiters") {
+      const posts = ((await (await get(ATS_URLS.smartrecruiters(c.ats_slug))).json()) as { content?: { company?: { name?: string } }[] }).content ?? [];
+      return smartRecruitersIdentity(posts, c.name);
     }
     // Lever: names are in the page title only; require our domain or name in the posting links/text.
     const res = await get(`https://api.lever.co/v0/postings/${c.ats_slug}?mode=json`);

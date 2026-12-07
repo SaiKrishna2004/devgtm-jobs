@@ -7,6 +7,7 @@ import { QueryError } from "@/components/query-error";
 import { queryState } from "@/lib/query-state";
 import { sanitizeJobHtml } from "@/lib/sanitize";
 import { jobPath } from "@/components/job-row";
+import { boardHealth, FAIL_FLAG, sortByHealth, type Health } from "@/lib/board-health";
 import { requireAdmin } from "./gate";
 import { OptOutButton, ReportButtons, ReviewButtons } from "./admin-actions";
 
@@ -17,6 +18,7 @@ const TABS = [
   ["review", "Review"],
   ["reports", "Reports"],
   ["ingest", "Ingest runs"],
+  ["boards", "Boards"],
   ["companies", "Companies"],
   ["audit", "Audit log"],
 ] as const;
@@ -46,9 +48,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const tab: Tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as Tab) : "review";
   const q = (sp.q ?? "").trim().slice(0, 60);
 
-  const [{ data: pending }, { count: openReports }] = await Promise.all([
+  const [{ data: pending }, { count: openReports }, { count: failingBoards }] = await Promise.all([
     db.rpc("admin_pending_count"),
     db.from("job_reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
+    db.from("board_state").select("company_id", { count: "exact", head: true }).gte("consecutive_failures", FAIL_FLAG),
   ]);
 
   let body: React.ReactNode = null;
@@ -145,6 +148,37 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
+  if (tab === "boards") {
+    const res = await db.from("board_state").select("company_id, consecutive_failures, last_ok_at, last_checked_at, last_changed_at, last_error, last_duration_ms, listing_count, kept_count, rejected_title, company:companies(name, domain, ats)");
+    type Bd = { company_id: string; consecutive_failures: number; last_ok_at: string | null; last_checked_at: string | null; last_changed_at: string | null; last_error: string | null; last_duration_ms: number | null; listing_count: number; kept_count: number; rejected_title: number; company: { name: string; domain: string; ats: string } | null };
+    const st = queryState<Bd>(res as unknown as { data: Bd[] | null; error: unknown });
+    const rows = st.kind === "rows" ? sortByHealth(st.rows.map((r) => ({ ...r, name: r.company?.name ?? "(removed)", health: boardHealth(r) }))) : [];
+    const tone: Record<Health, string> = { failing: "bg-destructive/15 text-destructive", stale: "bg-destructive/15 text-destructive", empty: "bg-amber-500/15 text-amber-700 dark:text-amber-300", slow: "bg-amber-500/15 text-amber-700 dark:text-amber-300", unknown: "bg-muted text-muted-foreground", ok: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" };
+    const counts = rows.reduce<Record<string, number>>((m, r) => ((m[r.health.status] = (m[r.health.status] ?? 0) + 1), m), {});
+    body = st.kind === "error" ? <QueryError what="the board health" /> : rows.length === 0 ? <Empty title="No boards checked yet" hint="Board health appears after the next ingest run." /> : (
+      <>
+        <p className="mb-3 text-sm text-muted-foreground">{rows.length} boards. {counts.failing ?? 0} failing (flagged after {FAIL_FLAG} failed runs in a row), {counts.stale ?? 0} stale, {counts.slow ?? 0} slow, {counts.empty ?? 0} empty.</p>
+        <div className="overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <caption className="sr-only">Every board, worst first</caption>
+            <thead className="border-b bg-muted/40 text-xs text-muted-foreground"><tr>{["Company", "Status", "Last OK", "Fetch", "Listed / kept"].map((h) => <th key={h} scope="col" className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-border/60">
+              {rows.map((r) => (
+                <tr key={r.company_id}>
+                  <td className="px-3 py-2"><p className="font-medium">{r.name}</p><p className="text-[13px] text-muted-foreground">{r.company?.ats} · {r.company?.domain}</p></td>
+                  <td className="px-3 py-2"><span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone[r.health.status]}`}>{r.health.status}</span><p className="mt-1 max-w-[28ch] text-[13px] text-muted-foreground">{r.health.why}</p></td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.last_ok_at ? when(r.last_ok_at) : "never"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.last_duration_ms != null ? `${(r.last_duration_ms / 1000).toFixed(1)} s` : "-"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.listing_count} / {r.kept_count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    );
+  }
+
   if (tab === "companies") {
     let query = db.from("companies").select("id, name, domain, opted_out").order("name").limit(60);
     // Escape the LIKE wildcards so the search is a plain "contains".
@@ -201,7 +235,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
-  const badge = (k: Tab) => (k === "review" ? (pending as number) : k === "reports" ? (openReports ?? 0) : 0);
+  const badge = (k: Tab) => (k === "review" ? (pending as number) : k === "reports" ? (openReports ?? 0) : k === "boards" ? (failingBoards ?? 0) : 0);
 
   return (
     <main className="mx-auto max-w-[1000px] px-4 py-8 sm:px-6 sm:py-10">

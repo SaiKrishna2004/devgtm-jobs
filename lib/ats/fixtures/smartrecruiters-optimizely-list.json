@@ -1,0 +1,934 @@
+{
+ "offset": 0,
+ "limit": 100,
+ "totalFound": 42,
+ "content": [
+  {
+   "id": "744000165735799",
+   "name": "Value & Adoption Advisor",
+   "uuid": "9f26ea6d-f319-4c60-912e-6b30696a8283",
+   "jobAdId": "ef9f1ea6-7516-4f1c-a389-43df8c073dab",
+   "defaultJobAd": true,
+   "refNumber": "REF74C",
+   "company": {
+    "identifier": "Optimizely",
+    "name": "Optimizely"
+   },
+   "releasedDate": "2026-12-07T12:04:17.830Z",
+   "location": {
+    "city": "New York",
+    "region": "NY",
+    "country": "us",
+    "remote": false,
+    "hybrid": true,
+    "latitude": "40.7127753",
+    "longitude": "-74.0059728",
+    "fullLocation": "New York, NY, United States"
+   },
+   "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+   },
+   "department": {},
+   "function": {
+    "id": "consulting",
+    "label": "Consulting"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+   },
+   "customField": [
+    {
+     "fieldId": "6aeb5395e373231293ee82da",
+     "fieldLabel": "Department.",
+     "valueId": "5308711",
+     "valueLabel": "Customer Advocacy"
+    },
+    {
+     "fieldId": "6aeb57152f9b47287b99fa13",
+     "fieldLabel": "Pay Grade",
+     "valueId": "694",
+     "valueLabel": "E-3_VA"
+    },
+    {
+     "fieldId": "6aeb570a22fc935e6dd194a9",
+     "fieldLabel": "Employment Type",
+     "valueId": "38218",
+     "valueLabel": "Salaried Exempt"
+    },
+    {
+     "fieldId": "6aeb5398c0ebc33f74ac3ba4",
+     "fieldLabel": "Business Unit",
+     "valueId": "448568",
+     "valueLabel": "Customer Success"
+    },
+    {
+     "fieldId": "6aeb539a648e56821894b37d",
+     "fieldLabel": "Legal Entity",
+     "valueId": "663011",
+     "valueLabel": "Optimizely North America Inc"
+    },
+    {
+     "fieldId": "6aeb5391e9f790a1366c74e5",
+     "fieldLabel": "Cost Center",
+     "valueId": "2720996",
+     "valueLabel": "CS Value & Adoption"
+    },
+    {
+     "fieldId": "6a326250cd709f7eaf6faf36",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "Optimizely"
+    },
+    {
+     "fieldId": "6aeb5397e373231293ee82db",
+     "fieldLabel": "Division",
+     "valueId": "5308678",
+     "valueLabel": "Customer Advocacy"
+    },
+    {
+     "fieldId": "6aeb538c0ffbb880c645fb67",
+     "fieldLabel": "Job Code",
+     "valueId": "5334064",
+     "valueLabel": "Value & Adoption Advisor"
+    },
+    {
+     "fieldId": "6aeb538f4213adee6d732111",
+     "fieldLabel": "Job Function",
+     "valueId": "663383",
+     "valueLabel": "Customer Success Management"
+    },
+    {
+     "fieldId": "6aeb570b648e56821894b37e",
+     "fieldLabel": "Job Level",
+     "valueId": "29695",
+     "valueLabel": "IC3"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "us",
+     "valueLabel": "United States"
+    },
+    {
+     "fieldId": "6aeb60b93d041ff0e1296bc8",
+     "fieldLabel": "Pay Range.",
+     "valueId": "3858",
+     "valueLabel": "United States-E-3_VA_1011"
+    },
+    {
+     "fieldId": "6aeb5709d30676b39e46f341",
+     "fieldLabel": "Travel Requirements",
+     "valueId": "26065",
+     "valueLabel": "10 - 30%"
+    },
+    {
+     "fieldId": "6aeb570d98b89ff3e21ab381",
+     "fieldLabel": "Regular/Temporary",
+     "valueId": "37557",
+     "valueLabel": "Regular"
+    },
+    {
+     "fieldId": "6aeb53926b48412dbef229f1",
+     "fieldLabel": "Location",
+     "valueId": "596",
+     "valueLabel": "US - New York, NY Office"
+    },
+    {
+     "fieldId": "6aeb60b8cbd08536607fd0f3",
+     "fieldLabel": "Pay Grade.",
+     "valueId": "694",
+     "valueLabel": "E-3_VA"
+    },
+    {
+     "fieldId": "6aeb570be373231293ee82dd",
+     "fieldLabel": "Headcount Type",
+     "valueId": "39238",
+     "valueLabel": "Replacement"
+    },
+    {
+     "fieldId": "6aeb538d7b272c4191618ec0",
+     "fieldLabel": "Job Sub Function",
+     "valueId": "5334063",
+     "valueLabel": "Value & Adoption"
+    },
+    {
+     "fieldId": "6aeb57146b48412dbef229f2",
+     "fieldLabel": "Pay Range",
+     "valueId": "3858",
+     "valueLabel": "United States-E-3_VA_1011"
+    },
+    {
+     "fieldId": "6aec673a58c09ec7a42955f6",
+     "fieldLabel": "Job Title",
+     "valueLabel": "Value & Adoption Advisor"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/optimizely/postings/744000165735799",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000165685199",
+   "name": "Junior Web Developer",
+   "uuid": "78319d09-81d7-4054-9fa7-2a6ec092ce44",
+   "jobAdId": "d631583a-9096-4903-b8cc-4df0d88978b4",
+   "defaultJobAd": true,
+   "refNumber": "REF49Q",
+   "company": {
+    "identifier": "Optimizely",
+    "name": "Optimizely"
+   },
+   "releasedDate": "2026-12-07T07:31:49.139Z",
+   "location": {
+    "city": "New York",
+    "region": "NY",
+    "country": "us",
+    "remote": false,
+    "hybrid": true,
+    "hybridDescription": "",
+    "latitude": "40.7127753",
+    "longitude": "-74.0059728",
+    "fullLocation": "New York, NY, United States"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "marketing",
+    "label": "Marketing"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "associate",
+    "label": "Associate"
+   },
+   "customField": [
+    {
+     "fieldId": "6a326250cd709f7eaf6faf36",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "Optimizely"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "us",
+     "valueLabel": "United States"
+    },
+    {
+     "fieldId": "6aeb539a648e56821894b37d",
+     "fieldLabel": "Legal Entity",
+     "valueId": "663011",
+     "valueLabel": "Optimizely North America Inc"
+    },
+    {
+     "fieldId": "6aec673a58c09ec7a42955f6",
+     "fieldLabel": "Job Title",
+     "valueLabel": "Web Developer"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/optimizely/postings/744000165685199",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000165683391",
+   "name": "Senior Product Manager",
+   "uuid": "d1eb3b65-3a15-4f34-ac39-c2f95a143958",
+   "jobAdId": "d817f5b4-a841-499a-a85e-0ec6e2d0c082",
+   "defaultJobAd": true,
+   "refNumber": "REF62T",
+   "company": {
+    "identifier": "Optimizely",
+    "name": "Optimizely"
+   },
+   "releasedDate": "2026-12-07T07:18:33.792Z",
+   "location": {
+    "city": "New York",
+    "region": "NY",
+    "country": "us",
+    "remote": false,
+    "hybrid": true,
+    "latitude": "40.7127753",
+    "longitude": "-74.0059728",
+    "fullLocation": "New York, NY, United States"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "product_management",
+    "label": "Product Management"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+   },
+   "customField": [
+    {
+     "fieldId": "6aeb5395e373231293ee82da",
+     "fieldLabel": "Department.",
+     "valueId": "862518",
+     "valueLabel": "Product Opal & CMP"
+    },
+    {
+     "fieldId": "6aeb57152f9b47287b99fa13",
+     "fieldLabel": "Pay Grade",
+     "valueId": "572",
+     "valueLabel": "B-4"
+    },
+    {
+     "fieldId": "6aeb570a22fc935e6dd194a9",
+     "fieldLabel": "Employment Type",
+     "valueId": "38218",
+     "valueLabel": "Salaried Exempt"
+    },
+    {
+     "fieldId": "6aeb5398c0ebc33f74ac3ba4",
+     "fieldLabel": "Business Unit",
+     "valueId": "448563",
+     "valueLabel": "Product"
+    },
+    {
+     "fieldId": "6aeb539a648e56821894b37d",
+     "fieldLabel": "Legal Entity",
+     "valueId": "663011",
+     "valueLabel": "Optimizely North America Inc"
+    },
+    {
+     "fieldId": "6aeb5391e9f790a1366c74e5",
+     "fieldLabel": "Cost Center",
+     "valueId": "10549545",
+     "valueLabel": "Opal (Product)"
+    },
+    {
+     "fieldId": "6a326250cd709f7eaf6faf36",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "Optimizely"
+    },
+    {
+     "fieldId": "6aeb5397e373231293ee82db",
+     "fieldLabel": "Division",
+     "valueId": "852012",
+     "valueLabel": "Product Opal & CMP"
+    },
+    {
+     "fieldId": "6aeb538c0ffbb880c645fb67",
+     "fieldLabel": "Job Code",
+     "valueId": "662770",
+     "valueLabel": "Senior Product Manager"
+    },
+    {
+     "fieldId": "6aeb538f4213adee6d732111",
+     "fieldLabel": "Job Function",
+     "valueId": "663376",
+     "valueLabel": "Product"
+    },
+    {
+     "fieldId": "6aeb570b648e56821894b37e",
+     "fieldLabel": "Job Level",
+     "valueId": "29694",
+     "valueLabel": "IC4"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "us",
+     "valueLabel": "United States"
+    },
+    {
+     "fieldId": "6aeb60b93d041ff0e1296bc8",
+     "fieldLabel": "Pay Range.",
+     "valueId": "806",
+     "valueLabel": "B-4"
+    },
+    {
+     "fieldId": "6aeb5709d30676b39e46f341",
+     "fieldLabel": "Travel Requirements",
+     "valueId": "26065",
+     "valueLabel": "10 - 30%"
+    },
+    {
+     "fieldId": "6aeb570d98b89ff3e21ab381",
+     "fieldLabel": "Regular/Temporary",
+     "valueId": "37557",
+     "valueLabel": "Regular"
+    },
+    {
+     "fieldId": "6aeb53926b48412dbef229f1",
+     "fieldLabel": "Location",
+     "valueId": "596",
+     "valueLabel": "US - New York, NY Office"
+    },
+    {
+     "fieldId": "6aeb60b8cbd08536607fd0f3",
+     "fieldLabel": "Pay Grade.",
+     "valueId": "572",
+     "valueLabel": "B-4"
+    },
+    {
+     "fieldId": "6aeb570be373231293ee82dd",
+     "fieldLabel": "Headcount Type",
+     "valueId": "39238",
+     "valueLabel": "Replacement"
+    },
+    {
+     "fieldId": "6aeb538d7b272c4191618ec0",
+     "fieldLabel": "Job Sub Function",
+     "valueId": "662688",
+     "valueLabel": "Product Management"
+    },
+    {
+     "fieldId": "6aeb57146b48412dbef229f2",
+     "fieldLabel": "Pay Range",
+     "valueId": "806",
+     "valueLabel": "B-4"
+    },
+    {
+     "fieldId": "6aec673a58c09ec7a42955f6",
+     "fieldLabel": "Job Title",
+     "valueLabel": "Senior Product Manager"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/optimizely/postings/744000165683391",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000165135974",
+   "name": "Principal Solution Architect (Pre-Sales)",
+   "uuid": "e512ef0c-ffe8-4801-8468-ec0bec3a5896",
+   "jobAdId": "8f8c09de-d94b-4d41-b6eb-75ac278d8bea",
+   "defaultJobAd": true,
+   "refNumber": "REF52P",
+   "company": {
+    "identifier": "Optimizely",
+    "name": "Optimizely"
+   },
+   "releasedDate": "2026-12-03T22:28:11.450Z",
+   "location": {
+    "city": "Sydney",
+    "region": "NSW",
+    "country": "au",
+    "remote": false,
+    "hybrid": true,
+    "hybridDescription": "Currently 3 days in the office, 2 days WFH.",
+    "latitude": "-33.8622503",
+    "longitude": "151.207684",
+    "fullLocation": "Sydney, NSW, Australia"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "sales",
+    "label": "Sales"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "customField": [
+    {
+     "fieldId": "6aeb5395e373231293ee82da",
+     "fieldLabel": "Department.",
+     "valueId": "853011",
+     "valueLabel": "Presales - ANZ & Asia"
+    },
+    {
+     "fieldId": "6aeb57152f9b47287b99fa13",
+     "fieldLabel": "Pay Grade",
+     "valueId": "648",
+     "valueLabel": "C-6_SA"
+    },
+    {
+     "fieldId": "6aeb570a22fc935e6dd194a9",
+     "fieldLabel": "Employment Type",
+     "valueId": "38218",
+     "valueLabel": "Salaried Exempt"
+    },
+    {
+     "fieldId": "6aeb5398c0ebc33f74ac3ba4",
+     "fieldLabel": "Business Unit",
+     "valueId": "448566",
+     "valueLabel": "Sales and Partners"
+    },
+    {
+     "fieldId": "6aeb539a648e56821894b37d",
+     "fieldLabel": "Legal Entity",
+     "valueId": "663002",
+     "valueLabel": "Optimizely Pty Ltd"
+    },
+    {
+     "fieldId": "6aeb5391e9f790a1366c74e5",
+     "fieldLabel": "Cost Center",
+     "valueId": "663224",
+     "valueLabel": "PreSales"
+    },
+    {
+     "fieldId": "6a326250cd709f7eaf6faf36",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "Optimizely"
+    },
+    {
+     "fieldId": "6aeb5397e373231293ee82db",
+     "fieldLabel": "Division",
+     "valueId": "769071",
+     "valueLabel": "Presales and SVC"
+    },
+    {
+     "fieldId": "6aeb538c0ffbb880c645fb67",
+     "fieldLabel": "Job Code",
+     "valueId": "662907",
+     "valueLabel": "Principal Solution Architect"
+    },
+    {
+     "fieldId": "6aeb538f4213adee6d732111",
+     "fieldLabel": "Job Function",
+     "valueId": "663377",
+     "valueLabel": "Sales"
+    },
+    {
+     "fieldId": "6aeb570b648e56821894b37e",
+     "fieldLabel": "Job Level",
+     "valueId": "29692",
+     "valueLabel": "IC6"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "au",
+     "valueLabel": "Australia"
+    },
+    {
+     "fieldId": "6aeb60b93d041ff0e1296bc8",
+     "fieldLabel": "Pay Range.",
+     "valueId": "3319",
+     "valueLabel": "Australia-C-6_SA_1001"
+    },
+    {
+     "fieldId": "6aeb5709d30676b39e46f341",
+     "fieldLabel": "Travel Requirements",
+     "valueId": "26066",
+     "valueLabel": "30 - 60%"
+    },
+    {
+     "fieldId": "6aeb570d98b89ff3e21ab381",
+     "fieldLabel": "Regular/Temporary",
+     "valueId": "37557",
+     "valueLabel": "Regular"
+    },
+    {
+     "fieldId": "6aeb53926b48412dbef229f1",
+     "fieldLabel": "Location",
+     "valueId": "522",
+     "valueLabel": "Australia - Sydney Office"
+    },
+    {
+     "fieldId": "6aeb60b8cbd08536607fd0f3",
+     "fieldLabel": "Pay Grade.",
+     "valueId": "648",
+     "valueLabel": "C-6_SA"
+    },
+    {
+     "fieldId": "6aeb570be373231293ee82dd",
+     "fieldLabel": "Headcount Type",
+     "valueId": "39237",
+     "valueLabel": "Incremental"
+    },
+    {
+     "fieldId": "6aeb538d7b272c4191618ec0",
+     "fieldLabel": "Job Sub Function",
+     "valueId": "662706",
+     "valueLabel": "Solution Architecture"
+    },
+    {
+     "fieldId": "6aeb57146b48412dbef229f2",
+     "fieldLabel": "Pay Range",
+     "valueId": "3319",
+     "valueLabel": "Australia-C-6_SA_1001"
+    },
+    {
+     "fieldId": "6aec673a58c09ec7a42955f6",
+     "fieldLabel": "Job Title",
+     "valueLabel": "Principal Solution Architect"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/optimizely/postings/744000165135974",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000164996609",
+   "name": "Senior Enterprise Account Executive 2",
+   "uuid": "a99bb27b-70e9-49ed-984c-c0d021f35144",
+   "jobAdId": "9c50ad80-ebaf-40bd-9911-466b35748be4",
+   "defaultJobAd": true,
+   "refNumber": "REF73J",
+   "company": {
+    "identifier": "Optimizely",
+    "name": "Optimizely"
+   },
+   "releasedDate": "2026-12-03T10:03:36.165Z",
+   "location": {
+    "city": "Berlin",
+    "region": "BE",
+    "country": "de",
+    "remote": false,
+    "hybrid": true,
+    "latitude": "52.52000659999999",
+    "longitude": "13.404954",
+    "fullLocation": "Berlin, BE, Germany"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "sales",
+    "label": "Sales"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+   },
+   "customField": [
+    {
+     "fieldId": "6aeb5395e373231293ee82da",
+     "fieldLabel": "Department.",
+     "valueId": "2332731",
+     "valueLabel": "Sales - Continental Europe & Nordics"
+    },
+    {
+     "fieldId": "6aeb57152f9b47287b99fa13",
+     "fieldLabel": "Pay Grade",
+     "valueId": "675",
+     "valueLabel": "D-6_AE"
+    },
+    {
+     "fieldId": "6aeb570a22fc935e6dd194a9",
+     "fieldLabel": "Employment Type",
+     "valueId": "38218",
+     "valueLabel": "Salaried Exempt"
+    },
+    {
+     "fieldId": "6aeb5398c0ebc33f74ac3ba4",
+     "fieldLabel": "Business Unit",
+     "valueId": "448566",
+     "valueLabel": "Sales and Partners"
+    },
+    {
+     "fieldId": "6aeb539a648e56821894b37d",
+     "fieldLabel": "Legal Entity",
+     "valueId": "663005",
+     "valueLabel": "Optimizely GmbH"
+    },
+    {
+     "fieldId": "6aeb5391e9f790a1366c74e5",
+     "fieldLabel": "Cost Center",
+     "valueId": "663218",
+     "valueLabel": "Sales Sellers"
+    },
+    {
+     "fieldId": "6a326250cd709f7eaf6faf36",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "Optimizely"
+    },
+    {
+     "fieldId": "6aeb5397e373231293ee82db",
+     "fieldLabel": "Division",
+     "valueId": "11862098",
+     "valueLabel": "Sales - Continental Europe & Nordics"
+    },
+    {
+     "fieldId": "6aeb538c0ffbb880c645fb67",
+     "fieldLabel": "Job Code",
+     "valueId": "662824",
+     "valueLabel": "Senior Enterprise Account Executive 2"
+    },
+    {
+     "fieldId": "6aeb538f4213adee6d732111",
+     "fieldLabel": "Job Function",
+     "valueId": "663377",
+     "valueLabel": "Sales"
+    },
+    {
+     "fieldId": "6aeb570b648e56821894b37e",
+     "fieldLabel": "Job Level",
+     "valueId": "29692",
+     "valueLabel": "IC6"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "de",
+     "valueLabel": "Germany"
+    },
+    {
+     "fieldId": "6aeb570d98b89ff3e21ab381",
+     "fieldLabel": "Regular/Temporary",
+     "valueId": "37557",
+     "valueLabel": "Regular"
+    },
+    {
+     "fieldId": "6aeb53926b48412dbef229f1",
+     "fieldLabel": "Location",
+     "valueId": "539",
+     "valueLabel": "Germany - Berlin Office"
+    },
+    {
+     "fieldId": "6aeb60b8cbd08536607fd0f3",
+     "fieldLabel": "Pay Grade.",
+     "valueId": "675",
+     "valueLabel": "D-6_AE"
+    },
+    {
+     "fieldId": "6aeb570be373231293ee82dd",
+     "fieldLabel": "Headcount Type",
+     "valueId": "39237",
+     "valueLabel": "Incremental"
+    },
+    {
+     "fieldId": "6aeb538d7b272c4191618ec0",
+     "fieldLabel": "Job Sub Function",
+     "valueId": "662710",
+     "valueLabel": "Enterprise Account Executive"
+    },
+    {
+     "fieldId": "6aec673a58c09ec7a42955f6",
+     "fieldLabel": "Job Title",
+     "valueLabel": "Senior Enterprise Account Executive 2"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/optimizely/postings/744000164996609",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000164410199",
+   "name": "Senior Manager, Sales Development",
+   "uuid": "67b227b7-0db8-4cab-b405-f4b0d1703b08",
+   "jobAdId": "e502849c-caa0-45a3-bc94-bcd349f5c15f",
+   "defaultJobAd": true,
+   "refNumber": "REF68C",
+   "company": {
+    "identifier": "Optimizely",
+    "name": "Optimizely"
+   },
+   "releasedDate": "2026-11-30T22:38:07.286Z",
+   "location": {
+    "city": "Austin",
+    "region": "TX",
+    "country": "us",
+    "remote": false,
+    "hybrid": true,
+    "hybridDescription": "",
+    "latitude": "30.267153",
+    "longitude": "-97.7430608",
+    "fullLocation": "Austin, TX, United States"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "sales",
+    "label": "Sales"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "customField": [
+    {
+     "fieldId": "6aeb5395e373231293ee82da",
+     "fieldLabel": "Department.",
+     "valueId": "9267512",
+     "valueLabel": "Sales Development Opal Platform"
+    },
+    {
+     "fieldId": "6aeb57152f9b47287b99fa13",
+     "fieldLabel": "Pay Grade",
+     "valueId": "674",
+     "valueLabel": "D-5_SDR"
+    },
+    {
+     "fieldId": "6aeb570a22fc935e6dd194a9",
+     "fieldLabel": "Employment Type",
+     "valueId": "38218",
+     "valueLabel": "Salaried Exempt"
+    },
+    {
+     "fieldId": "6aeb5398c0ebc33f74ac3ba4",
+     "fieldLabel": "Business Unit",
+     "valueId": "448564",
+     "valueLabel": "Marketing"
+    },
+    {
+     "fieldId": "6aeb539a648e56821894b37d",
+     "fieldLabel": "Legal Entity",
+     "valueId": "663011",
+     "valueLabel": "Optimizely North America Inc"
+    },
+    {
+     "fieldId": "6aeb5391e9f790a1366c74e5",
+     "fieldLabel": "Cost Center",
+     "valueId": "663232",
+     "valueLabel": "SDR"
+    },
+    {
+     "fieldId": "6a326250cd709f7eaf6faf36",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "Optimizely"
+    },
+    {
+     "fieldId": "6aeb5397e373231293ee82db",
+     "fieldLabel": "Division",
+     "valueId": "2052739",
+     "valueLabel": "Sales Development"
+    },
+    {
+     "fieldId": "6aeb538c0ffbb880c645fb67",
+     "fieldLabel": "Job Code",
+     "valueId": "726785",
+     "valueLabel": "Senior Manager, Sales Development"
+    },
+    {
+     "fieldId": "6aeb538f4213adee6d732111",
+     "fieldLabel": "Job Function",
+     "valueId": "663378",
+     "valueLabel": "Marketing"
+    },
+    {
+     "fieldId": "6aeb570b648e56821894b37e",
+     "fieldLabel": "Job Level",
+     "valueId": "29689",
+     "valueLabel": "M4"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "us",
+     "valueLabel": "United States"
+    },
+    {
+     "fieldId": "6aeb60b93d041ff0e1296bc8",
+     "fieldLabel": "Pay Range.",
+     "valueId": "3872",
+     "valueLabel": "United States-D-5_SDR_1011"
+    },
+    {
+     "fieldId": "6aeb5709d30676b39e46f341",
+     "fieldLabel": "Travel Requirements",
+     "valueId": "26064",
+     "valueLabel": "0 - 10%"
+    },
+    {
+     "fieldId": "6aeb570d98b89ff3e21ab381",
+     "fieldLabel": "Regular/Temporary",
+     "valueId": "37557",
+     "valueLabel": "Regular"
+    },
+    {
+     "fieldId": "6aeb53926b48412dbef229f1",
+     "fieldLabel": "Location",
+     "valueId": "617",
+     "valueLabel": "US - Austin, TX Office"
+    },
+    {
+     "fieldId": "6aeb60b8cbd08536607fd0f3",
+     "fieldLabel": "Pay Grade.",
+     "valueId": "674",
+     "valueLabel": "D-5_SDR"
+    },
+    {
+     "fieldId": "6aeb570be373231293ee82dd",
+     "fieldLabel": "Headcount Type",
+     "valueId": "39238",
+     "valueLabel": "Replacement"
+    },
+    {
+     "fieldId": "6aeb538d7b272c4191618ec0",
+     "fieldLabel": "Job Sub Function",
+     "valueId": "662673",
+     "valueLabel": "Sales Development"
+    },
+    {
+     "fieldId": "6aeb57146b48412dbef229f2",
+     "fieldLabel": "Pay Range",
+     "valueId": "3872",
+     "valueLabel": "United States-D-5_SDR_1011"
+    },
+    {
+     "fieldId": "6aec673a58c09ec7a42955f6",
+     "fieldLabel": "Job Title",
+     "valueLabel": "Senior Manager, Sales Development"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/optimizely/postings/744000164410199",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  }
+ ]
+}

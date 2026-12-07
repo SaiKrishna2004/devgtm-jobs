@@ -39,7 +39,10 @@ const ATS_HOSTS = new Set([
   "boards.greenhouse.io",
   "job-boards.greenhouse.io",
   "jobs.lever.co",
+  "jobs.smartrecruiters.com",
+  "apply.workable.com",
 ]);
+const ATS_HOST_SUFFIXES = [".recruitee.com"];
 
 /** Layer 2: apply_url must be https, on the ATS domain or the company's own domain. */
 export function isAllowedApplyUrl(url: string | null | undefined, companyDomain: string): boolean {
@@ -53,5 +56,5 @@ export function isAllowedApplyUrl(url: string | null | undefined, companyDomain:
   if (u.protocol !== "https:") return false;
   const host = u.hostname.toLowerCase();
   const d = companyDomain.toLowerCase();
-  return ATS_HOSTS.has(host) || host === d || host.endsWith("." + d);
+  return ATS_HOSTS.has(host) || ATS_HOST_SUFFIXES.some((x) => host.endsWith(x) && host.length > x.length) || host === d || host.endsWith("." + d);
 }
