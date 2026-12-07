@@ -97,11 +97,11 @@ test("header stays on one line at 360 and 390 px", async ({ page }) => {
     const header = page.locator("header").first();
     const box = await header.boundingBox();
     expect(box!.height).toBeLessThan(60);
-    for (const name of ["Post", "Dashboard"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+    for (const name of ["Post", "Sign in"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // each header link is on the same row as the logo
     const logo = await page.getByRole("link", { name: "DevGTM Jobs" }).boundingBox();
-    const dash = await page.getByRole("link", { name: "Dashboard", exact: true }).boundingBox();
+    const dash = await page.getByRole("link", { name: "Sign in", exact: true }).boundingBox();
     expect(Math.abs((logo!.y + logo!.height / 2) - (dash!.y + dash!.height / 2))).toBeLessThan(8);
   }
 });

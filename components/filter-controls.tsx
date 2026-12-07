@@ -63,26 +63,7 @@ export function FilterControls({ f, facets, idPrefix, showClear = false }: { f: 
         </div>
       )}
 
-      <fieldset>
-        <Legend>More</Legend>
-        {([
-          ["founding", "Founding roles only", facets.founding],
-          ["salary", "Salary shown", facets.salary],
-        ] as const).map(([key, label, count]) => {
-          const id = `${idPrefix}-${key}`;
-          return (
-            <label key={key} htmlFor={id} className={cn(row, f[key] && selected)}>
-              <Checkbox id={id} checked={f[key]} onCheckedChange={(v) => go({ [key]: v === true } as Partial<Filters>)} onClick={stop} className="size-[18px] rounded-[4px] lg:size-4" />
-              <span>{label}</span>
-              <Count n={count} />
-            </label>
-          );
-        })}
-      </fieldset>
-
       {group("Role", "family", facets.family)}
-      {group("Territory", "region", facets.region)}
-      {group("Workplace", "workplace", facets.workplace)}
 
       <fieldset>
         <Legend>Posted within</Legend>
@@ -106,12 +87,32 @@ export function FilterControls({ f, facets, idPrefix, showClear = false }: { f: 
         })}
       </fieldset>
 
+      {group("Territory", "region", facets.region)}
+      {group("Workplace", "workplace", facets.workplace)}
+
       <details open={f.category.length > 0} className="group">
         <summary className="mb-1 flex min-h-11 cursor-pointer list-none items-center px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0">
           Company category <span aria-hidden className="ml-1 group-open:hidden">+</span>
         </summary>
         {group("", "category", facets.category)}
       </details>
+
+      <fieldset>
+        <Legend>More</Legend>
+        {([
+          ["founding", "Founding roles only", facets.founding],
+          ["salary", "Salary shown", facets.salary],
+        ] as const).map(([key, label, count]) => {
+          const id = `${idPrefix}-${key}`;
+          return (
+            <label key={key} htmlFor={id} className={cn(row, f[key] && selected)}>
+              <Checkbox id={id} checked={f[key]} onCheckedChange={(v) => go({ [key]: v === true } as Partial<Filters>)} onClick={stop} className="size-[18px] rounded-[4px] lg:size-4" />
+              <span>{label}</span>
+              <Count n={count} />
+            </label>
+          );
+        })}
+      </fieldset>
     </div>
   );
 }

@@ -6,7 +6,9 @@ import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobRow, jobPath } from "@/components/job-row";
 import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary } from "@/lib/format";
+import { ReportJob } from "@/components/report-job";
 import { SaveButton } from "@/components/save-button";
+import { ShareButton } from "@/components/share-button";
 import { getClosedStub, getJobDetail, getRelated, type JobDetail } from "@/lib/jobs";
 import { htmlToText, sanitizeJobHtml } from "@/lib/sanitize";
 
@@ -121,23 +123,24 @@ export default async function JobPage({ params }: Props) {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
             <CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} size={48} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
               <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{job.title}</h1>
               <p className="mt-1 text-muted-foreground">
                 <Link href={`/?company=${c.slug}`} className="text-foreground hover:underline">{c.name}</Link>
                 {job.locations.length > 0 && <> · {locationSummary(job.locations)}</>}
               </p>
             </div>
-            <div className="ml-auto"><SaveButton jobId={job.id} title={job.title} variant="full" /></div>
+            <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto"><ShareButton title={job.title} /><SaveButton jobId={job.id} title={job.title} variant="full" /></div>
           </div>
 
           <ul className="mt-5 flex flex-wrap gap-2 text-[13px]">
             <li className="rounded bg-muted px-2 py-0.5">{FAMILY_LABELS[job.role_family]}</li>
             {job.is_founding && <li className="rounded border border-brand/40 px-2 py-0.5 font-medium text-brand">Founding role</li>}
             {chips.map((x) => <li key={x} className="rounded bg-muted px-2 py-0.5">{x}</li>)}
-            <li className="rounded bg-muted px-2 py-0.5 font-mono">{formatSalary(job)}</li>
+            {hasSalary(job) && <li className="rounded bg-muted px-2 py-0.5 font-mono">{formatSalary(job)}</li>}
+            <li className="rounded bg-muted px-2 py-0.5">Posted {ago(job.posted_at ?? job.first_seen_at)}</li>
           </ul>
 
           {job.apply_url && (
@@ -166,6 +169,7 @@ export default async function JobPage({ params }: Props) {
 
           <div className="job-desc mt-8 max-w-[68ch] text-[15px] leading-[1.7] md:text-base md:leading-7" dangerouslySetInnerHTML={{ __html: html }} />
           {direct && <ApplyForm jobId={job.id} company={c.name} />}
+          <ReportJob jobId={job.id} />
         </article>
 
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">

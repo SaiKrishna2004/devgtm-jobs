@@ -95,3 +95,28 @@ export async function markApplied(jobId: string): Promise<{ saved: boolean }> {
     .upsert({ user_id: uid, job_id: jobId, stage: "applied", updated_at: new Date().toISOString() }, { onConflict: "user_id,job_id" });
   return { saved: !error };
 }
+
+const reportSchema = z.object({
+  job_id: z.string().uuid(),
+  reason: z.enum(["closed", "not_gtm", "not_devtool", "wrong_info", "spam"], { message: "Choose a reason" }),
+  note: z.string().trim().max(500, "Keep the note under 500 characters").optional().or(z.literal("").transform(() => undefined)),
+});
+
+/** "Report this job". Public write: Turnstile, zod, per-IP rate limit, then the server-only client (CLAUDE.md rule 2). */
+export async function reportJob(_prev: FormState, fd: FormData): Promise<FormState> {
+  const n = Date.now();
+  const f = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  if (!(await verifyTurnstile(f["cf-turnstile-response"]))) return { error: BOT_ERROR, fields: f, n };
+  const p = reportSchema.safeParse(f);
+  if (!p.success) {
+    const k = String(p.error.issues[0]?.path[0] ?? "reason");
+    return { error: p.error.issues[0]?.message ?? "Check the form", errors: { [k]: p.error.issues[0]?.message ?? "Check the form" }, fields: f, n };
+  }
+  if (!(await allow("report", 5))) return { error: RATE_ERROR, fields: f, n };
+  const admin = createAdminClient();
+  const { data: job } = await admin.from("jobs").select("id").eq("id", p.data.job_id).maybeSingle();
+  if (!job) return { error: GENERIC_ERROR, fields: f, n };
+  const { error } = await admin.from("job_reports").insert({ job_id: job.id, reason: p.data.reason, note: p.data.note ?? null });
+  if (error) return { error: GENERIC_ERROR, fields: f, n };
+  return { ok: true, message: "Thank you. We check every report.", n };
+}

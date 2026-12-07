@@ -59,11 +59,13 @@ export default async function Dashboard() {
           <li key={j.id} className="flex items-center gap-3 px-3 py-3 sm:px-4">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 font-medium">{j.title}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-2 text-[13px] text-muted-foreground">
+              <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{j.company.name} · {FAMILY_LABELS[j.role_family]}</p>
+              {/* One row on a phone: status, posted, applicants. The long company line above truncates instead of wrapping. */}
+              <p className="mt-1.5 flex items-center gap-x-2 whitespace-nowrap text-[13px] text-muted-foreground">
                 <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${b.cls}`}>{b.label}</span>
-                <span>{j.company.name} · {FAMILY_LABELS[j.role_family]}</span>
                 <span>{posted(j.created_at)}</span>
-                <Link href={`/dashboard/jobs/${j.id}/applicants`} className="underline underline-offset-4 hover:text-foreground">
+                <span aria-hidden>·</span>
+                <Link href={`/dashboard/jobs/${j.id}/applicants`} className="inline-flex min-h-9 items-center underline underline-offset-4 hover:text-foreground">
                   {n} applicant{n === 1 ? "" : "s"}
                 </Link>
               </p>

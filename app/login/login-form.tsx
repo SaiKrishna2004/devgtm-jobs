@@ -43,6 +43,7 @@ export function LoginForm({ next }: { next: string }) {
           <h2 className="mb-1 font-semibold">Check your email</h2>
           <p className="mt-1 text-sm">We sent a sign-in link to <strong className="break-all">{email}</strong>. It works for 15 minutes.</p>
           <p className="mt-2 text-sm text-muted-foreground">Check your spam folder if it doesn&apos;t arrive in a minute.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Open the link in the same browser you&apos;ll use. Some mail apps open links in their own browser, where this one won&apos;t stay signed in.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           <button
@@ -71,6 +72,7 @@ export function LoginForm({ next }: { next: string }) {
       {/* A field-level error is already shown under the email field; the banner is for server errors only. */}
       <FormError error={state.errors ? undefined : state.error} n={state.n} />
       <Button type="submit" disabled={pending} className="h-11 w-full md:h-9">{pending ? "Sending…" : "Email me a sign-in link"}</Button>
+      <p className="text-xs text-muted-foreground">Open the link in the same browser you&apos;ll use. Some mail apps open links in their own browser.</p>
     </form>
   );
 }

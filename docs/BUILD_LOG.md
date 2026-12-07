@@ -28,3 +28,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Admin console (/admin): review/reject with reason, reports, ingest runs, companies, audit log; every action is a security definer function that checks is_admin() and writes the audit row (0009, not applied).
 - Fix 19: failed queries show an error state with retry (never empty); admin collapses into a Menu on mobile; admin tabs wrap; full dates in viewer time zone.
 - My applications (Phase 6): employer-set application status decided in the DB (0010, not applied), Save buttons, /me/applications with In-app/Tracked/Saved tabs.
+- Polish pass: job page share + report form, filter order, header Sign in / 44px Reo link / compact banner, login hint, dashboard meta; 0011 written (not applied).

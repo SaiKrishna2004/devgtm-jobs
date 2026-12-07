@@ -195,6 +195,19 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Not done: email on status change, alerts. /me/applications not seen in a browser (needs a real session).
 - Lesson: "A test harness that swallows output looks exactly like a test that passes. Make a failing check visibly fail, and prove the harness can fail."
 
+- 7 Dec ~3:45 AM: 0010 applied to production before the deploy finished (lesson from 7.18 applied). Live testing of My applications is pending for the morning.
+
+- 7 Dec morning: Sai tested My applications live on iPhone with two accounts: In-app shows Received; employer sets Shortlisted and the candidate sees it after refresh; Save appears under Saved; Did you apply? Yes appears under Tracked as Applied. All passed.
+- Decision (Sai): perfect the product first, campaign slides (part 2) after.
+
+### 7.20 Polish pass (FIX_QUEUE 12 part 3, 14, 16, 20, 22)
+- Job page (UX_STANDARD C): Share copies the link and toasts "Link copied"; "Report this job" is a small form (reason required, note optional, Turnstile, 5/hour per IP, server-only write into job_reports) that ends in a thank-you; posted date is a chip above the fold; the "Not disclosed" salary chip is gone. Filter sheet order is Role, Posted within, Territory, Workplace, Category, More. Login explains "open the link in the same browser". Dashboard meta is one row (status, posted, applicants) with the company line truncating above it.
+- Item 20 as decided: signed-out header says "Sign in", signed-in "Dashboard" (SPEC section 5 updated); "by" plus the Reo mark is one link with a 44 px target; the banner keeps the brief's exact copy but is compact with the link inline. It cannot be ONE line at 360 px (about 100 characters of copy against about 330 px), so it is two short lines there and one from 640 px. I chose that over cutting the copy.
+- Item 22: the withdraw dialog says the employer keeps what you sent until the 180-day purge. Migration 0011 (status transition rules, ON DELETE SET NULL on the applicant link) is written, tested locally (test 10) and NOT applied; nothing in the app depends on it.
+- Design-critic fixes: job title was wrapping to 4 lines beside Share and Save (actions now sit on their own row at 360), uneven report radio rows, faint report card border in dark, feed rows: the "New" dot slot is reserved so titles align, the role-family chip is hidden below sm. Dev-only overlay and Turnstile test-key banner are not bugs. Not done (item 23): sticky Apply contrast in dark, row height target, item 15 d and e.
+- Header at 360 with the admin Menu overlapped by 4 px after "by" became always visible; found by the header test, fixed by tightening paddings.
+- Lesson: "Making something always visible costs width somewhere else; the test that measures the gap catches it, the eye does not."
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -211,3 +224,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P5-j: Phase 7 part 1 (FIX_QUEUE 17). Prompt: "Admin console: review queue with approve/reject + reason, reports, ingest runs, companies opt-out, audit log, header Admin (n); migration 0009, SQL tests, Playwright redirect checks; security-reviewer and design-critic." Result: pushed; 0009 NOT applied.
 - P5-k: FIX_QUEUE 19. Prompt: "Four issues from live admin testing: dashboard empty state hiding a failed query; mobile header with Admin (n); admin tabs scrolled off; times in viewer local time. design-critic on header and admin." Result: pushed; no migration.
 - P6-a: FIX_QUEUE 21. Prompt: "My applications for job seekers: employer-set status on in-app applications (0010, decided in the DB), tracker for ATS applications, Save buttons, /me/applications with In-app/Tracked/Saved tabs; SQL, unit and Playwright tests; security-reviewer and design-critic." Result: pushed; 0010 NOT applied.
+- P6-b: polish task. Prompt: "FIX_QUEUE 12 part 3, 14, 16, 20, 22: job page (share, report form), filter sheet order, login hint, dashboard meta, header decisions, withdraw copy, migration 0011 written not applied; design-critic at 360/390/1280." Result: pushed; 0011 NOT applied.

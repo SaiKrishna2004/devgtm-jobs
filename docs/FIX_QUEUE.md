@@ -20,7 +20,7 @@ Rules
 - [x] 10. (CLAUDE.md committed; search_path now set in migration 0007, apply it) Housekeeping: commit CLAUDE.md (journal rule added by Sai/Claude chat). Set `search_path` on is_free_email_domain() so Security Advisor doesn't flag it (in the next migration).
 
 - [x] 11. (code pushed; needs REVALIDATE_SECRET in Vercel + GitHub, then redeploy) CACHE: the feed only refreshes when a job is changed through the app. Changes made outside it (daily ingest, migrations, SQL) wait up to 1 h. Seen live: "TEST" still on the feed after 0006 made it pending. Fix: secured POST /api/revalidate (secret header, constant-time compare, rate limited) called by ingest at the end of every run.
-- [ ] 12. UX pass against docs/UX_STANDARD.md (one task per section, in order: A+B feed, then D+E+F login/post/dashboard incl. confirm on close, then C job page). PART 2 (login, post, dashboard, applicants; A, D, E, F) DONE, needs migration 0007 applied: toasts, confirm dialogs, Reopen, status badges, Closed section, required * and inline errors, steps, check-email state. Remaining: part 3 (job page, C). PART 1 (feed, A+B) DONE: sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header. Remaining: D+E+F, then C; also forms (required *) and login spam line. Covers items 3-7:
+- [x] 12. (all three parts done) UX pass against docs/UX_STANDARD.md (one task per section, in order: A+B feed, then D+E+F login/post/dashboard incl. confirm on close, then C job page). PART 2 (login, post, dashboard, applicants; A, D, E, F) DONE, needs migration 0007 applied: toasts, confirm dialogs, Reopen, status badges, Closed section, required * and inline errors, steps, check-email state. Remaining: part 3 (job page, C). PART 1 (feed, A+B) DONE: sort, posted-within, checkbox filters, mobile sheet, chips, count, empty state, one-line header. Remaining: D+E+F, then C; also forms (required *) and login spam line. Covers items 3-7:
   - Sort: Newest (default), Highest salary, Company A-Z, in the URL (?sort=).
   - Posted-within filter: 24 h / 7 days / 30 days / any.
   - Mobile filter sheet: real checkboxes or toggles with a selected state, a sticky "Show N roles" button, "Clear all".
@@ -31,11 +31,11 @@ Rules
 
 - [x] 13. Workflows: bump actions/checkout and actions/setup-node to v5 (GitHub warns Node 20 actions are deprecated). Small, do with the next task.
 
-- [ ] 14. Feed polish (checked live by Claude chat, 7 Dec): filter sheet order should be Role, Posted within, Territory, Workplace, then More (Founding, Salary) at the bottom. Design-critic leftovers: slimmer mobile Reo banner (one line + link), shorter mobile job rows. Do with the job page task (part 3).
+- [x] 14. (done in the polish task, 7.20; slimmer banner and shorter rows) Feed polish (checked live by Claude chat, 7 Dec): filter sheet order should be Role, Posted within, Territory, Workplace, then More (Founding, Salary) at the bottom. Design-critic leftovers: slimmer mobile Reo banner (one line + link), shorter mobile job rows. Do with the job page task (part 3).
 
 - [ ] 15. Leftovers from the part 2 reviews. DONE: (a) edits to live roles = new post, decided in the guard trigger (migration 0008, apply it); (b) fixed NEXT_PUBLIC_SITE_URL for the sign-in link; (c) 30/h per user on close/reopen/edit. LEFT for part 3: (d) mobile: sticky Preview/Publish bar, confirm-dialog button colours consistent, Turnstile test-mode label overlap; (e) desktop login column alignment with the header.
 
-- [ ] 16. Login page hint: "Open the link in the same browser you'll use" (Gmail opens links in its own browser). Dashboard card: keep the meta line on one row on mobile (posted date wraps differently per card). Do with part 3.
+- [x] 16. (done, 7.20) Login page hint: "Open the link in the same browser you'll use" (Gmail opens links in its own browser). Dashboard card: keep the meta line on one row on mobile (posted date wraps differently per card). Do with part 3.
 
 - [x] 17. Phase 7 part 1: admin console (/admin: review queue with approve/reject + reason, reports, ingest runs, companies opt-out, audit log, header "Admin (n)"). Migration 0009 + SQL test 08. NOT YET APPLIED: apply 0009 BEFORE the deploy goes live (the dashboard now selects rejection_reason). Then make yourself admin with the SQL in the journal. Not yet looked at in a browser with an admin session (design-critic could not review it: no admin screenshots without a real admin).
 
@@ -47,12 +47,23 @@ Rules
   - (c) Admin tabs: the first tab ("Review") is scrolled off the left edge on load. The active tab must be visible; consider a select on mobile.
   - (d) Times show UTC ("6 Dec 2026, 21:27" when it was 3:00 AM IST on 7 Dec). Show the viewer's local time, or say "UTC".
 
-- [ ] 20. Header leftovers from the design-critic (part 3, job page/header polish): (a) signed-out header shows "Dashboard", SPEC §5 says "Sign in": SPEC and UX_STANDARD disagree, decide first; (b) banner wraps to 3 lines at 360 px; (c) "by" hidden next to the Reo mark on mobile and the mark's tap target is ~14 px; (d) uneven gaps/active-route state in the nav. /admin itself could not be screenshotted (needs a real admin session): check it by hand at 390 px.
+- [x] 20. (done per the decisions below, 7.20) Header leftovers from the design-critic (part 3, job page/header polish): (a) signed-out header shows "Dashboard", SPEC §5 says "Sign in": SPEC and UX_STANDARD disagree, decide first; (b) banner wraps to 3 lines at 360 px; (c) "by" hidden next to the Reo mark on mobile and the mark's tap target is ~14 px; (d) uneven gaps/active-route state in the nav. /admin itself could not be screenshotted (needs a real admin session): check it by hand at 390 px.
 
 - [ ] 20 decisions (Sai via Claude chat, 7 Dec): signed-out header shows "Sign in", signed-in shows "Dashboard" (update SPEC §5 to match). Reo banner: keep the exact brief copy (it's a requirement) but make it one compact line on mobile: smaller text, link inline. The logo and the Reo mark are one link with a 44 px target. Do with the polish task (items 12 part 3, 14, 16, 20).
 - [x] 21. (code pushed; apply migration 0010 BEFORE the deploy goes live; email on status change and alerts NOT done) PHASE 6: "My applications" tracker for seekers (employer-set status on in-app applications, self-tracked ATS applications, saved jobs). Email on status change and alerts only if time allows.
 
-- [ ] 22. Left from the My applications reviews (not blocking): (a) the database has no status transition rules (a candidate can withdraw after an offer, an employer can move offer back to received); (b) the withdraw dialog could say the employer keeps the data until the 180-day purge; (c) /me/applications could not be screenshotted: check by hand at 390 px light/dark; (d) the applications.applicant_user_id FK has no ON DELETE clause.
+- [x] 22. (b done; a and d written as migration 0011, NOT applied, no app code uses it; c still by hand) Left from the My applications reviews (not blocking): (a) the database has no status transition rules (a candidate can withdraw after an offer, an employer can move offer back to received); (b) the withdraw dialog could say the employer keeps the data until the 180-day purge; (c) /me/applications could not be screenshotted: check by hand at 390 px light/dark; (d) the applications.applicant_user_id FK has no ON DELETE clause.
+
+- [ ] 23. DATA QUALITY (Claude chat audit of the live feed, 7 Dec, pages 1/5/12/25). Each item: find the cause in lib/facts.ts or the ATS mappers, fix it, add a unit test with the real string.
+  - Salary suspects: n8n "Renewals Specialist" EUR 20k-50k; LiveKit SDR London GBP 98k-132k; LangChain SDR London GBP 110k; Temporal AE USD 80k-85k. Check: wrong currency (USD OTE read as GBP?), hourly/monthly read as yearly, base vs OTE. Rule: if unsure, show no salary rather than a wrong one.
+  - Missing locations: Cloudflare cards show no location, or "Distributed". Map from the ATS offices/location fields.
+  - Near-duplicates: Teleport "Enterprise Account Executive - NYC" appears twice (Hybrid 2d ago, Remote 12d ago). dedupe_key includes workplace; decide if same company + same normalized title + same city should collapse to the newest.
+  - Classifier edge: "Business Systems Analyst, Sales and Marketing" is in Marketing (should be RevOps or excluded). Review all titles containing Analyst, Operations, Systems.
+  - Report: a script that prints salary outliers per currency and role (below p5 / above p95) so this can be checked daily.
+- [ ] 24. LAUNCH READINESS (checked live, 7 Dec): /about, /privacy, /sitemap.xml and /robots.txt all return 404. No og:image, so links shared on LinkedIn/Slack show no preview (matters: the campaign audience shares links). Add a dynamic OG image (next/og) for home and per job. Signed-out /admin returns HTTP 200 with an empty shell before redirecting (no data leaks, but it should be a real 307). Company logos come from google.com/s2/favicons on every view: this leaks visitor IPs to Google and depends on a third party; cache logos in Supabase Storage during ingest.
+  Performance is fine: TTFB 146 ms, load 715 ms, 222 KB JS. Security headers all present.
+
+- [ ] 23. Left from the polish pass: (a) item 15 (d, e) not done: sticky Preview/Publish bar on mobile, confirm-dialog button colours, Turnstile label overlap, desktop login alignment; (b) /me/applications and /admin still need a hand check at 390 px light/dark; (c) design-critic nits not done: sticky Apply button contrast in dark, mobile feed rows still taller than the 64-72 px target.
 
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match

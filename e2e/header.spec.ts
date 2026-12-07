@@ -30,8 +30,9 @@ for (const w of [360, 390]) {
 
       // Every adjacent pair of header items (brand block, then nav items) keeps a visible gap.
       const boxes = await header.locator("a:visible, button:visible").evaluateAll((els) =>
-        els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: e.getAttribute("href") ?? e.getAttribute("aria-label") ?? "button" }; }).sort((a, b) => a.l - b.l));
+        els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, t0: r.top, t: e.getAttribute("href") ?? e.getAttribute("aria-label") ?? "button" }; }).sort((a, b) => a.l - b.l));
       const reo = boxes.find((b) => b.t.includes("reo.dev"))!;
+      expect(reo.b - reo.t0, "Reo link tap target height").toBeGreaterThanOrEqual(44);
       const post = boxes.find((b) => b.t === "/post")!;
       expect(post.l - reo.r, "gap between the Reo mark and Post").toBeGreaterThanOrEqual(8);
       for (let i = 1; i < boxes.length; i++) expect(boxes[i].l, `${boxes[i - 1].t} overlaps ${boxes[i].t}`).toBeGreaterThanOrEqual(boxes[i - 1].r - 1);
@@ -44,7 +45,8 @@ for (const w of [360, 390]) {
         else await expect(page.getByRole("menuitem", { name: /^Admin/ })).toHaveCount(0);
       } else {
         await expect(page.getByRole("link", { name: "My applications" })).toHaveCount(0);
-        await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
+        await expect(nav.getByRole("link", { name: "Sign in" })).toBeVisible();
+        await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
         await expect(page.getByRole("link", { name: /^Admin/ })).toHaveCount(0);
       }
     });

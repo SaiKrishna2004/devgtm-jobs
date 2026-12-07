@@ -68,7 +68,7 @@ export function WithdrawButton({ appId, title, company }: { appId: string; title
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogTitle>Withdraw this application?</AlertDialogTitle>
-          <AlertDialogDescription>{company} will see that you withdrew from “{title}”. You can’t undo this; you would need to apply again.</AlertDialogDescription>
+          <AlertDialogDescription>{company} will see that you withdrew from “{title}”. The employer keeps what you sent (your details and resume) until it is deleted automatically after 180 days. You can’t undo this; you would need to apply again.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction onClick={() => run(() => withdrawApplication(appId), { title: "Application withdrawn" })}>Withdraw</AlertDialogAction>

@@ -21,7 +21,8 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
         <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2 md:items-center">
-            {isNew && <span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand md:mt-0" title="New in the last 48 hours" aria-label="New" />}
+            {/* The dot's slot is reserved on every row so titles line up whether or not a role is new. */}
+            <span className="mt-2 size-1.5 shrink-0 md:mt-0" aria-hidden={!isNew}>{isNew && <span title="New in the last 48 hours" aria-label="New" className="block size-1.5 rounded-full bg-brand" />}</span>
             <h3 className="text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">{card.title}</h3>
             {card.is_founding && <span className="hidden shrink-0 rounded border border-brand/40 px-1.5 text-[11px] font-medium text-brand sm:inline">Founding</span>}
           </div>
@@ -30,7 +31,7 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
             {card.workplace !== "unknown" && (
               <span className="rounded bg-muted px-1.5 text-[11px]">{WORKPLACE_LABELS[card.workplace]}</span>
             )}
-            <span className="rounded bg-muted px-1.5 text-[11px]">{FAMILY_LABELS[card.role_family]}</span>
+            <span className="hidden rounded bg-muted px-1.5 text-[11px] sm:inline">{FAMILY_LABELS[card.role_family]}</span>
             {card.is_founding && <span className="rounded border border-brand/40 px-1.5 text-[11px] font-medium text-brand sm:hidden">Founding</span>}
             {card.visa_sponsorship === true && <span className="rounded bg-muted px-1.5 text-[11px]">Visa sponsorship</span>}
             {card.visa_sponsorship === false && <span className="rounded bg-muted px-1.5 text-[11px]">No visa sponsorship</span>}

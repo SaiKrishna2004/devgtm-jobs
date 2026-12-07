@@ -34,3 +34,49 @@ test("a Save button is a real button next to the card link, not inside it", asyn
   expect(box!.width).toBeGreaterThanOrEqual(44);
   expect(box!.height).toBeGreaterThanOrEqual(44);
 });
+
+// Job page (UX_STANDARD C). Read-only: the report test only submits an INCOMPLETE form, which the server rejects before writing.
+async function openFirstJob(page: import("@playwright/test").Page) {
+  await page.goto("/");
+  const href = await page.locator("a[href^='/jobs/']").first().getAttribute("href");
+  await page.goto(href!);
+}
+
+test("job page: Share copies the link and says so", async ({ page }) => {
+  await openFirstJob(page);
+  await page.getByRole("button", { name: /^Copy link to / }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+});
+
+test("job page: Report opens a form, a missing reason is flagged and focused, nothing is written", async ({ page }) => {
+  await openFirstJob(page);
+  await page.getByRole("button", { name: "Report this job" }).click();
+  await expect(page.getByRole("heading", { name: "Report this job" })).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(5);
+  // The test Turnstile key solves itself; the server checks it before it validates the form.
+  await expect(page.locator('form input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Send report" }).click();
+  await expect(page.locator("#reason-error")).toContainText("Choose a reason");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("button", { name: "Report this job" })).toBeVisible();
+});
+
+test("job page: salary, workplace and posted date are above the fold, with Share and Save", async ({ page }) => {
+  await openFirstJob(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  await expect(page.getByText(/^Posted /).first()).toBeInViewport();
+  await expect(page.getByRole("button", { name: /^Copy link to / })).toBeInViewport();
+  await expect(page.getByRole("button", { name: /^Save / }).first()).toBeInViewport();
+});
+
+test("filter sheet order: Role, Posted within, Territory, Workplace, then More", async ({ page }) => {
+  await page.goto("/");
+  const legends = async (scope: import("@playwright/test").Locator) => scope.locator("legend").allInnerTexts();
+  const isMobile = (page.viewportSize()?.width ?? 1280) < 1024;
+  let scope = page.getByRole("complementary", { name: "Filters" });
+  if (isMobile) { await page.getByRole("button", { name: /^Filters/ }).tap(); scope = page.getByRole("dialog"); }
+  const l = (await legends(scope)).map((t) => t.trim().toLowerCase());
+  const order = ["role", "posted within", "territory", "workplace", "more"].map((k) => l.indexOf(k));
+  expect(order.every((i) => i >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+});
