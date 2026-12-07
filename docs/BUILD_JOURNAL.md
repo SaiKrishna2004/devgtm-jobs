@@ -238,6 +238,13 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Lesson: "Filters are promises about the data. Each one needs its coverage measured first (years 59%, visa 1%), and its blind spot said out loud (no pay hidden, but offered back)."
 - Held: push waits for migration 0013 to be applied; design-critic screenshots need the new columns live, so they run after the apply + ingest.
 
+### 7.24 Pay display fix + launch readiness (FIX_QUEUE 29a, 24)
+- What happened: (29a) converted pay showed "≈€144k–€198k", which says the euro figure is approximate; it is exact, only the USD conversion is. (24) /about, /privacy, sitemap, robots all 404'd, shared links had no preview image, signed-out /admin answered 200 before redirecting, and every logo was fetched from google.com by the visitor's browser.
+- Fix: payParts() returns the exact native text plus a separate small "≈ $214k" with a tooltip (unit tested). About and Privacy are plain pages; About reads the last ingest time through last_ingest_at() (migration 0014: one timestamp, ingest_runs stays admin-only). sitemap.ts and robots.ts; next/og cards for home and each job (title, company, exact pay if shown, Reo mark) plus twitter large-card tags. Logos are fetched once during ingest from the company's own domain (Google's favicon service only as a server-side fallback), byte-checked (no SVG), stored in a public 'logos' bucket that only the service role can write; the browser calls no third party. proxy.ts redirects signed-out /admin with a real 307.
+- Found while writing Privacy: the 180-day purge deleted application rows but left the resume FILES in Storage. The ingest now removes those files first, so the page tells the truth.
+- Lesson: "Writing the privacy page is an audit. Every sentence you cannot honestly write is a bug."
+- Held: migration 0014 must be applied before the deploy (/about calls last_ingest_at(); logos need the bucket). After applying: run the ingest to cache logos.
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -258,3 +265,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-c: FIX_QUEUE 23. Prompt: "Data quality: pull raw ATS payloads for the salary, location, duplicate and classifier suspects, find real causes, fix with unit tests on real strings, build npm run audit:data, run ingest once against production and give before/after." Result: pushed; collapse OFF pending approval.
 - P6-d: FIX_QUEUE 26-27. Prompt: "All approved: collapse on, classifier table, salary_basis (migration 0012, not applied), pay labels, Vercel Cron watchdog with GitHub dispatch, admin columns." Result: committed, push held until 0012 is applied.
 - P6-e: FIX_QUEUE 28. Prompt: "Feed upgrade: sort bar, country filter (0013), pay filter with FX, seniority, experience, alignment, company signals, audit by basis; hold the push until 0013 is applied." Result: committed locally, push held.
+- P6-f: FIX_QUEUE 29a + 24. Prompt: "Native currency never gets an approximation sign; then about, privacy, sitemap, robots, OG images, cached logos, real 307 for /admin; migration if needed, hold the push." Result: committed, push held for 0014.

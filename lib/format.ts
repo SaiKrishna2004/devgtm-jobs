@@ -79,7 +79,7 @@ export function slugify(s: string): string {
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
-export const REO_URL = (campaign: "header" | "inline" | "tracker") =>
+export const REO_URL = (campaign: "header" | "inline" | "tracker" | "about") =>
   `https://www.reo.dev/?utm_source=devgtm_jobs&utm_medium=banner&utm_campaign=${campaign}`;
 
 export const NEW_WINDOW_MS = 48 * 3600 * 1000;
@@ -113,4 +113,17 @@ export function compactCount(n: number): string {
   if (n >= 10_000) return `${Math.round(n / 1000)}k`;
   if (n >= 1000) return `${(Math.round(n / 100) / 10).toString().replace(/\.0$/, "")}k`;
   return String(n);
+}
+
+/**
+ * How a job's pay is shown. The native figure ("€144k–€198k") is exact and never gets "≈"; only the USD conversion is
+ * approximate, so it is a separate small value ("≈ $214k") with a tooltip. USD pay has no conversion line.
+ */
+export function payParts(p: Pay & { pay_usd?: number | null; pay_converted?: boolean }): { text: string; basis: "OTE" | "base" | null; usd: string | null; tooltip: string | null } | null {
+  if (!hasSalary(p)) return null;
+  const basis = p.salary_basis === "ote" ? "OTE" : p.salary_basis === "base" ? "base" : null;
+  const text = formatSalary({ ...p, salary_basis: null });
+  if (!p.pay_converted || !p.pay_usd) return { text, basis, usd: null, tooltip: null };
+  const k = Math.round(p.pay_usd / 1000);
+  return { text, basis, usd: `≈ $${k}k`, tooltip: `≈ $${k}k a year in USD at the latest daily rate (approx.). The ${p.salary_currency?.toUpperCase()} figure is exact.` };
 }

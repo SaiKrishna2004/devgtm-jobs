@@ -67,6 +67,12 @@ Use this to answer "why X and not Y" on the call. Each line: choice, alternative
 - **Visa stays a chip, never a filter.** Only about 1% of postings state it (10 yes / 4 no of 1,400), so a filter would silently hide the other 99% and look like an answer. A chip appears only when the posting says it.
 - **No star ratings.** There is no trustworthy source (scraping Glassdoor breaks its terms; invented ratings break our accuracy promise). Company signals instead, each with its source in a tooltip: GitHub stars (GitHub's public API, stored on companies), open GTM roles and roles added in the last 30 days (both counted from this site's live list, which comes from the company's own careers page).
 
+## Launch readiness (item 24, 7 Dec 2026)
+- **Logos are ours.** Fetched once at ingest from the company's own domain, checked by file bytes (PNG/JPEG/GIF/WebP/ICO only, 256 KB, no SVG), stored in a public Supabase bucket only the service role can write. A visitor's browser never calls a third party for a logo (CSP img-src is now 'self' + our Supabase origin). Google's favicon service is a server-side fallback at ingest only. No logo found = an initial.
+- **About reads the last run through `last_ingest_at()`**, a function returning one timestamp, rather than opening `ingest_runs` (which holds error text) to the public.
+- **Privacy page promises only what the code does.** Applications and their resume files are deleted at 180 days (ingest removes the files, then the rows). Contact is via reo.dev until a dedicated address exists.
+- **Pay display:** the company's own currency is exact and never gets "≈"; the USD estimate is a separate secondary figure.
+
 ## Known limits (say them before they ask)
 - ~50 companies, so a few hundred jobs, not thousands. The brief asked for a working loop, not volume.
 - Workday and custom careers pages aren't covered yet (adapter per ATS is the next step).

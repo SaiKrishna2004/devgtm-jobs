@@ -46,8 +46,16 @@ export async function updateSession(request: NextRequest) {
   // with the Supabase client, your users may be randomly logged out.
   const { data } = await supabase.auth.getClaims();
 
-  // Public site: no global redirect. Protected pages (/dashboard, /admin) check the session themselves.
-  void data;
+  // Public site: no global redirect. Protected pages check the session themselves (the real guard is the database).
+  // /admin also gets a real 307 here: its page streams a loading shell, which would otherwise answer 200 before redirecting.
+  if (!data?.claims?.sub && /^\/admin(\/|$)/.test(request.nextUrl.pathname)) {
+    const to = request.nextUrl.clone();
+    to.pathname = "/login";
+    to.search = "?next=/admin";
+    const res = NextResponse.redirect(to, 307);
+    supabaseResponse.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.
   // If you're creating a new response object with NextResponse.next() make sure to:

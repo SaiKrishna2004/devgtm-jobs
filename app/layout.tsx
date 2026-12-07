@@ -9,16 +9,14 @@ import { SavedProvider } from "@/components/saved-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
-  ? process.env.NEXT_PUBLIC_SITE_URL
-  : process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "DevGTM Jobs, by Reo.Dev",
   description: "GTM jobs at dev-tool and infra companies. Verified live, daily.",
+  openGraph: { type: "website", siteName: "DevGTM Jobs", title: "DevGTM Jobs, by Reo.Dev", description: "GTM jobs at dev-tool and infra companies. Verified live, daily." },
+  twitter: { card: "summary_large_image", title: "DevGTM Jobs, by Reo.Dev", description: "GTM jobs at dev-tool and infra companies. Verified live, daily." },
 };
 
 export default function RootLayout({

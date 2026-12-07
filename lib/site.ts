@@ -1,0 +1,8 @@
+/** The public origin, for sitemap, robots and absolute links. Same resolution as the root layout's metadataBase. */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL
+    ? process.env.NEXT_PUBLIC_SITE_URL
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"
+).replace(/\/$/, "");

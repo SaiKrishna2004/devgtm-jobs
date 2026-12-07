@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 
-/** companies.logo_url, else Google favicon for the domain (128px), else a monogram. */
-export function CompanyLogo({ name, domain, logoUrl, size = 32 }: { name: string; domain: string; logoUrl?: string | null; size?: number }) {
-  const sources = [logoUrl, `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`].filter(Boolean) as string[];
+/** Our own cached copy (companies.logo_url, a Supabase Storage URL written by ingest), else a monogram. No third-party calls from the browser. */
+export function CompanyLogo({ name, logoUrl, size = 32 }: { name: string; domain?: string; logoUrl?: string | null; size?: number }) {
+  const sources = logoUrl ? [logoUrl] : [];
   const [i, setI] = useState(0);
   const box = { width: size, height: size };
   if (i >= sources.length) {

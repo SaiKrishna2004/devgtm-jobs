@@ -11,6 +11,7 @@ import { classifyTitle, type RoleFamily } from "../lib/classify";
 import { audit, loadLive } from "./data-audit";
 import { parseCountries } from "../lib/countries";
 import { fetchFrankfurter } from "../lib/fx";
+import { fetchLogo } from "../lib/logos";
 import { samePay } from "../lib/pay";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractWorkplace, extractYearsMin, type Salary } from "../lib/facts";
 import { htmlToText, isAllowedApplyUrl, sanitizeJobHtml } from "../lib/sanitize";
@@ -241,6 +242,16 @@ async function main() {
 
   if (REJECTED_LOG) writeFileSync(REJECTED_LOG, rejected.map((r) => `${r.company}\t${r.title}\t${r.url ?? ""}`).join("\n"));
 
+  // The 180-day purge deletes application rows in the database; resume FILES live in Storage, so delete those first (privacy page promise).
+  try {
+    const cutoff = new Date(Date.now() - 180 * 24 * 3600e3).toISOString();
+    const { data: old } = await supabase.from("applications").select("resume_path").lt("created_at", cutoff).not("resume_path", "is", null).limit(1000);
+    const paths = (old ?? []).map((a) => a.resume_path as string);
+    for (let i = 0; i < paths.length; i += 100) await supabase.storage.from("resumes").remove(paths.slice(i, i + 100));
+    if (paths.length) console.log(`Purge: removed ${paths.length} resume file(s) older than 180 days`);
+  } catch (e) {
+    errors.push({ company: "-", error: `resume purge: ${e instanceof Error ? e.message : "failed"}` });
+  }
   const { error: purgeErr } = await supabase.rpc("purge_old_data");
   if (purgeErr) errors.push({ company: "-", error: `purge_old_data: ${purgeErr.message}` });
 
@@ -298,6 +309,27 @@ async function main() {
   console.log(`Top companies by live jobs (of ${perCompany.size} with any):`);
   for (const [n, k] of top.slice(0, 5)) console.log(`  ${n.padEnd(14)} ${String(k).padStart(4)}  ${((100 * k) / total).toFixed(1)}%`);
   console.log(`  top 5 together ${((100 * top.slice(0, 5).reduce((a, [, k]) => a + k, 0)) / total).toFixed(1)}%`);
+
+  // Logos: fetched once per company from its own domain and stored in our public bucket, so visitors never call a third party.
+  try {
+    const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/logos/`;
+    const { data: cos } = await supabase.from("companies").select("id, slug, domain, logo_url");
+    let cached = 0, missing = 0;
+    for (const co of cos ?? []) {
+      if (co.logo_url?.startsWith(base) && process.env.FORCE_LOGOS !== "1") continue;
+      await sleep(GAP_MS);
+      const logo = await fetchLogo(co.domain);
+      if (!logo) { missing++; if (co.logo_url && !co.logo_url.startsWith(base)) await supabase.from("companies").update({ logo_url: null }).eq("id", co.id); continue; }
+      const path = `${co.slug}.${logo.ext}`;
+      const up = await supabase.storage.from("logos").upload(path, logo.bytes, { contentType: logo.mime, upsert: true });
+      if (up.error) { missing++; continue; }
+      await supabase.from("companies").update({ logo_url: `${base}${path}?v=${new Date().toISOString().slice(0, 10)}` }).eq("id", co.id);
+      cached++;
+    }
+    console.log(`Logos: ${cached} cached, ${missing} without one (initials are shown)`);
+  } catch (e) {
+    console.warn("WARN: logo cache failed:", e instanceof Error ? e.message : e);
+  }
 
   try {
     console.log("\n" + audit(await loadLive(supabase)).summary);

@@ -60,7 +60,7 @@ Rules
   - Near-duplicates: Teleport "Enterprise Account Executive - NYC" appears twice (Hybrid 2d ago, Remote 12d ago). dedupe_key includes workplace; decide if same company + same normalized title + same city should collapse to the newest.
   - Classifier edge: "Business Systems Analyst, Sales and Marketing" is in Marketing (should be RevOps or excluded). Review all titles containing Analyst, Operations, Systems.
   - Report: a script that prints salary outliers per currency and role (below p5 / above p95) so this can be checked daily.
-- [ ] 24. LAUNCH READINESS (checked live, 7 Dec): /about, /privacy, /sitemap.xml and /robots.txt all return 404. No og:image, so links shared on LinkedIn/Slack show no preview (matters: the campaign audience shares links). Add a dynamic OG image (next/og) for home and per job. Signed-out /admin returns HTTP 200 with an empty shell before redirecting (no data leaks, but it should be a real 307). Company logos come from google.com/s2/favicons on every view: this leaks visitor IPs to Google and depends on a third party; cache logos in Supabase Storage during ingest.
+- [x] 24. (built 7.24; migration 0014 written, NOT applied; push held) LAUNCH READINESS (checked live, 7 Dec): /about, /privacy, /sitemap.xml and /robots.txt all return 404. No og:image, so links shared on LinkedIn/Slack show no preview (matters: the campaign audience shares links). Add a dynamic OG image (next/og) for home and per job. Signed-out /admin returns HTTP 200 with an empty shell before redirecting (no data leaks, but it should be a real 307). Company logos come from google.com/s2/favicons on every view: this leaks visitor IPs to Google and depends on a third party; cache logos in Supabase Storage during ingest.
   Performance is fine: TTFB 146 ms, load 715 ms, 222 KB JS. Security headers all present.
 
 - [ ] 25. Left from the polish pass: (a) item 15 (d, e) not done: sticky Preview/Publish bar on mobile, confirm-dialog button colours, Turnstile label overlap, desktop login alignment; (b) /me/applications and /admin still need a hand check at 390 px light/dark; (c) design-critic nits not done: sticky Apply button contrast in dark, mobile feed rows still taller than the 64-72 px target.
@@ -83,6 +83,10 @@ Rules
   - (7) Seniority filter (Claude chat gap review): deterministic from the title. Entry (SDR/BDR/Associate), Mid (AE, SE, CSM, Manager without Senior), Senior (Senior/Staff/Principal/Lead), Leadership (Director/Head/VP/Chief). Unit tests with real titles.
   - (8) Experience: years_min is already extracted. Offer "0-2 / 3-5 / 6+ years" only if coverage is above 50%; otherwise leave it out and say why in DECISIONS.md.
   - (9) Visa: SPEC says "visa is a chip, never a filter" because the data is sparse. Keep that, and document why.
+
+- [x] 29. (a done 7.24) Found in Claude chat's live check of item 28 (7 Dec ~3 PM, desktop, ?country=United Kingdom&minpay=100):
+  - (a) WRONG MEANING: converted figures show "≈€144k–€198k" / "≈£96k–£132k". The € or £ figure is exact; only the USD conversion is approximate. Show the native figure with no "≈". Put the USD estimate in the tooltip ("≈ $214k/yr in USD, approx.") or as small secondary text "≈ $214k".
+  - (b) Works: Country first with counts, chips + Clear all (2), "36 roles · +99 roles don't list pay", company signals line (28k ★ · 270 open · 96 new (30d)), concentration row "+10 more roles at Cloudflare", left edges aligned, Level/Pay tooltips explain the rules.
 
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match

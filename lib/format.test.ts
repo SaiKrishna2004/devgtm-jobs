@@ -33,3 +33,22 @@ test("compactCount for GitHub stars", async () => {
   assert.equal(compactCount(4000), "4k");
   assert.equal(compactCount(812), "812");
 });
+
+test("payParts: the native figure is exact, only the USD conversion is approximate", async () => {
+  const { payParts } = await import("./format");
+  const eur = payParts({ salary_min: 144000, salary_max: 198000, salary_currency: "EUR", salary_period: "year", salary_basis: "base", pay_usd: 213800, pay_converted: true })!;
+  assert.equal(eur.text, "€144k–€198k");
+  assert.ok(!eur.text.includes("≈"));
+  assert.equal(eur.basis, "base");
+  assert.equal(eur.usd, "≈ $214k");
+  assert.match(eur.tooltip!, /approx/);
+  assert.match(eur.tooltip!, /EUR figure is exact/);
+  const gbp = payParts({ salary_min: 96000, salary_max: 132000, salary_currency: "GBP", salary_period: "year", salary_basis: "ote", pay_usd: 171000, pay_converted: true })!;
+  assert.equal(gbp.text, "£96k–£132k");
+  assert.equal(gbp.basis, "OTE");
+  const usd = payParts({ salary_min: 150000, salary_max: 180000, salary_currency: "USD", salary_period: "year", salary_basis: null, pay_usd: 180000, pay_converted: false })!;
+  assert.equal(usd.text, "$150k–$180k");
+  assert.equal(usd.usd, null);
+  assert.equal(usd.tooltip, null);
+  assert.equal(payParts({ salary_min: null, salary_max: null, salary_currency: null, salary_period: null }), null);
+});

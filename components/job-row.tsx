@@ -2,8 +2,7 @@ import Link from "next/link";
 import { SaveButton } from "@/components/save-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { CompanySignals } from "@/components/company-signals";
-import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, formatSalary, hasSalary, slugify } from "@/lib/format";
-import { approxNote } from "@/lib/feed-filters";
+import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, hasSalary, payParts, slugify } from "@/lib/format";
 import { shownDate, type Card } from "@/lib/jobs";
 
 export function jobPath(c: { id: string; title: string }) {
@@ -58,15 +57,15 @@ export function JobRow({ card, now, showSignals = true }: { card: Card; now: num
   );
 }
 
-/** "≈ €250k–€275k" (converted figures are approximate) followed by a small Base/OTE label. */
+/** Native figure, exact ("€144k–€198k") + a small Base/OTE tag; the USD conversion is a separate secondary "≈ $214k" with a tooltip. */
 function Pay({ card }: { card: Card }) {
-  const label = card.salary_basis === "ote" ? "OTE" : card.salary_basis === "base" ? "base" : null;
-  const text = formatSalary({ ...card, salary_basis: null });
+  const p = payParts(card);
+  if (!p) return null;
   return (
-    <span className="text-foreground" title={card.pay_converted && card.pay_usd ? approxNote(card.pay_usd) : undefined}>
-      {card.pay_converted && <span aria-hidden className="mr-0.5 text-muted-foreground">≈</span>}
-      {text}
-      {label && <span className="ml-1 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>}
+    <span className="text-foreground">
+      {p.text}
+      {p.basis && <span className="ml-1 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">{p.basis}</span>}
+      {p.usd && <span title={p.tooltip ?? undefined} className="ml-1.5 text-[11px] text-muted-foreground">{p.usd}</span>}
     </span>
   );
 }

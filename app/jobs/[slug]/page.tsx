@@ -4,10 +4,9 @@ import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
 import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
-import { approxNote } from "@/lib/feed-filters";
 import { CompanySignals } from "@/components/company-signals";
 import { JobRow, jobPath } from "@/components/job-row";
-import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary } from "@/lib/format";
+import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary, payParts } from "@/lib/format";
 import { ReportJob } from "@/components/report-job";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
@@ -38,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: url },
     openGraph: { title: `${job.title} at ${job.company.name}`, description, url, type: "website" },
+    twitter: { card: "summary_large_image", title: `${job.title} at ${job.company.name}`, description },
   };
 }
 
@@ -141,7 +141,7 @@ export default async function JobPage({ params }: Props) {
             <li className="rounded bg-muted px-2 py-0.5">{FAMILY_LABELS[job.role_family]}</li>
             {job.is_founding && <li className="rounded border border-brand/40 px-2 py-0.5 font-medium text-brand">Founding role</li>}
             {chips.map((x) => <li key={x} className="rounded bg-muted px-2 py-0.5">{x}</li>)}
-            {hasSalary(job) && <li className="rounded bg-muted px-2 py-0.5 font-mono" title={job.pay_converted && job.pay_usd ? approxNote(job.pay_usd) : undefined}>{formatSalary(job)}</li>}
+            {hasSalary(job) && <li className="rounded bg-muted px-2 py-0.5 font-mono" title={payParts(job)?.tooltip ?? undefined}>{formatSalary(job)}{payParts(job)?.usd && <span className="ml-1.5 text-[11px] text-muted-foreground">{payParts(job)?.usd}</span>}</li>}
             <li className="rounded bg-muted px-2 py-0.5">Posted {ago(job.posted_at ?? job.first_seen_at)}</li>
           </ul>
 
