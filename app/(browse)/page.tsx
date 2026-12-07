@@ -28,6 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const now = Date.now();
 
   let jobIndex = 0;
+  const seenCompany = new Set<string>(); // company signals show on a company's first card on the page, not on every row
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-8 sm:px-6">
       <section className="pb-3 pt-4 sm:pb-4 sm:pt-8">
@@ -91,7 +92,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 }
                 jobIndex++;
                 return (
-                  <FeedRow key={it.card.id} card={it.card} now={now} inlineAfter={jobIndex === 6} />
+                  <FeedRow key={it.card.id} card={it.card} now={now} inlineAfter={jobIndex === 6} showSignals={!seenCompany.has(it.card.company_id) && !!seenCompany.add(it.card.company_id)} />
                 );
               })}
             </ul>
@@ -114,10 +115,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   );
 }
 
-function FeedRow({ card, now, inlineAfter }: { card: Parameters<typeof JobRow>[0]["card"]; now: number; inlineAfter: boolean }) {
+function FeedRow({ card, now, inlineAfter, showSignals }: { card: Parameters<typeof JobRow>[0]["card"]; now: number; inlineAfter: boolean; showSignals: boolean }) {
   return (
     <>
-      <JobRow card={card} now={now} />
+      <JobRow card={card} now={now} showSignals={showSignals} />
       {inlineAfter && <ReoInline />}
     </>
   );

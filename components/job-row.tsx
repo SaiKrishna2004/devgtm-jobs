@@ -10,7 +10,7 @@ export function jobPath(c: { id: string; title: string }) {
   return `/jobs/${c.id}-${slugify(c.title)}`;
 }
 
-export function JobRow({ card, now }: { card: Card; now: number }) {
+export function JobRow({ card, now, showSignals = true }: { card: Card; now: number; showSignals?: boolean }) {
   // "New" only from the ATS publish date, so the initial backfill is never "new".
   const isNew = !!card.posted_at && now - new Date(card.posted_at).getTime() < NEW_WINDOW_MS;
   const meta = [card.company.name, locationSummary(card.locations)].filter(Boolean);
@@ -41,18 +41,32 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
             {card.visa_sponsorship === true && <span className="rounded bg-muted px-1.5 text-[11px]">Visa sponsorship</span>}
             {card.visa_sponsorship === false && <span className="rounded bg-muted px-1.5 text-[11px]">No visa sponsorship</span>}
           </p>
-          <CompanySignals company={card.company} compact />
+          {showSignals && <CompanySignals company={card.company} compact />}
           <p className="mt-1 flex items-center gap-3 font-mono text-xs text-muted-foreground md:hidden">
-            {hasSalary(card) && <span className="text-foreground" title={card.pay_converted && card.pay_usd ? approxNote(card.pay_usd) : undefined}>{formatSalary(card)}{card.pay_converted ? " ≈" : ""}</span>}
+            {hasSalary(card) && <Pay card={card} />}
             <span>Posted {ago(shownDate(card))}</span>
           </p>
         </div>
-        <div className="hidden shrink-0 text-right md:block">
-          {hasSalary(card) && <p className="font-mono text-[13px]" title={card.pay_converted && card.pay_usd ? approxNote(card.pay_usd) : undefined}>{formatSalary(card)}{card.pay_converted ? " ≈" : ""}</p>}
+        <div className="hidden min-w-[9rem] shrink-0 self-start pt-0.5 text-right md:block">
+          {/* The pay line always takes its height, so the date sits at the same place on every row. */}
+          <p className="font-mono text-[13px]">{hasSalary(card) ? <Pay card={card} /> : <span aria-hidden className="text-muted-foreground/50">–</span>}</p>
           <p className="font-mono text-xs text-muted-foreground">Posted {ago(shownDate(card))}</p>
         </div>
       </Link>
       <div className="absolute right-0 top-2 md:right-1 md:top-1/2 md:-translate-y-1/2"><SaveButton jobId={card.id} title={card.title} /></div>
     </li>
+  );
+}
+
+/** "≈ €250k–€275k" (converted figures are approximate) followed by a small Base/OTE label. */
+function Pay({ card }: { card: Card }) {
+  const label = card.salary_basis === "ote" ? "OTE" : card.salary_basis === "base" ? "base" : null;
+  const text = formatSalary({ ...card, salary_basis: null });
+  return (
+    <span className="text-foreground" title={card.pay_converted && card.pay_usd ? approxNote(card.pay_usd) : undefined}>
+      {card.pay_converted && <span aria-hidden className="mr-0.5 text-muted-foreground">≈</span>}
+      {text}
+      {label && <span className="ml-1 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>}
+    </span>
   );
 }

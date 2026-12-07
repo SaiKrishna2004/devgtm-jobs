@@ -31,16 +31,16 @@ export function CompanySignals({ company: c, compact = false }: { company: Compa
   if (items.length === 0) return null;
   if (compact) {
     return (
-      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground" data-testid="company-signals">
-        {items.map((i) => <span key={i.key} title={i.title}>{i.text}</span>)}
+      <p className="mt-0.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-xs tabular-nums text-muted-foreground" data-testid="company-signals">
+        {items.map((i) => <span key={i.key} title={i.title} className={i.key === "added" ? "hidden md:inline" : undefined}>{i.text}</span>)}
       </p>
     );
   }
   return (
     <ul className="mt-3 space-y-1 text-sm" data-testid="company-signals">
       {items.map((i) => (
-        <li key={i.key} title={i.title} className="text-muted-foreground">
-          <span className="text-foreground">{i.text}</span>
+        <li key={i.key} title={i.title} className="font-mono tabular-nums text-foreground">
+          {i.text}
         </li>
       ))}
     </ul>

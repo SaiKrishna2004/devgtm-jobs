@@ -7,15 +7,15 @@ import type { Filters } from "@/lib/jobs";
 import { href } from "@/lib/url";
 
 const base =
-  "h-11 w-full cursor-pointer appearance-none rounded-lg border bg-background pl-9 pr-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 w-full cursor-pointer appearance-none rounded-lg border bg-background pl-3 pr-6 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:pl-9 sm:pr-8 sm:text-sm";
 
 function Select({ id, label, icon, value, onChange, title, children }: { id: string; label: string; icon: React.ReactNode; value: string; onChange: (v: string) => void; title?: string; children: React.ReactNode }) {
   return (
     <div className="relative">
       <label htmlFor={id} className="sr-only">{label}</label>
-      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{icon}</span>
+      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 text-muted-foreground sm:block">{icon}</span>
       <select id={id} value={value} title={title} onChange={(e) => onChange(e.target.value)} className={base}>{children}</select>
-      <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">▾</span>
+      <span aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs sm:right-3 text-muted-foreground">▾</span>
     </div>
   );
 }
@@ -49,7 +49,7 @@ export function PostedSelect({ f }: { f: Filters }) {
       value={f.posted}
       onChange={(v) => router.push(href(f, { posted: v as Posted }), { scroll: false })}
     >
-      <option value="">Any time</option>
+      <option value="">Any date</option>
       {POSTED.map((p) => <option key={p} value={p}>{POSTED_LABELS[p]}</option>)}
     </Select>
   );

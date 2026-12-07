@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** Feed (UX_STANDARD B): filters, chips, count, sort, clear all, one-line mobile header. Read-only against live data. */
 
-const count = async (page: Page) => Number((await page.getByTestId("count").innerText()).replace(/[^0-9]/g, "").slice(0)) || 0;
+const count = async (page: Page) => Number((await page.getByTestId("count").locator("span").first().innerText()).replace(/[^0-9]/g, "").slice(0)) || 0;
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024;
 
 async function openFilters(page: Page) {

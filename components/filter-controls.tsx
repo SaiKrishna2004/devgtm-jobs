@@ -90,19 +90,21 @@ export function FilterControls({ f, facets, idPrefix, showClear = false }: { f: 
   };
 
   const pill = "inline-flex h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring lg:h-8";
+  const on = "border-brand bg-brand-soft font-medium text-foreground ring-1 ring-brand"; // text-foreground, not text-brand: AA on the soft background in both themes
   const payGroup = (
     <fieldset>
       <Legend>Pay</Legend>
       <div className="space-y-2 px-2">
-        <div role="group" aria-label="Minimum pay" className="flex flex-wrap gap-1.5" title="Yearly pay, top of the range, in USD. Other currencies are converted at the latest daily rate, so they are approximate.">
-          <button type="button" aria-pressed={f.minpay === 0} onClick={() => go({ minpay: 0 })} className={cn(pill, f.minpay === 0 && "border-brand bg-brand-soft font-medium text-brand")}>Any</button>
+        <div role="group" aria-label="Minimum pay" className="grid grid-cols-3 gap-1.5" title="Yearly pay, top of the range, in USD. Other currencies are converted at the latest daily rate, so they are approximate.">
+          <button type="button" aria-pressed={f.minpay === 0} onClick={() => go({ minpay: 0 })} className={cn(pill, f.minpay === 0 && on)}>Any</button>
           {PAY_PRESETS.map((k) => (
-            <button key={k} type="button" aria-pressed={f.minpay === k} onClick={() => go({ minpay: f.minpay === k ? 0 : k })} className={cn(pill, f.minpay === k && "border-brand bg-brand-soft font-medium text-brand")}>${k}k+</button>
+            <button key={k} type="button" aria-pressed={f.minpay === k} onClick={() => go({ minpay: f.minpay === k ? 0 : k })} className={cn(pill, f.minpay === k && on)}>${k}k+</button>
           ))}
         </div>
+        <p className="pt-1 text-xs text-muted-foreground">Pay basis</p>
         <div role="group" aria-label="Pay basis" className="flex gap-1.5" title="Base: roles that state base pay. OTE: on-target earnings (base plus commission). Either: all, including figures with no label.">
           {(["", "base", "ote"] as Basis[]).map((b) => (
-            <button key={b || "either"} type="button" aria-pressed={f.basis === b} onClick={() => go({ basis: b })} className={cn(pill, "flex-1", f.basis === b && "border-brand bg-brand-soft font-medium text-brand")}>{BASIS_LABELS[b]}</button>
+            <button key={b || "either"} type="button" aria-pressed={f.basis === b} onClick={() => go({ basis: b })} className={cn(pill, "flex-1", f.basis === b && on)}>{BASIS_LABELS[b]}</button>
           ))}
         </div>
         {(f.minpay > 0 || f.basis !== "") && <p className="text-xs text-muted-foreground">Roles with no listed pay are hidden while this is on.</p>}
