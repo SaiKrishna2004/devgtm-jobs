@@ -6,7 +6,7 @@ A job board for sales, solutions, DevRel, marketing, RevOps, customer success an
 
 ![The feed](docs/screenshots/feed.png)
 
-Right now: 45 verified companies and 1,402 live postings, 700 of them with a salary. The board shows 1,258 roles. The gap is checked: 139 postings are the same role (same company, title and workplace) listed in several places, and 5 more are near-duplicates (same company, title and city, different workplace). 1,402 − 139 − 5 = 1,258.
+Right now: 110 verified companies (98 with a live role today) and 2,633 live postings, 1,151 of them with a salary. The board shows 2,267 roles. The gap is checked: 361 postings are the same role (same company, title and workplace) listed in several places, and 5 more are near-duplicates (same company, title and city, different workplace). 2,633 − 361 − 5 = 2,267. How it holds up as it grows: [docs/SCALING.md](docs/SCALING.md).
 
 ---
 
@@ -40,9 +40,9 @@ Not built on purpose (reasons in [docs/SPEC.md](docs/SPEC.md) section 6): AI sco
 
 Full detail: [docs/SOURCING.md](docs/SOURCING.md). The short version is five layers.
 
-1. **Is it a genuine dev-tool company?** A curated list, verified by `npm run verify-sources`. A company is admitted only with a live board on Ashby, Greenhouse or Lever that belongs to it, plus a developer signal (a GitHub org or a docs site). The check rejected three boards that looked right but belonged to other companies.
+1. **Is it a genuine dev-tool company?** A curated list, verified by `npm run verify-sources`. A company is admitted only with a live board on Ashby, Greenhouse, Lever or Recruitee that belongs to it, plus a developer signal (a GitHub org or a docs site). The check rejected three boards that looked right but belonged to other companies.
 2. **Is the job real and live?** Jobs come only from the company's own board. The apply link must be on that ATS or the company's own domain. Every run stamps when each job was last seen. A job that disappears from a successful fetch is closed. A failed fetch closes nothing.
-3. **Is it a GTM role?** A deterministic title classifier, no AI, covered by unit tests on real titles. Last run: 2,894 postings fetched, 1,492 rejected as not GTM, 1,402 kept.
+3. **Is it a GTM role?** A deterministic title classifier, no AI, covered by unit tests on real titles. Last run: 5,822 postings fetched, 3,186 rejected (3,181 as not GTM, 5 by the apply-link check), 2,636 kept.
 4. **No lying by omission.** Pay, location and seniority are extracted from the posting, never invented. Unsure means blank.
 5. **People check too.** "Report this job" goes to the admin queue.
 
@@ -51,9 +51,9 @@ Full detail: [docs/SOURCING.md](docs/SOURCING.md). The short version is five lay
 - A figure next to commission or bonus with no label is of unknown basis. It is dropped.
 - Amounts that are impossible for the period, and ranges wider than 3x, are dropped. We do not "fix" them.
 - Native currency is shown exactly. Only the small "≈ $174k" conversion is approximate, from daily FX rates.
-- Today: 120 jobs show base pay, 195 show OTE, 385 show a figure with no label.
+- Today: 277 jobs show base pay, 342 show OTE, 532 show a figure with no label.
 
-**The audit report.** `npm run audit:data` reads the live data and lists what looks wrong: salary outliers (50 flagged), jobs with no usable location (6), and low-confidence titles (116). Country is known for 1,364 of 1,402 jobs. Most of the data fixes started from this report.
+**The audit report.** `npm run audit:data` reads the live data and lists what looks wrong: salary outliers (92 flagged), jobs with no usable location (39), and low-confidence titles (233). Country is known for 2,560 of 2,633 jobs. Most of the data fixes started from this report.
 
 **Schedule and watchdog.** The ingest runs daily at 03:17 UTC. It fails the run (and GitHub emails the owner) if more than 30% of boards fail or it finds no jobs at all. A second daily check on Vercel (05:47 UTC) looks at when the last run finished. If it is older than 20 hours, it starts the GitHub workflow itself. The site shows "last refreshed" from the database.
 
@@ -66,7 +66,7 @@ Full design: [docs/SECURITY.md](docs/SECURITY.md).
 - **Function grants.** Postgres lets everyone run a function by default. Trigger-only functions are private, unused API functions are closed, and new functions are private until a migration grants them. The Supabase Security Advisor's remaining 20 warnings are each explained in [docs/SECURITY.md](docs/SECURITY.md).
 - **Accounts.** Your profile is readable and editable only by you. The database checks every field (name, LinkedIn link, lengths) and a trigger stops anyone changing their own role through the API. The default resume is in a private bucket, one folder per user. Export and delete act only on the signed-in user's own session; there is no user id in the request to forge. Delete asks for a typed confirmation and is rate limited.
 - **HTML and links.** All job HTML is sanitized with an allowlist at ingest. The server never fetches a user-supplied URL. Errors shown to users are generic.
-- **Tests.** 15 SQL test files (182 checks) run on every push in CI, on an in-memory Postgres, with no credentials: `npm run test:sql`. Beside them: 263 unit tests and about 125 Playwright tests (the ones that write to the real database, such as the full account flow, run only with `npm run test:e2e:write`).
+- **Tests.** 19 SQL test files (225 checks) run on every push in CI, on an in-memory Postgres, with no credentials: `npm run test:sql`. Beside them: 288 unit tests and about 125 Playwright tests (the ones that write to the real database, such as the full account flow, run only with `npm run test:e2e:write`).
 - **We tested the tests.** An early SQL test passed because a blocked UPDATE that matches zero rows raises no error. Now every such check also asserts the data is unchanged afterwards. To prove the tests can fail, we temporarily opened a hole (a grant plus a permissive policy, a dropped revoke) and watched them go red. The runner fails on any "(bad)" line, in notices and in result rows. This found two real problems: a test fixture that granted every function to every role, and a runner that never printed result rows. Both are written up in [docs/BUILD_JOURNAL.md](docs/BUILD_JOURNAL.md).
 
 ## 4. Stack and how it was built
@@ -108,7 +108,7 @@ Environment variables (names only, never commit values):
 | `npm run test:e2e` | Playwright against a local dev server (write tests skipped) |
 | `npm run build` | Production build |
 
-**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0019). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
+**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0024). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
 
 ## 6. With two more weeks
 

@@ -24,6 +24,7 @@ Saved searches (item 30, built) already store the filters. Alerts turn them into
 - **Tests.** SQL tests for token handling and never-twice; a unit test that a digest for a fixed fixture is byte-stable.
 
 ## 2. Sources and data quality (about 3 days)
+- Workable adapter. Documented endpoint: `www.workable.com/api/accounts/{subdomain}?details=true` (redirects once to `apply.workable.com`; the fetch layer already allows that one redirect). Blocked on a fixture from a real response with jobs, and on a polite probe: Workable throttles repeated requests for boards that do not exist.
 - Workday and custom careers-page adapters (many mid-size dev-tool companies are not on Ashby, Greenhouse or Lever).
 - Company discovery: a weekly report of companies with 3+ GTM roles we do not track yet, for the owner to approve.
 - Location parsing for the 3% region-only strings; per-country salary sanity bands (item 28 FX work).

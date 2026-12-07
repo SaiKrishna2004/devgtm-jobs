@@ -134,13 +134,15 @@ async function main() {
   const rejected: { company: string; title: string; url: string | null }[] = [];
 
   // What we knew about each board last time (hash, failures). A missing table means migration 0020 is not applied yet: stop, do not half-run.
-  const { data: bsRows, error: bsErr } = await supabase.from("board_state").select("company_id, content_hash, consecutive_failures");
+  const { data: bsRows, error: bsErr } = await supabase.from("board_state").select("*");
   if (bsErr) throw new Error(`board_state read failed (is migration 0020 applied?): ${bsErr.message}`);
   const prevState = new Map((bsRows ?? []).map((r) => [r.company_id, r]));
   type NextState = { company_id: string; content_hash?: string | null; listing_count?: number; kept_count?: number; rejected_title?: number; rejected_url?: number; last_checked_at: string; last_changed_at?: string; last_ok_at?: string; consecutive_failures: number; last_error: string | null; last_duration_ms: number };
   const nextState: NextState[] = [];
   const payBudget = new PayBudget();
   const pay = { new: 0, recheck: 0, deferred: 0, stamped: 0 };
+  // Jobs whose pay lookup is still owed (over budget, or the lookup failed). A board with any is NOT remembered as unchanged, or its remaining jobs would never be visited.
+  const owed = new Map<string, number>();
   const boards = { unchanged: 0, changed: 0, failed: 0, jobsSkipped: 0, jobsProcessed: 0 };
   const FORCE_ALL = process.env.FORCE_ALL === "1";
   const t0 = Date.now();
@@ -253,11 +255,12 @@ async function main() {
             if (plan === "lookup-new") pay.new++; else pay.recheck++;
           } catch {
             salary = storedPay; // pay is optional and a failed lookup must not erase a known figure; it stays due
+            owed.set(c.id, (owed.get(c.id) ?? 0) + 1);
           }
         } else {
           salary = storedPay;
           if (plan === "stamp-only") { payCheckedAt = jittered(nowMs); pay.stamped++; }
-          else if (plan !== "keep") pay.deferred++;
+          else if (plan !== "keep") { pay.deferred++; owed.set(c.id, (owed.get(c.id) ?? 0) + 1); }
         }
       }
       // The description may state pay too. If it disagrees with the ATS figure we do not know which is right: show none.
@@ -326,7 +329,7 @@ async function main() {
       if (error) errors.push({ company: c.slug, error: `close: ${error.message}` });
       else stats.closed += gone.length;
     }
-    nextState.push({ company_id: c.id, content_hash: hash, listing_count: raw.length, kept_count: seenExternal.size, rejected_title: rejTitle, rejected_url: rejUrl, last_checked_at: now, last_changed_at: now, last_ok_at: now, consecutive_failures: 0, last_error: null, last_duration_ms: Date.now() - started });
+    nextState.push({ company_id: c.id, content_hash: owed.has(c.id) ? null : hash, listing_count: raw.length, kept_count: seenExternal.size, rejected_title: rejTitle, rejected_url: rejUrl, last_checked_at: now, last_changed_at: now, last_ok_at: now, consecutive_failures: 0, last_error: null, last_duration_ms: Date.now() - started });
     console.log(`  ${c.slug.padEnd(18)} ${ats.padEnd(10)} listings ${String(raw.length).padStart(3)}  kept ${String(seenExternal.size).padStart(3)}  (rewrote ${list.length}, stamped ${stampIds.length})`);
   }
 
@@ -336,7 +339,11 @@ async function main() {
 
   // Remember what we saw: hashes (only for boards written successfully) and health (every board).
   if (nextState.length) {
-    const { error } = await supabase.from("board_state").upsert(nextState, { onConflict: "company_id" });
+    // One batch must give every row the same columns: PostgREST fills a column a row leaves out with NULL, which breaks NOT NULL columns and wipes
+    // values. So each partial row (a failed fetch, an unchanged board) is merged onto what we knew, or onto zeros for a board seen the first time.
+    const zero = { listing_count: 0, kept_count: 0, rejected_title: 0, rejected_url: 0, consecutive_failures: 0 };
+    const merged = nextState.map((n) => ({ ...zero, ...prevState.get(n.company_id), ...n }));
+    const { error } = await supabase.from("board_state").upsert(merged, { onConflict: "company_id" });
     if (error) console.warn("WARN: board_state upsert failed:", error.message);
   }
 

@@ -4,7 +4,7 @@ What was measured, what was changed, what it does now, and where each layer brea
 
 Every number is labelled. **Measured (prod)** was taken against the live site or the live database. **Measured (in-memory Postgres)** was taken with the real 1,401 live jobs loaded into an in-memory Postgres (PGlite, `npm run feed:profile`): good for comparing before and after and 1x against 10x, not a latency promise for Supabase. **Projected** is arithmetic from a measured number, with the assumption written next to it. Nothing projected is presented as measured.
 
-Today: 45 verified companies, 2,882 listings fetched per run, 1,401 live GTM jobs, 11.1 MB of job descriptions (average 7.9 KB each).
+The sections 1-3 describe the board at 45 companies (7 Dec). Section 3b is the same board after growing to 110 verified companies (8 Dec), with the predictions in section 4 checked against it.
 
 Reproduce: `npm run measure boards|feed|phases|http`, `npm run feed:profile -- [scale] [parts]`, `npm run feed:equiv`.
 
@@ -68,6 +68,33 @@ Why 0021 was slow for two URLs: yearly USD pay was computed per row, several tim
 
 **Same results.** `npm run feed:equiv` loads the real live rows into an in-memory Postgres and compares the old in-memory code (kept as `lib/feed-reference.ts`) with the SQL on the 20 real URLs and every page of each: 226 of 226 pages identical (card ids in order, "+N more" rows, totals, page counts, every facet count). A deliberately broken tie-break turned it red.
 
+### 3b. 45 to 110 companies (measured, prod, 8 Dec)
+
+| | 45 companies (before) | 110 companies (after) |
+|---|---|---|
+| Verified companies | 45 | 110 (65 added; 109 ingest today, Apideck waits for migration 0024) |
+| Companies with a live role | 41 | 98 |
+| Live postings | 1,401 | 2,633 |
+| Cards (distinct roles shown) | 1,257 | 2,267 |
+| Countries / cards in India | 32 / 31 | 37 / 71 |
+| Postings with pay | 701 (50%) | 1,151 (44%) |
+| Top 5 companies, share of cards | 55.0% of postings (Cloudflare, Datadog, GitLab, Chainguard, n8n) | 32.3% of cards: Cloudflare 12.0%, Datadog 7.7%, MongoDB 4.5%, GitLab 4.1%, Elastic 4.1% |
+| `feed()` p50 / p95 (25 calls from here, includes about 87 ms round trip) | 191 / 294 ms | 225 / 286 ms |
+| Boards fetched one after another | 31.1 s (mean 396 ms) | 58.8 s (mean 236 ms, median 91, p90 642, max 1,975) |
+| Ashby / Greenhouse / Lever mean per board | 289 / 669 / 1,321 ms | 60 / 444 / 1,761 ms |
+| Ingest, unchanged run | 11 s | 16 s (1 board reprocessed: the Apideck failure) |
+| Ingest, forced full run (`FORCE_ALL=1`) | 88 s | 89 s (pay lookups capped at 400) |
+| First run with 65 new boards | n/a | 171 s (72 boards processed, 1,228 new jobs, 398 pay lookups, 65 logos) |
+| Pay backlog after the first run | n/a | cleared by 4 more runs (rechecks capped at 150 a run); 0 never-checked Greenhouse jobs without pay afterwards |
+| What the old cached all-jobs object would have been | 1.68 MB | **3.13 MB (2,633 rows), over the 2 MB limit** |
+
+Notes:
+- The last row is the reason the feed moved into Postgres. Measured with `npm run measure -- feed`, which still builds the old object. With the old design the feed would have broken with this batch.
+- Predicted at 100 companies (section 4): unchanged run about 25 s, measured 16 s at 110; feed p95 about 110 ms in the in-memory engine, 286 ms measured from here against Supabase, of which about 87 ms is the round trip.
+- Pay coverage fell from 50% to 44% because the new boards are less often pay-transparent, not because anything broke. The one Lever and Greenhouse adapters did not change.
+- 11 of the 110 companies have no live GTM role today (StackBlitz, Resend, Railway, Inngest, Depot, Knock, Checkly, Nylas, StarTree, Svix, CircleCI), and Apideck's 3 are waiting for 0024. They stay listed; roles appear when they post.
+- Two bugs in my own step 1 code showed up only at this size and were fixed (journal 7.40): board_state writes failed whenever a batch mixed full and partial rows, and a board with pay lookups still owed was remembered as unchanged, so those jobs were never visited.
+
 ## 4. Projected limits per layer
 
 Assumptions, all from the measurements above: 31 live GTM jobs and 64 listings per company; average description 7.9 KB; ingest costs 0.24 s per unchanged board (11 s for 45); a full rewrite costs about 2 s per board plus the capped pay lookups; about 0.4% of jobs are new per run (6 new of 1,401 on 7 Dec); the feed scan grows in proportion to live jobs (in-memory Postgres: 10x the jobs gave about 9x the p95).
@@ -105,7 +132,18 @@ The identity check is what stops a lookalike: the Recruitee board named `prisma`
 
 Unknown hosts stay blocked: `lib/ats/new-adapters.test.ts` checks that lookalike and unlisted hosts (`evil.com`, `a.b.recruitee.com`, `recruitee.com.evil.com`, `http://` URLs, the cloud metadata address) are refused before any request.
 
-## 7. What is left
+## 7. Known coverage limits
+
+Companies we cannot cover with public JSON APIs today. They are not hidden failures; they are outside the rule "documented public APIs only".
+
+| Company | Where its jobs are | Why it is not covered |
+|---|---|---|
+| BrowserStack | Workday | Workday has no public jobs API (its careers pages are rendered by script behind per-tenant endpoints). |
+| Hasura | A custom careers page | No ATS feed to read. A page scraper is a different, riskier source (Workday and custom pages are on the roadmap). |
+| Postman | Reported by the owner as `job-boards.greenhouse.io/postman` | On 8 Dec both `job-boards.greenhouse.io/postman` and `boards-api.greenhouse.io/v1/boards/postman/jobs` answered 404 from here, so the identity check found no board. It stays out until someone gives the board token that works. |
+| Workable-hosted companies | Workable | Adapter not built (needs a real fixture). On the roadmap. |
+
+## 8. What is left
 
 - Apply 0022 and 0023, then re-measure production `feed()` and add the figure to section 3.
 - Workable adapter, when a real response is available.

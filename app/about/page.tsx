@@ -13,7 +13,7 @@ export const revalidate = 600;
 
 const LAYERS: [string, string][] = [
   ["A hand-checked company list.", "Every company is a real dev-tool or infra company, checked one by one. We do not scrape job boards that list everything."],
-  ["Jobs come from the company's own careers page only.", "We read the public feed of the company's own hiring system (Ashby, Greenhouse or Lever) and check that the Apply link points back to the company."],
+  ["Jobs come from the company's own careers page only.", "We read the public feed of the company's own hiring system (Ashby, Greenhouse, Lever or Recruitee) and check that the Apply link points back to the company."],
   ["A fixed rule decides what counts as a GTM role.", "Sales, solutions, developer relations, marketing, revenue operations, customer success and partnerships. No AI guesses: the same title always gets the same answer."],
   ["Every day we look again.", "A role disappears from the board only when the company's page loads fine and no longer lists it, so a bad day on their side never wipes the board."],
   ["You can tell us it's wrong.", "Every job has a “Report this job” button. Reports go to a person, and wrong or closed roles are removed."],

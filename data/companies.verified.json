@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T17:55:50.854Z",
+  "generated_at": "2026-12-07T18:43:10.432Z",
   "companies": [
     {
       "name": "Supabase",
@@ -12,10 +12,10 @@
       "one_liner": "Postgres development platform",
       "ats": "ashby",
       "ats_slug": "supabase",
-      "live_jobs_total": 83,
-      "github_stars": 115931,
+      "live_jobs_total": 82,
+      "github_stars": 115959,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:34.252Z"
+      "verified_at": "2026-12-07T18:37:27.468Z"
     },
     {
       "name": "Vercel",
@@ -29,9 +29,9 @@
       "ats": "greenhouse",
       "ats_slug": "vercel",
       "live_jobs_total": 81,
-      "github_stars": 143975,
+      "github_stars": 144023,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:37.366Z"
+      "verified_at": "2026-12-07T18:37:30.376Z"
     },
     {
       "name": "ClickHouse",
@@ -44,10 +44,10 @@
       "one_liner": "Real-time analytics database",
       "ats": "ashby",
       "ats_slug": "clickhouse",
-      "live_jobs_total": 215,
-      "github_stars": 51402,
+      "live_jobs_total": 212,
+      "github_stars": 51432,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:40.530Z"
+      "verified_at": "2026-12-07T18:37:33.232Z"
     },
     {
       "name": "Temporal",
@@ -60,10 +60,10 @@
       "one_liner": "Durable execution platform",
       "ats": "ashby",
       "ats_slug": "temporal",
-      "live_jobs_total": 96,
-      "github_stars": 24900,
+      "live_jobs_total": 98,
+      "github_stars": 24929,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:43.411Z"
+      "verified_at": "2026-12-07T18:37:36.377Z"
     },
     {
       "name": "CodeRabbit",
@@ -76,10 +76,10 @@
       "one_liner": "AI code reviews",
       "ats": "ashby",
       "ats_slug": "coderabbit",
-      "live_jobs_total": 61,
+      "live_jobs_total": 62,
       "github_stars": 1816,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:45.228Z"
+      "verified_at": "2026-12-07T18:37:38.676Z"
     },
     {
       "name": "LangChain",
@@ -92,10 +92,10 @@
       "one_liner": "Framework and platform for AI agents",
       "ats": "ashby",
       "ats_slug": "langchain",
-      "live_jobs_total": 103,
-      "github_stars": 150449,
+      "live_jobs_total": 104,
+      "github_stars": 150479,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:48.463Z"
+      "verified_at": "2026-12-07T18:37:42.173Z"
     },
     {
       "name": "Replit",
@@ -108,10 +108,10 @@
       "one_liner": "Build and deploy apps with AI",
       "ats": "ashby",
       "ats_slug": "replit",
-      "live_jobs_total": 38,
-      "github_stars": 2729,
+      "live_jobs_total": 36,
+      "github_stars": 2728,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:51.066Z"
+      "verified_at": "2026-12-07T18:37:45.305Z"
     },
     {
       "name": "Modal",
@@ -125,9 +125,9 @@
       "ats": "ashby",
       "ats_slug": "modal",
       "live_jobs_total": 54,
-      "github_stars": 1300,
+      "github_stars": 1299,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:53.774Z"
+      "verified_at": "2026-12-07T18:37:48.834Z"
     },
     {
       "name": "LiveKit",
@@ -141,9 +141,9 @@
       "ats": "ashby",
       "ats_slug": "livekit",
       "live_jobs_total": 30,
-      "github_stars": 22543,
+      "github_stars": 22565,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:56.845Z"
+      "verified_at": "2026-12-07T18:37:51.775Z"
     },
     {
       "name": "Vapi",
@@ -159,7 +159,7 @@
       "live_jobs_total": 5,
       "github_stars": 129,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:53:59.125Z"
+      "verified_at": "2026-12-07T18:37:54.922Z"
     },
     {
       "name": "Exa",
@@ -173,9 +173,9 @@
       "ats": "ashby",
       "ats_slug": "exa",
       "live_jobs_total": 78,
-      "github_stars": 5304,
+      "github_stars": 5307,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:01.536Z"
+      "verified_at": "2026-12-07T18:37:57.873Z"
     },
     {
       "name": "n8n",
@@ -189,9 +189,9 @@
       "ats": "ashby",
       "ats_slug": "n8n",
       "live_jobs_total": 87,
-      "github_stars": 213303,
+      "github_stars": 213401,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:03.853Z"
+      "verified_at": "2026-12-07T18:38:00.296Z"
     },
     {
       "name": "Linear",
@@ -207,7 +207,7 @@
       "live_jobs_total": 30,
       "github_stars": 1698,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:05.735Z"
+      "verified_at": "2026-12-07T18:38:02.345Z"
     },
     {
       "name": "Resend",
@@ -221,9 +221,9 @@
       "ats": "ashby",
       "ats_slug": "resend",
       "live_jobs_total": 8,
-      "github_stars": 20040,
+      "github_stars": 20042,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:08.837Z"
+      "verified_at": "2026-12-07T18:38:05.494Z"
     },
     {
       "name": "Railway",
@@ -239,7 +239,7 @@
       "live_jobs_total": 7,
       "github_stars": 3561,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:11.015Z"
+      "verified_at": "2026-12-07T18:38:07.873Z"
     },
     {
       "name": "Browserbase",
@@ -253,9 +253,9 @@
       "ats": "greenhouse",
       "ats_slug": "browserbaseinc",
       "live_jobs_total": 16,
-      "github_stars": 26272,
+      "github_stars": 26283,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:13.284Z"
+      "verified_at": "2026-12-07T18:38:10.457Z"
     },
     {
       "name": "turbopuffer",
@@ -269,9 +269,9 @@
       "ats": "ashby",
       "ats_slug": "turbopuffer",
       "live_jobs_total": 8,
-      "github_stars": 193,
+      "github_stars": 194,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:24.917Z"
+      "verified_at": "2026-12-07T18:38:20.942Z"
     },
     {
       "name": "Inngest",
@@ -285,9 +285,9 @@
       "ats": "ashby",
       "ats_slug": "inngest",
       "live_jobs_total": 3,
-      "github_stars": 6103,
+      "github_stars": 6105,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:27.547Z"
+      "verified_at": "2026-12-07T18:38:23.750Z"
     },
     {
       "name": "Pinecone",
@@ -303,7 +303,7 @@
       "live_jobs_total": 9,
       "github_stars": 3046,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:30.073Z"
+      "verified_at": "2026-12-07T18:38:27.088Z"
     },
     {
       "name": "Weaviate",
@@ -317,9 +317,9 @@
       "ats": "ashby",
       "ats_slug": "weaviate",
       "live_jobs_total": 2,
-      "github_stars": 16984,
+      "github_stars": 16986,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:32.328Z"
+      "verified_at": "2026-12-07T18:38:30.381Z"
     },
     {
       "name": "Semgrep",
@@ -333,9 +333,9 @@
       "ats": "ashby",
       "ats_slug": "semgrep",
       "live_jobs_total": 14,
-      "github_stars": 18217,
+      "github_stars": 18239,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:35.124Z"
+      "verified_at": "2026-12-07T18:38:33.037Z"
     },
     {
       "name": "Firecrawl",
@@ -349,9 +349,9 @@
       "ats": "ashby",
       "ats_slug": "firecrawl",
       "live_jobs_total": 12,
-      "github_stars": 217513,
+      "github_stars": 217928,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:37.700Z"
+      "verified_at": "2026-12-07T18:38:35.892Z"
     },
     {
       "name": "MotherDuck",
@@ -367,7 +367,7 @@
       "live_jobs_total": 5,
       "github_stars": 547,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:44.837Z"
+      "verified_at": "2026-12-07T18:38:44.534Z"
     },
     {
       "name": "Render",
@@ -383,7 +383,7 @@
       "live_jobs_total": 39,
       "github_stars": 27,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:46.692Z"
+      "verified_at": "2026-12-07T18:38:46.445Z"
     },
     {
       "name": "OpenRouter",
@@ -397,9 +397,9 @@
       "ats": "ashby",
       "ats_slug": "openrouter",
       "live_jobs_total": 27,
-      "github_stars": 701,
+      "github_stars": 703,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:48.657Z"
+      "verified_at": "2026-12-07T18:38:48.340Z"
     },
     {
       "name": "RunPod",
@@ -413,9 +413,9 @@
       "ats": "ashby",
       "ats_slug": "runpod",
       "live_jobs_total": 18,
-      "github_stars": 474,
+      "github_stars": 473,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:50.891Z"
+      "verified_at": "2026-12-07T18:38:51.219Z"
     },
     {
       "name": "Unstructured",
@@ -429,9 +429,9 @@
       "ats": "ashby",
       "ats_slug": "unstructured",
       "live_jobs_total": 4,
-      "github_stars": 15821,
+      "github_stars": 15825,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:53.145Z"
+      "verified_at": "2026-12-07T18:38:53.443Z"
     },
     {
       "name": "Ollama",
@@ -445,9 +445,9 @@
       "ats": "ashby",
       "ats_slug": "ollama",
       "live_jobs_total": 6,
-      "github_stars": 189360,
+      "github_stars": 189489,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:54.575Z"
+      "verified_at": "2026-12-07T18:38:55.230Z"
     },
     {
       "name": "StackBlitz",
@@ -462,9 +462,9 @@
       "ats_slug": "stackblitz",
       "identity_override": "Board is named Bolt.new; job text says \"we're bolt.new by StackBlitz\" and cites WebContainers (checked 2026-12-06).",
       "live_jobs_total": 3,
-      "github_stars": 16625,
+      "github_stars": 16628,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:54:59.286Z"
+      "verified_at": "2026-12-07T18:39:00.516Z"
     },
     {
       "name": "PlanetScale",
@@ -477,10 +477,10 @@
       "one_liner": "MySQL and Postgres database platform",
       "ats": "greenhouse",
       "ats_slug": "planetscale",
-      "live_jobs_total": 6,
+      "live_jobs_total": 5,
       "github_stars": 1205,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:01.877Z"
+      "verified_at": "2026-12-07T18:39:04.577Z"
     },
     {
       "name": "Chainguard",
@@ -496,7 +496,7 @@
       "live_jobs_total": 102,
       "github_stars": 1716,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:04.672Z"
+      "verified_at": "2026-12-07T18:39:07.878Z"
     },
     {
       "name": "Datadog",
@@ -509,10 +509,10 @@
       "one_liner": "Monitoring and security platform",
       "ats": "greenhouse",
       "ats_slug": "datadog",
-      "live_jobs_total": 392,
+      "live_jobs_total": 388,
       "github_stars": 3785,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:07.384Z"
+      "verified_at": "2026-12-07T18:39:11.020Z"
     },
     {
       "name": "Cloudflare",
@@ -525,10 +525,10 @@
       "one_liner": "Connectivity cloud",
       "ats": "greenhouse",
       "ats_slug": "cloudflare",
-      "live_jobs_total": 540,
-      "github_stars": 28345,
+      "live_jobs_total": 539,
+      "github_stars": 28374,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:10.254Z"
+      "verified_at": "2026-12-07T18:39:14.492Z"
     },
     {
       "name": "GitLab",
@@ -541,10 +541,10 @@
       "one_liner": "DevSecOps platform",
       "ats": "greenhouse",
       "ats_slug": "gitlab",
-      "live_jobs_total": 231,
-      "github_stars": 24578,
+      "live_jobs_total": 228,
+      "github_stars": 24581,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:12.145Z"
+      "verified_at": "2026-12-07T18:39:16.631Z"
     },
     {
       "name": "Airbyte",
@@ -558,9 +558,9 @@
       "ats": "ashby",
       "ats_slug": "airbyte",
       "live_jobs_total": 11,
-      "github_stars": 22490,
+      "github_stars": 22493,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:14.474Z"
+      "verified_at": "2026-12-07T18:39:19.410Z"
     },
     {
       "name": "Nango",
@@ -574,9 +574,9 @@
       "ats": "ashby",
       "ats_slug": "nango",
       "live_jobs_total": 3,
-      "github_stars": 13392,
+      "github_stars": 13397,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:16.204Z"
+      "verified_at": "2026-12-07T18:39:21.240Z"
     },
     {
       "name": "LocalStack",
@@ -590,9 +590,9 @@
       "ats": "ashby",
       "ats_slug": "localstack",
       "live_jobs_total": 9,
-      "github_stars": 65095,
+      "github_stars": 65092,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:19.670Z"
+      "verified_at": "2026-12-07T18:39:23.991Z"
     },
     {
       "name": "Teleport",
@@ -606,9 +606,9 @@
       "ats": "ashby",
       "ats_slug": "goteleport",
       "live_jobs_total": 29,
-      "github_stars": 21165,
+      "github_stars": 21172,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:22.328Z"
+      "verified_at": "2026-12-07T18:39:27.259Z"
     },
     {
       "name": "LaunchDarkly",
@@ -624,7 +624,7 @@
       "live_jobs_total": 36,
       "github_stars": 290,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:25.114Z"
+      "verified_at": "2026-12-07T18:39:30.677Z"
     },
     {
       "name": "PostHog",
@@ -638,10 +638,10 @@
       "ats": "ashby",
       "ats_slug": "posthog",
       "identity_override": "Ashby org lookup returns nothing; job text describes PostHog's product analytics/session replay platform (checked 2026-12-06).",
-      "live_jobs_total": 10,
-      "github_stars": 41401,
+      "live_jobs_total": 11,
+      "github_stars": 41416,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:27.756Z"
+      "verified_at": "2026-12-07T18:39:34.364Z"
     },
     {
       "name": "Sentry",
@@ -655,9 +655,9 @@
       "ats": "ashby",
       "ats_slug": "sentry",
       "live_jobs_total": 39,
-      "github_stars": 45946,
+      "github_stars": 45951,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:30.475Z"
+      "verified_at": "2026-12-07T18:39:37.174Z"
     },
     {
       "name": "Grafana Labs",
@@ -670,10 +670,10 @@
       "one_liner": "Open observability stack",
       "ats": "greenhouse",
       "ats_slug": "grafanalabs",
-      "live_jobs_total": 137,
-      "github_stars": 78477,
+      "live_jobs_total": 133,
+      "github_stars": 78518,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:33.054Z"
+      "verified_at": "2026-12-07T18:39:39.875Z"
     },
     {
       "name": "Fireworks AI",
@@ -689,7 +689,7 @@
       "live_jobs_total": 104,
       "github_stars": 0,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:37.480Z"
+      "verified_at": "2026-12-07T18:39:45.905Z"
     },
     {
       "name": "Factory",
@@ -703,9 +703,9 @@
       "ats": "ashby",
       "ats_slug": "factory",
       "live_jobs_total": 71,
-      "github_stars": 278,
+      "github_stars": 280,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:39.419Z"
+      "verified_at": "2026-12-07T18:39:47.718Z"
     },
     {
       "name": "Sysdig",
@@ -721,7 +721,1047 @@
       "live_jobs_total": 38,
       "github_stars": 383,
       "checks_passed": 4,
-      "verified_at": "2026-12-06T17:55:50.553Z"
+      "verified_at": "2026-12-07T18:39:51.399Z"
+    },
+    {
+      "name": "Algolia",
+      "slug": "algolia",
+      "domain": "algolia.com",
+      "website": "https://algolia.com",
+      "category": "Search API",
+      "github_org": "algolia",
+      "docs_url": "https://www.algolia.com/doc/",
+      "one_liner": "Search and discovery API with SDKs for every language",
+      "ats": "greenhouse",
+      "ats_slug": "algolia",
+      "live_jobs_total": 26,
+      "github_stars": 5268,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:39:54.556Z"
+    },
+    {
+      "name": "Anyscale",
+      "slug": "anyscale",
+      "domain": "anyscale.com",
+      "website": "https://anyscale.com",
+      "category": "AI infra",
+      "github_org": "anyscale",
+      "docs_url": "https://docs.anyscale.com",
+      "one_liner": "The company behind Ray, the open-source distributed compute framework",
+      "ats": "ashby",
+      "ats_slug": "anyscale",
+      "live_jobs_total": 24,
+      "github_stars": 637,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:39:58.058Z"
+    },
+    {
+      "name": "Apideck",
+      "slug": "apideck",
+      "domain": "apideck.com",
+      "website": "https://apideck.com",
+      "category": "Unified API",
+      "github_org": "apideck-io",
+      "docs_url": "https://developers.apideck.com",
+      "one_liner": "One API for many SaaS integrations",
+      "ats": "recruitee",
+      "ats_slug": "apideck",
+      "live_jobs_total": 3,
+      "github_stars": 18,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:00.574Z"
+    },
+    {
+      "name": "Apollo GraphQL",
+      "slug": "apollo-graphql",
+      "domain": "apollographql.com",
+      "website": "https://apollographql.com",
+      "category": "API platform",
+      "github_org": "apollographql",
+      "docs_url": "https://www.apollographql.com/docs",
+      "one_liner": "GraphQL platform: Apollo Client, Server and GraphOS",
+      "ats": "ashby",
+      "ats_slug": "apollo-graphql",
+      "live_jobs_total": 7,
+      "github_stars": 19780,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:03.606Z"
+    },
+    {
+      "name": "AssemblyAI",
+      "slug": "assemblyai",
+      "domain": "assemblyai.com",
+      "website": "https://assemblyai.com",
+      "category": "AI API",
+      "github_org": "AssemblyAI",
+      "docs_url": "https://www.assemblyai.com/docs",
+      "one_liner": "Speech-to-text API for developers",
+      "ats": "greenhouse",
+      "ats_slug": "assemblyai",
+      "live_jobs_total": 17,
+      "github_stars": 214,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:06.397Z"
+    },
+    {
+      "name": "Baseten",
+      "slug": "baseten",
+      "domain": "baseten.co",
+      "website": "https://baseten.co",
+      "category": "AI infra",
+      "github_org": "basetenlabs",
+      "docs_url": "https://docs.baseten.co",
+      "one_liner": "Model inference platform and open-source Truss",
+      "ats": "ashby",
+      "ats_slug": "baseten",
+      "live_jobs_total": 114,
+      "github_stars": 1251,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:09.519Z"
+    },
+    {
+      "name": "Bandwidth",
+      "slug": "bandwidth",
+      "domain": "bandwidth.com",
+      "website": "https://bandwidth.com",
+      "category": "Communications API",
+      "github_org": "Bandwidth",
+      "docs_url": "https://dev.bandwidth.com",
+      "one_liner": "Voice and messaging APIs and SDKs",
+      "ats": "greenhouse",
+      "ats_slug": "bandwidth",
+      "live_jobs_total": 31,
+      "github_stars": 25,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:12.481Z"
+    },
+    {
+      "name": "Braintrust",
+      "slug": "braintrust",
+      "domain": "braintrust.dev",
+      "website": "https://braintrust.dev",
+      "category": "AI dev tools",
+      "github_org": "braintrustdata",
+      "docs_url": "https://www.braintrust.dev/docs",
+      "one_liner": "Evals and observability for LLM apps",
+      "ats": "ashby",
+      "ats_slug": "braintrust",
+      "live_jobs_total": 37,
+      "github_stars": 1094,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:16.317Z"
+    },
+    {
+      "name": "Buildkite",
+      "slug": "buildkite",
+      "domain": "buildkite.com",
+      "website": "https://buildkite.com",
+      "category": "CI/CD",
+      "github_org": "buildkite",
+      "docs_url": "https://buildkite.com/docs",
+      "one_liner": "CI platform with an open-source agent",
+      "ats": "greenhouse",
+      "ats_slug": "buildkite",
+      "live_jobs_total": 16,
+      "github_stars": 1120,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:19.358Z"
+    },
+    {
+      "name": "Camunda",
+      "slug": "camunda",
+      "domain": "camunda.com",
+      "website": "https://camunda.com",
+      "category": "Workflow orchestration",
+      "github_org": "camunda",
+      "docs_url": "https://docs.camunda.io",
+      "one_liner": "Open-source process orchestration",
+      "ats": "ashby",
+      "ats_slug": "camunda",
+      "live_jobs_total": 54,
+      "github_stars": 4377,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:23.436Z"
+    },
+    {
+      "name": "Checkly",
+      "slug": "checkly",
+      "domain": "checklyhq.com",
+      "website": "https://checklyhq.com",
+      "category": "Observability",
+      "github_org": "checkly",
+      "docs_url": "https://www.checklyhq.com/docs",
+      "one_liner": "Monitoring as code",
+      "ats": "ashby",
+      "ats_slug": "checkly",
+      "live_jobs_total": 2,
+      "github_stars": 15313,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:26.793Z"
+    },
+    {
+      "name": "CircleCI",
+      "slug": "circleci",
+      "domain": "circleci.com",
+      "website": "https://circleci.com",
+      "category": "CI/CD",
+      "github_org": "CircleCI-Public",
+      "docs_url": "https://circleci.com/docs",
+      "one_liner": "Hosted CI/CD platform",
+      "ats": "greenhouse",
+      "ats_slug": "circleci",
+      "live_jobs_total": 14,
+      "github_stars": 463,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:30.173Z"
+    },
+    {
+      "name": "Cloudinary",
+      "slug": "cloudinary",
+      "domain": "cloudinary.com",
+      "website": "https://cloudinary.com",
+      "category": "Media API",
+      "github_org": "cloudinary",
+      "docs_url": "https://cloudinary.com/documentation",
+      "one_liner": "Image and video API and SDKs",
+      "ats": "lever",
+      "ats_slug": "cloudinary",
+      "live_jobs_total": 10,
+      "github_stars": 672,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:33.103Z"
+    },
+    {
+      "name": "Cockroach Labs",
+      "slug": "cockroach-labs",
+      "domain": "cockroachlabs.com",
+      "website": "https://cockroachlabs.com",
+      "category": "Database",
+      "github_org": "cockroachdb",
+      "docs_url": "https://www.cockroachlabs.com/docs",
+      "one_liner": "Distributed SQL database",
+      "ats": "greenhouse",
+      "ats_slug": "cockroachlabs",
+      "live_jobs_total": 7,
+      "github_stars": 32661,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:36.228Z"
+    },
+    {
+      "name": "Coder",
+      "slug": "coder",
+      "domain": "coder.com",
+      "website": "https://coder.com",
+      "category": "Developer productivity",
+      "github_org": "coder",
+      "docs_url": "https://coder.com/docs",
+      "one_liner": "Self-hosted cloud development environments",
+      "ats": "ashby",
+      "ats_slug": "coder",
+      "live_jobs_total": 29,
+      "github_stars": 80040,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:39.159Z"
+    },
+    {
+      "name": "Cognition",
+      "slug": "cognition",
+      "domain": "cognition.ai",
+      "website": "https://cognition.ai",
+      "category": "AI dev tools",
+      "github_org": "CognitionAI",
+      "docs_url": "https://docs.devin.ai",
+      "one_liner": "Devin, the AI software engineer",
+      "ats": "ashby",
+      "ats_slug": "cognition",
+      "live_jobs_total": 127,
+      "github_stars": 263,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:40.997Z"
+    },
+    {
+      "name": "Cohere",
+      "slug": "cohere",
+      "domain": "cohere.com",
+      "website": "https://cohere.com",
+      "category": "AI infra",
+      "github_org": "cohere-ai",
+      "docs_url": "https://docs.cohere.com",
+      "one_liner": "LLM API for enterprise developers",
+      "ats": "ashby",
+      "ats_slug": "cohere",
+      "live_jobs_total": 112,
+      "github_stars": 3167,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:43.473Z"
+    },
+    {
+      "name": "Contentful",
+      "slug": "contentful",
+      "domain": "contentful.com",
+      "website": "https://contentful.com",
+      "category": "Headless CMS",
+      "github_org": "contentful",
+      "docs_url": "https://www.contentful.com/developers/docs",
+      "one_liner": "API-first content platform",
+      "ats": "greenhouse",
+      "ats_slug": "contentful",
+      "live_jobs_total": 48,
+      "github_stars": 1292,
+      "checks_passed": 3,
+      "verified_at": "2026-12-07T18:40:46.757Z"
+    },
+    {
+      "name": "Cribl",
+      "slug": "cribl",
+      "domain": "cribl.io",
+      "website": "https://cribl.io",
+      "category": "Observability",
+      "github_org": "criblio",
+      "docs_url": "https://docs.cribl.io",
+      "one_liner": "Data pipeline for logs and metrics",
+      "ats": "ashby",
+      "ats_slug": "cribl",
+      "live_jobs_total": 72,
+      "github_stars": 108,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:49.863Z"
+    },
+    {
+      "name": "Dash0",
+      "slug": "dash0",
+      "domain": "dash0.com",
+      "website": "https://dash0.com",
+      "category": "Observability",
+      "github_org": "dash0hq",
+      "docs_url": "https://www.dash0.com/documentation",
+      "one_liner": "OpenTelemetry-native observability",
+      "ats": "ashby",
+      "ats_slug": "dash0",
+      "live_jobs_total": 6,
+      "github_stars": 591,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:52.554Z"
+    },
+    {
+      "name": "Deepgram",
+      "slug": "deepgram",
+      "domain": "deepgram.com",
+      "website": "https://deepgram.com",
+      "category": "AI API",
+      "github_org": "deepgram",
+      "docs_url": "https://developers.deepgram.com",
+      "one_liner": "Speech API and SDKs",
+      "ats": "ashby",
+      "ats_slug": "deepgram",
+      "live_jobs_total": 38,
+      "github_stars": 824,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:55.380Z"
+    },
+    {
+      "name": "Depot",
+      "slug": "depot",
+      "domain": "depot.dev",
+      "website": "https://depot.dev",
+      "category": "CI/CD",
+      "github_org": "depot",
+      "docs_url": "https://depot.dev/docs",
+      "one_liner": "Faster container and CI builds",
+      "ats": "ashby",
+      "ats_slug": "depot",
+      "live_jobs_total": 2,
+      "github_stars": 362,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:40:58.250Z"
+    },
+    {
+      "name": "Descope",
+      "slug": "descope",
+      "domain": "descope.com",
+      "website": "https://descope.com",
+      "category": "Auth",
+      "github_org": "descope",
+      "docs_url": "https://docs.descope.com",
+      "one_liner": "Authentication APIs and SDKs",
+      "ats": "greenhouse",
+      "ats_slug": "descope",
+      "live_jobs_total": 7,
+      "github_stars": 132,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:00.385Z"
+    },
+    {
+      "name": "Doppler",
+      "slug": "doppler",
+      "domain": "doppler.com",
+      "website": "https://doppler.com",
+      "category": "Secrets management",
+      "github_org": "DopplerHQ",
+      "docs_url": "https://docs.doppler.com",
+      "one_liner": "Secrets platform with a CLI and SDKs",
+      "ats": "ashby",
+      "ats_slug": "doppler",
+      "live_jobs_total": 4,
+      "github_stars": 85933,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:02.799Z"
+    },
+    {
+      "name": "Elastic",
+      "slug": "elastic",
+      "domain": "elastic.co",
+      "website": "https://elastic.co",
+      "category": "Search / observability",
+      "github_org": "elastic",
+      "docs_url": "https://www.elastic.co/docs",
+      "one_liner": "Elasticsearch, Kibana, open source",
+      "ats": "greenhouse",
+      "ats_slug": "elastic",
+      "live_jobs_total": 373,
+      "github_stars": 78987,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:05.603Z"
+    },
+    {
+      "name": "ElevenLabs",
+      "slug": "elevenlabs",
+      "domain": "elevenlabs.io",
+      "website": "https://elevenlabs.io",
+      "category": "AI API",
+      "github_org": "elevenlabs",
+      "docs_url": "https://elevenlabs.io/docs",
+      "one_liner": "Voice AI API and SDKs",
+      "ats": "ashby",
+      "ats_slug": "elevenlabs",
+      "live_jobs_total": 91,
+      "github_stars": 3210,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:07.953Z"
+    },
+    {
+      "name": "Endor Labs",
+      "slug": "endor-labs",
+      "domain": "endorlabs.com",
+      "website": "https://endorlabs.com",
+      "category": "Dev security",
+      "github_org": "endorlabs",
+      "docs_url": "https://docs.endorlabs.com",
+      "one_liner": "Software supply-chain security for developers",
+      "ats": "greenhouse",
+      "ats_slug": "endorlabs",
+      "live_jobs_total": 36,
+      "github_stars": 232,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:10.599Z"
+    },
+    {
+      "name": "Fastly",
+      "slug": "fastly",
+      "domain": "fastly.com",
+      "website": "https://fastly.com",
+      "category": "Edge cloud",
+      "github_org": "fastly",
+      "docs_url": "https://www.fastly.com/documentation",
+      "one_liner": "Edge compute and CDN with a developer API",
+      "ats": "greenhouse",
+      "ats_slug": "fastly",
+      "live_jobs_total": 48,
+      "github_stars": 3876,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:13.885Z"
+    },
+    {
+      "name": "Honeycomb",
+      "slug": "honeycomb",
+      "domain": "honeycomb.io",
+      "website": "https://honeycomb.io",
+      "category": "Observability",
+      "github_org": "honeycombio",
+      "docs_url": "https://docs.honeycomb.io",
+      "one_liner": "Observability for production systems",
+      "ats": "greenhouse",
+      "ats_slug": "honeycomb",
+      "live_jobs_total": 17,
+      "github_stars": 413,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:16.603Z"
+    },
+    {
+      "name": "Infisical",
+      "slug": "infisical",
+      "domain": "infisical.com",
+      "website": "https://infisical.com",
+      "category": "Secrets management",
+      "github_org": "Infisical",
+      "docs_url": "https://infisical.com/docs",
+      "one_liner": "Open-source secrets management",
+      "ats": "ashby",
+      "ats_slug": "infisical",
+      "live_jobs_total": 12,
+      "github_stars": 32980,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:19.317Z"
+    },
+    {
+      "name": "JFrog",
+      "slug": "jfrog",
+      "domain": "jfrog.com",
+      "website": "https://jfrog.com",
+      "category": "DevOps",
+      "github_org": "jfrog",
+      "docs_url": "https://jfrog.com/help",
+      "one_liner": "Artifact management and software supply chain",
+      "ats": "greenhouse",
+      "ats_slug": "jfrog",
+      "live_jobs_total": 86,
+      "github_stars": 595,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:22.487Z"
+    },
+    {
+      "name": "Knock",
+      "slug": "knock",
+      "domain": "knock.app",
+      "website": "https://knock.app",
+      "category": "Notifications API",
+      "github_org": "knocklabs",
+      "docs_url": "https://docs.knock.app",
+      "one_liner": "Notification infrastructure for developers",
+      "ats": "ashby",
+      "ats_slug": "knock",
+      "live_jobs_total": 2,
+      "github_stars": 52,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:25.041Z"
+    },
+    {
+      "name": "Kong",
+      "slug": "kong",
+      "domain": "konghq.com",
+      "website": "https://konghq.com",
+      "category": "API gateway",
+      "github_org": "Kong",
+      "docs_url": "https://docs.konghq.com",
+      "one_liner": "Open-source API gateway",
+      "ats": "ashby",
+      "ats_slug": "kong",
+      "live_jobs_total": 121,
+      "github_stars": 44459,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:28.401Z"
+    },
+    {
+      "name": "Lightning AI",
+      "slug": "lightning-ai",
+      "domain": "lightning.ai",
+      "website": "https://lightning.ai",
+      "category": "AI dev tools",
+      "github_org": "Lightning-AI",
+      "docs_url": "https://lightning.ai/docs",
+      "one_liner": "PyTorch Lightning and an AI development platform",
+      "ats": "greenhouse",
+      "ats_slug": "lightningai",
+      "live_jobs_total": 48,
+      "github_stars": 31494,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:30.510Z"
+    },
+    {
+      "name": "LlamaIndex",
+      "slug": "llamaindex",
+      "domain": "llamaindex.ai",
+      "website": "https://llamaindex.ai",
+      "category": "AI frameworks",
+      "github_org": "run-llama",
+      "docs_url": "https://docs.llamaindex.ai",
+      "one_liner": "Open-source LLM data framework",
+      "ats": "ashby",
+      "ats_slug": "llamaindex",
+      "live_jobs_total": 5,
+      "github_stars": 53179,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:33.699Z"
+    },
+    {
+      "name": "Materialize",
+      "slug": "materialize",
+      "domain": "materialize.com",
+      "website": "https://materialize.com",
+      "category": "Database",
+      "github_org": "MaterializeInc",
+      "docs_url": "https://materialize.com/docs",
+      "one_liner": "Streaming SQL database",
+      "ats": "ashby",
+      "ats_slug": "materialize",
+      "live_jobs_total": 5,
+      "github_stars": 6420,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:36.669Z"
+    },
+    {
+      "name": "Mintlify",
+      "slug": "mintlify",
+      "domain": "mintlify.com",
+      "website": "https://mintlify.com",
+      "category": "Docs platform",
+      "github_org": "mintlify",
+      "docs_url": "https://mintlify.com/docs",
+      "one_liner": "Documentation platform for developer products",
+      "ats": "ashby",
+      "ats_slug": "mintlify",
+      "live_jobs_total": 4,
+      "github_stars": 3127,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:38.873Z"
+    },
+    {
+      "name": "MongoDB",
+      "slug": "mongodb",
+      "domain": "mongodb.com",
+      "website": "https://mongodb.com",
+      "category": "Database",
+      "github_org": "mongodb",
+      "docs_url": "https://www.mongodb.com/docs",
+      "one_liner": "Document database",
+      "ats": "greenhouse",
+      "ats_slug": "mongodb",
+      "live_jobs_total": 429,
+      "github_stars": 28813,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:42.069Z"
+    },
+    {
+      "name": "Neo4j",
+      "slug": "neo4j",
+      "domain": "neo4j.com",
+      "website": "https://neo4j.com",
+      "category": "Database",
+      "github_org": "neo4j",
+      "docs_url": "https://neo4j.com/docs",
+      "one_liner": "Graph database",
+      "ats": "greenhouse",
+      "ats_slug": "neo4j",
+      "live_jobs_total": 57,
+      "github_stars": 17537,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:45.248Z"
+    },
+    {
+      "name": "Netbird",
+      "slug": "netbird",
+      "domain": "netbird.io",
+      "website": "https://netbird.io",
+      "category": "Networking",
+      "github_org": "netbirdio",
+      "docs_url": "https://docs.netbird.io",
+      "one_liner": "Open-source zero-trust VPN",
+      "ats": "ashby",
+      "ats_slug": "netbird",
+      "live_jobs_total": 15,
+      "github_stars": 31589,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:47.837Z"
+    },
+    {
+      "name": "Netlify",
+      "slug": "netlify",
+      "domain": "netlify.com",
+      "website": "https://netlify.com",
+      "category": "Frontend cloud",
+      "github_org": "netlify",
+      "docs_url": "https://docs.netlify.com",
+      "one_liner": "Web deployment platform",
+      "ats": "greenhouse",
+      "ats_slug": "netlify",
+      "live_jobs_total": 5,
+      "github_stars": 4511,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:51.511Z"
+    },
+    {
+      "name": "New Relic",
+      "slug": "new-relic",
+      "domain": "newrelic.com",
+      "website": "https://newrelic.com",
+      "category": "Observability",
+      "github_org": "newrelic",
+      "docs_url": "https://docs.newrelic.com",
+      "one_liner": "Observability platform",
+      "ats": "greenhouse",
+      "ats_slug": "newrelic",
+      "live_jobs_total": 40,
+      "github_stars": 1207,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:54.434Z"
+    },
+    {
+      "name": "Nylas",
+      "slug": "nylas",
+      "domain": "nylas.com",
+      "website": "https://nylas.com",
+      "category": "Communications API",
+      "github_org": "nylas",
+      "docs_url": "https://developer.nylas.com",
+      "one_liner": "Email, calendar and contacts API",
+      "ats": "ashby",
+      "ats_slug": "nylas",
+      "live_jobs_total": 3,
+      "github_stars": 24721,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:41:57.319Z"
+    },
+    {
+      "name": "Orca Security",
+      "slug": "orca-security",
+      "domain": "orca.security",
+      "website": "https://orca.security",
+      "category": "Cloud security",
+      "github_org": "orcasecurity",
+      "docs_url": "https://docs.orcasecurity.io",
+      "one_liner": "Cloud security platform",
+      "ats": "greenhouse",
+      "ats_slug": "orcasecurity",
+      "live_jobs_total": 14,
+      "github_stars": 127,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:00.963Z"
+    },
+    {
+      "name": "PagerDuty",
+      "slug": "pagerduty",
+      "domain": "pagerduty.com",
+      "website": "https://pagerduty.com",
+      "category": "Incident response",
+      "github_org": "PagerDuty",
+      "docs_url": "https://developer.pagerduty.com",
+      "one_liner": "Incident management for engineering teams",
+      "ats": "greenhouse",
+      "ats_slug": "pagerduty",
+      "live_jobs_total": 51,
+      "github_stars": 1054,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:04.199Z"
+    },
+    {
+      "name": "Prefect",
+      "slug": "prefect",
+      "domain": "prefect.io",
+      "website": "https://prefect.io",
+      "category": "Orchestration",
+      "github_org": "PrefectHQ",
+      "docs_url": "https://docs.prefect.io",
+      "one_liner": "Open-source workflow orchestration",
+      "ats": "ashby",
+      "ats_slug": "prefect",
+      "live_jobs_total": 5,
+      "github_stars": 28892,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:06.497Z"
+    },
+    {
+      "name": "Rerun",
+      "slug": "rerun",
+      "domain": "rerun.io",
+      "website": "https://rerun.io",
+      "category": "Developer tools",
+      "github_org": "rerun-io",
+      "docs_url": "https://rerun.io/docs",
+      "one_liner": "Open-source visualization SDK",
+      "ats": "ashby",
+      "ats_slug": "rerun",
+      "live_jobs_total": 4,
+      "github_stars": 11933,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:09.567Z"
+    },
+    {
+      "name": "Sanity",
+      "slug": "sanity",
+      "domain": "sanity.io",
+      "website": "https://sanity.io",
+      "category": "Headless CMS",
+      "github_org": "sanity-io",
+      "docs_url": "https://www.sanity.io/docs",
+      "one_liner": "Content platform with an API and SDKs",
+      "ats": "ashby",
+      "ats_slug": "sanity",
+      "live_jobs_total": 33,
+      "github_stars": 6415,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:13.453Z"
+    },
+    {
+      "name": "Scaleway",
+      "slug": "scaleway",
+      "domain": "scaleway.com",
+      "website": "https://scaleway.com",
+      "category": "Cloud",
+      "github_org": "scaleway",
+      "docs_url": "https://www.scaleway.com/en/docs",
+      "one_liner": "European cloud provider with an API",
+      "ats": "lever",
+      "ats_slug": "scaleway",
+      "live_jobs_total": 38,
+      "github_stars": 1034,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:19.771Z"
+    },
+    {
+      "name": "SigNoz",
+      "slug": "signoz",
+      "domain": "signoz.io",
+      "website": "https://signoz.io",
+      "category": "Observability",
+      "github_org": "SigNoz",
+      "docs_url": "https://signoz.io/docs",
+      "one_liner": "Open-source observability (India-founded)",
+      "ats": "ashby",
+      "ats_slug": "signoz",
+      "live_jobs_total": 15,
+      "github_stars": 32796,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:22.568Z"
+    },
+    {
+      "name": "SingleStore",
+      "slug": "singlestore",
+      "domain": "singlestore.com",
+      "website": "https://singlestore.com",
+      "category": "Database",
+      "github_org": "singlestore-labs",
+      "docs_url": "https://docs.singlestore.com",
+      "one_liner": "Distributed SQL database",
+      "ats": "greenhouse",
+      "ats_slug": "singlestore",
+      "live_jobs_total": 39,
+      "github_stars": 234,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:25.610Z"
+    },
+    {
+      "name": "Snyk",
+      "slug": "snyk",
+      "domain": "snyk.io",
+      "website": "https://snyk.io",
+      "category": "Dev security",
+      "github_org": "snyk",
+      "docs_url": "https://docs.snyk.io",
+      "one_liner": "Developer-first security scanning",
+      "ats": "ashby",
+      "ats_slug": "snyk",
+      "live_jobs_total": 34,
+      "github_stars": 5726,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:29.270Z"
+    },
+    {
+      "name": "Socket",
+      "slug": "socket",
+      "domain": "socket.dev",
+      "website": "https://socket.dev",
+      "category": "Dev security",
+      "github_org": "SocketDev",
+      "docs_url": "https://docs.socket.dev",
+      "one_liner": "Open-source supply-chain security",
+      "ats": "ashby",
+      "ats_slug": "socket",
+      "live_jobs_total": 23,
+      "github_stars": 347,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:31.579Z"
+    },
+    {
+      "name": "StarTree",
+      "slug": "startree",
+      "domain": "startree.ai",
+      "website": "https://startree.ai",
+      "category": "Database",
+      "github_org": "startreedata",
+      "docs_url": "https://dev.startree.ai/docs",
+      "one_liner": "Apache Pinot analytics",
+      "ats": "greenhouse",
+      "ats_slug": "startree",
+      "live_jobs_total": 5,
+      "github_stars": 128,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:39.436Z"
+    },
+    {
+      "name": "Storyblok",
+      "slug": "storyblok",
+      "domain": "storyblok.com",
+      "website": "https://storyblok.com",
+      "category": "Headless CMS",
+      "github_org": "storyblok",
+      "docs_url": "https://www.storyblok.com/docs",
+      "one_liner": "API-first CMS",
+      "ats": "greenhouse",
+      "ats_slug": "storyblok",
+      "live_jobs_total": 9,
+      "github_stars": 141,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:42.330Z"
+    },
+    {
+      "name": "Sumo Logic",
+      "slug": "sumo-logic",
+      "domain": "sumologic.com",
+      "website": "https://sumologic.com",
+      "category": "Observability",
+      "github_org": "SumoLogic",
+      "docs_url": "https://help.sumologic.com",
+      "one_liner": "Log analytics and observability",
+      "ats": "greenhouse",
+      "ats_slug": "sumologic",
+      "live_jobs_total": 27,
+      "github_stars": 158,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:45.047Z"
+    },
+    {
+      "name": "Svix",
+      "slug": "svix",
+      "domain": "svix.com",
+      "website": "https://svix.com",
+      "category": "Webhooks API",
+      "github_org": "svix",
+      "docs_url": "https://docs.svix.com",
+      "one_liner": "Webhooks as a service, open source",
+      "ats": "ashby",
+      "ats_slug": "svix",
+      "live_jobs_total": 3,
+      "github_stars": 3522,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:47.142Z"
+    },
+    {
+      "name": "Tailscale",
+      "slug": "tailscale",
+      "domain": "tailscale.com",
+      "website": "https://tailscale.com",
+      "category": "Networking",
+      "github_org": "tailscale",
+      "docs_url": "https://tailscale.com/kb",
+      "one_liner": "WireGuard-based networking",
+      "ats": "greenhouse",
+      "ats_slug": "tailscale",
+      "live_jobs_total": 90,
+      "github_stars": 40478,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:49.964Z"
+    },
+    {
+      "name": "Together AI",
+      "slug": "together-ai",
+      "domain": "together.ai",
+      "website": "https://together.ai",
+      "category": "AI infra",
+      "github_org": "togethercomputer",
+      "docs_url": "https://docs.together.ai",
+      "one_liner": "Inference and training cloud",
+      "ats": "greenhouse",
+      "ats_slug": "togetherai",
+      "live_jobs_total": 86,
+      "github_stars": 8968,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:52.837Z"
+    },
+    {
+      "name": "Trigger.dev",
+      "slug": "trigger-dev",
+      "domain": "trigger.dev",
+      "website": "https://trigger.dev",
+      "category": "Developer tools",
+      "github_org": "triggerdotdev",
+      "docs_url": "https://trigger.dev/docs",
+      "one_liner": "Open-source background jobs",
+      "ats": "ashby",
+      "ats_slug": "triggerdev",
+      "live_jobs_total": 5,
+      "github_stars": 16912,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:55.722Z"
+    },
+    {
+      "name": "Twilio",
+      "slug": "twilio",
+      "domain": "twilio.com",
+      "website": "https://twilio.com",
+      "category": "Communications API",
+      "github_org": "twilio",
+      "docs_url": "https://www.twilio.com/docs",
+      "one_liner": "Communications APIs",
+      "ats": "greenhouse",
+      "ats_slug": "twilio",
+      "live_jobs_total": 106,
+      "github_stars": 2089,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:42:58.654Z"
+    },
+    {
+      "name": "Vonage",
+      "slug": "vonage",
+      "domain": "vonage.com",
+      "website": "https://vonage.com",
+      "category": "Communications API",
+      "github_org": "Vonage",
+      "docs_url": "https://developer.vonage.com",
+      "one_liner": "Communications APIs",
+      "ats": "greenhouse",
+      "ats_slug": "vonage",
+      "live_jobs_total": 32,
+      "github_stars": 930,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:43:01.715Z"
+    },
+    {
+      "name": "Vultr",
+      "slug": "vultr",
+      "domain": "vultr.com",
+      "website": "https://vultr.com",
+      "category": "Cloud",
+      "github_org": "vultr",
+      "docs_url": "https://docs.vultr.com",
+      "one_liner": "Cloud infrastructure with an API",
+      "ats": "ashby",
+      "ats_slug": "vultr",
+      "live_jobs_total": 72,
+      "github_stars": 567,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:43:04.244Z"
+    },
+    {
+      "name": "WorkOS",
+      "slug": "workos",
+      "domain": "workos.com",
+      "website": "https://workos.com",
+      "category": "Auth",
+      "github_org": "workos",
+      "docs_url": "https://workos.com/docs",
+      "one_liner": "Enterprise auth APIs (SSO, directory sync)",
+      "ats": "ashby",
+      "ats_slug": "workos",
+      "live_jobs_total": 26,
+      "github_stars": 3366,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:43:07.419Z"
+    },
+    {
+      "name": "Zilliz",
+      "slug": "zilliz",
+      "domain": "zilliz.com",
+      "website": "https://zilliz.com",
+      "category": "Database",
+      "github_org": "zilliztech",
+      "docs_url": "https://docs.zilliz.com",
+      "one_liner": "Milvus vector database",
+      "ats": "ashby",
+      "ats_slug": "zilliz",
+      "live_jobs_total": 12,
+      "github_stars": 12763,
+      "checks_passed": 4,
+      "verified_at": "2026-12-07T18:43:10.131Z"
     }
   ]
 }
