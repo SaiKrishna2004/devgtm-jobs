@@ -24,11 +24,12 @@ export function filtersToParams(f: Filters): Record<string, string> {
 }
 
 /** Build a "/?..." URL from filters plus a patch. Any change except page resets to page 1. */
-export function href(f: Filters, patch: Partial<Filters> = {}): string {
+export function href(f: Filters, patch: Partial<Filters> = {}, base = "/"): string {
   const n = { ...f, ...patch };
   if (!("page" in patch)) n.page = 1;
+  if (base !== "/") n.company = "";   // a company page already says which company
   const s = new URLSearchParams(filtersToParams(n)).toString();
-  return s ? `/?${s}` : "/";
+  return s ? `${base}?${s}` : base;
 }
 
 /** Everything cleared (search text included) but the chosen sort is kept. */

@@ -6,12 +6,12 @@ import { ApplyForm } from "@/components/apply-form";
 import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
 import { CompanySignals } from "@/components/company-signals";
-import { JobRow, jobPath } from "@/components/job-row";
+import { JobRow, companyPath, jobPath } from "@/components/job-row";
 import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary, payParts, displayTitle } from "@/lib/format";
 import { ReportJob } from "@/components/report-job";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
-import { getClosedStub, getJobDetail, getRelated, type JobDetail } from "@/lib/jobs";
+import { getClosedStub, getJobDetail, getMoreAndSimilar, getRelated, type JobDetail } from "@/lib/jobs";
 import { htmlToText, sanitizeJobHtml } from "@/lib/sanitize";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -117,8 +117,7 @@ export default async function JobPage({ params }: Props) {
   if (job.years_min != null) chips.push(`${job.years_min}+ yrs`);
   if (job.visa_sponsorship === true) chips.push("Visa sponsorship");
   if (job.visa_sponsorship === false) chips.push("No visa sponsorship");
-  const related = (await getRelated(c.id, job.role_family, job.dedupe_key).catch(() => [])).slice(0, 3);
-  const now = Date.now();
+  const { more, similar } = await getMoreAndSimilar(job).catch(() => ({ more: [], similar: [] }));
 
   return (
     <main className="mx-auto max-w-[1100px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 md:pb-8">
@@ -128,11 +127,11 @@ export default async function JobPage({ params }: Props) {
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
           <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-            <CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} size={48} />
+            <Link href={companyPath(c.slug)} aria-label={`${c.name}: all open roles`} className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"><CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} size={48} /></Link>
             <div className="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
               <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{displayTitle(job.title)}</h1>
               <p className="mt-1 text-muted-foreground">
-                <Link href={`/?company=${c.slug}`} className="text-foreground hover:underline">{c.name}</Link>
+                <Link href={companyPath(c.slug)} className="text-foreground hover:underline">{c.name}</Link>
                 <> · {locationSummary(job.locations)}</>
               </p>
             </div>
@@ -180,9 +179,9 @@ export default async function JobPage({ params }: Props) {
           <section aria-labelledby="co" className="rounded-lg border p-4">
             <h2 id="co" className="sr-only">About {c.name}</h2>
             <div className="flex items-center gap-3">
-              <CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} />
+              <Link href={companyPath(c.slug)} aria-label={`${c.name}: all open roles`} className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"><CompanyLogo name={c.name} domain={c.domain} logoUrl={c.logo_url} /></Link>
               <div className="min-w-0">
-                <p className="truncate font-medium">{c.name}</p>
+                <p className="truncate font-medium"><Link href={companyPath(c.slug)} className="hover:underline">{c.name}</Link></p>
                 {c.category && <p className="truncate text-xs text-muted-foreground">{c.category}</p>}
               </div>
             </div>
@@ -216,10 +215,17 @@ export default async function JobPage({ params }: Props) {
         </div>
       )}
 
-      {related.length > 0 && (
-        <section className="mt-14" aria-labelledby="more">
-          <h2 id="more" className="mb-2 text-sm font-medium">More open roles</h2>
-          <ul className="divide-y divide-border/60">{related.map((r) => <JobRow key={r.id} card={r} now={now} />)}</ul>
+      {more.length > 0 && (
+        <section className="mt-14" aria-labelledby="more" data-testid="more-at-company">
+          <h2 id="more" className="mb-2 text-sm font-medium">More roles at {c.name}</h2>
+          <ul className="divide-y divide-border/60">{more.map((r) => <JobRow key={r.id} card={r} showSignals={false} />)}</ul>
+          {(c.open_roles ?? 0) > more.length + 1 && <Link href={companyPath(c.slug)} className="mt-2 inline-flex min-h-11 items-center px-3 text-sm text-muted-foreground hover:text-foreground">See all {c.open_roles} roles at {c.name} →</Link>}
+        </section>
+      )}
+      {similar.length > 0 && (
+        <section className="mt-10" aria-labelledby="similar" data-testid="similar-roles">
+          <h2 id="similar" className="mb-2 text-sm font-medium">Similar roles</h2>
+          <ul className="divide-y divide-border/60">{similar.map((r) => <JobRow key={r.id} card={r} showSignals={false} />)}</ul>
         </section>
       )}
     </main>

@@ -21,7 +21,7 @@ function Select({ id, label, icon, value, onChange, title, children }: { id: str
 }
 
 /** How to order the list. "Highest pay" compares yearly USD (base where a role lists it, otherwise OTE). */
-export function SortSelect({ f }: { f: Filters }) {
+export function SortSelect({ f, base = "/" }: { f: Filters; base?: string }) {
   const router = useRouter();
   const choices: readonly Sort[] = SORT_CHOICES.includes(f.sort) ? SORT_CHOICES : [...SORT_CHOICES, f.sort];
   return (
@@ -31,7 +31,7 @@ export function SortSelect({ f }: { f: Filters }) {
       icon={<ArrowDownUp className="size-4" />}
       value={f.sort}
       title="Highest pay compares yearly pay in USD: base where a role lists it, otherwise OTE. Other currencies are converted at the latest daily rate (approx.)."
-      onChange={(v) => router.push(href(f, { sort: v as Sort }), { scroll: false })}
+      onChange={(v) => router.push(href(f, { sort: v as Sort }, base), { scroll: false })}
     >
       {choices.map((s) => <option key={s} value={s}>{SORT_LABELS[s]}</option>)}
     </Select>
@@ -39,7 +39,7 @@ export function SortSelect({ f }: { f: Filters }) {
 }
 
 /** How recent. Separate from Filters: it is a window on time, not a property of the role. */
-export function PostedSelect({ f }: { f: Filters }) {
+export function PostedSelect({ f, base = "/" }: { f: Filters; base?: string }) {
   const router = useRouter();
   return (
     <Select
@@ -47,7 +47,7 @@ export function PostedSelect({ f }: { f: Filters }) {
       label="Date posted"
       icon={<CalendarClock className="size-4" />}
       value={f.posted}
-      onChange={(v) => router.push(href(f, { posted: v as Posted }), { scroll: false })}
+      onChange={(v) => router.push(href(f, { posted: v as Posted }, base), { scroll: false })}
     >
       <option value="">Any date</option>
       {POSTED.map((p) => <option key={p} value={p}>{POSTED_LABELS[p]}</option>)}

@@ -8,6 +8,7 @@ import { ReoInline } from "@/components/reo-inline";
 import { SearchBox } from "@/components/search-box";
 import { PostedSelect, SortSelect } from "@/components/sort-select";
 import { SaveSearch } from "@/components/save-search";
+import { broadeners } from "@/lib/broaden";
 import { countNewSince, getFeed, getHeadlineRoles, getStats, parseFilters } from "@/lib/jobs";
 import { LocalTime } from "@/components/local-time";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +38,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     countNewSince(parseFilters({}), new Date(now - 7 * 86_400_000).toISOString()).catch(() => null),
     createClient().then((s) => s.rpc("last_ingest_at")).then((r) => (typeof r.data === "string" ? r.data : null)).catch(() => null),
   ]);
+
+  // Empty result: which single widening would bring roles back, and how many. Exact totals from the same cached feed query; the best 3 are shown.
+  const widen = feed.items.length === 0
+    ? (await Promise.all(broadeners(f).map(async (b) => ({ ...b, total: await getFeed({ ...f, ...b.patch, page: 1 }).then((r) => r.total).catch(() => 0) }))))
+        .filter((b) => b.total > 0).sort((a, b) => b.total - a.total).slice(0, 3)
+    : [];
 
   let jobIndex = 0;
   const seenCompany = new Set<string>(); // company signals show on a company's first card on the page, not on every row
@@ -90,7 +97,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           {feed.items.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border/60 px-6 py-12 text-center">
               <h2 className="text-base font-medium">{f.q && activeCount(f) === 0 ? `No roles match “${f.q}”` : "No roles match these filters"}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Try a broader search, or clear a filter. New roles are checked every day.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try a broader search, or clear a filter. New roles are checked twice a day.</p>
+              {widen.length > 0 && (
+                <ul className="mt-5 flex flex-wrap justify-center gap-2" data-testid="broadeners">
+                  {widen.map((b) => (
+                    <li key={b.label}>
+                      <Link href={href(f, b.patch)} className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                        {b.label} <span className="ml-1.5 tabular-nums text-muted-foreground">({b.total.toLocaleString("en-US")})</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <Link href={href(f, CLEARED)} className="mt-5 inline-flex h-11 items-center rounded-lg bg-brand px-5 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 Clear filters
               </Link>

@@ -321,3 +321,49 @@ export async function getRelated(companyId: string, family: string, excludeKey?:
   }
   return out;
 }
+
+
+/** One company by slug for its page (null when unknown or opted out). Works for a company with no live role too. */
+export const getCompany = unstable_cache(
+  async (slug: string): Promise<Company | null> => {
+    const { data, error } = await anon().from("companies").select(COMPANY_COLS).eq("slug", slug).eq("opted_out", false).maybeSingle();
+    if (error) throw new Error("company read failed");
+    if (!data) return null;
+    const { opted_out, ...c } = data as unknown as Company & { opted_out?: boolean };
+    void opted_out;
+    return c;
+  },
+  ["company-v1"],
+  { revalidate: 3600, tags: ["jobs"] },
+);
+
+/** Every company with a live role, for the sitemap. */
+export async function getCompanySlugs(): Promise<string[]> {
+  const { data, error } = await anon().from("live_jobs").select("company_slug").limit(5000);
+  if (error) throw new Error("slugs read failed");
+  return [...new Set((data ?? []).map((r) => (r as { company_slug: string }).company_slug))];
+}
+
+/** "More roles at <company>" (up to 4) and "Similar roles" (same family, same country if the role has one; up to 4). Neither repeats the current role or the other list. */
+export async function getMoreAndSimilar(job: { id: string; company_id: string; role_family: string; dedupe_key: string; countries: string[] }): Promise<{ more: Card[]; similar: Card[] }> {
+  const sb = anon();
+  const top = async (p: Record<string, unknown>, lim: number) => {
+    const { data, error } = await sb.rpc("feed_top", { p: { exclude_key: job.dedupe_key, ...p }, lim });
+    if (error) throw new Error("related read failed");
+    return ((data ?? []) as RpcCard[]).map(toCard);
+  };
+  const country = job.countries.find((c) => c !== ANYWHERE);
+  const [more, similarRaw] = await Promise.all([
+    top({ company_id: job.company_id }, 4),
+    top({ family: [job.role_family], ...(country ? { country: [country] } : {}) }, 12),
+  ]);
+  const keys = new Set([job.dedupe_key, ...more.map((m) => m.dedupe_key)]);
+  const ids = new Set([job.id, ...more.map((m) => m.id)]);
+  const similar: Card[] = [];
+  for (const c of similarRaw) {
+    if (ids.has(c.id) || keys.has(c.dedupe_key) || c.company_id === job.company_id) continue;
+    keys.add(c.dedupe_key); similar.push(c);
+    if (similar.length === 4) break;
+  }
+  return { more: more.filter((m) => m.id !== job.id), similar };
+}

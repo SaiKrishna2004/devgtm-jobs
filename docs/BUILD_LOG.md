@@ -43,3 +43,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Admin console v2 (0025 pending): Overview, bulk review with canned reasons, Jobs close/reopen (admin-closed stays closed after ingest), Users with suspension enforced by triggers, Blocklist on email_suppression, server-side Reo click log. Decision: make/remove admin now exists in the app (SECURITY.md updated), because Sai asked for it.
 - Final task: twice-daily ingest, location and pay-placeholder fixes (39 -> 19 no-location), Batch D quick wins, /terms + 404, test data removed, About made accurate.
 - Last polish: hero/list/About share one query, two-line mobile hero with relative refresh time, one logo box, new dot removed.
+- v1.1: company pages, More roles / Similar roles on the job page, empty-state broadeners with counts (no migration).

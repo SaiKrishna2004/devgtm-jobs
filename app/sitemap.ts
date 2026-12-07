@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { jobPath } from "@/components/job-row";
 import { createClient } from "@supabase/supabase-js";
+import { getCompanySlugs } from "@/lib/jobs";
 import { siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -20,12 +21,13 @@ async function liveJobs(): Promise<{ id: string; title: string; last_verified_at
 
 /** Home, About, Privacy and every live job (one URL per posting, the page a shared link points to). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const jobs = await liveJobs().catch(() => []);
+  const [jobs, companies] = await Promise.all([liveJobs().catch(() => []), getCompanySlugs().catch(() => [] as string[])]);
   return [
     { url: `${siteUrl}/`, changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${siteUrl}/privacy`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/terms`, changeFrequency: "monthly", priority: 0.3 },
+    ...companies.map((s) => ({ url: `${siteUrl}/companies/${s}`, changeFrequency: "daily" as const, priority: 0.6 })),
     ...jobs.map((j) => ({ url: `${siteUrl}${jobPath(j)}`, lastModified: j.last_verified_at, changeFrequency: "daily" as const, priority: 0.7 })),
   ];
 }

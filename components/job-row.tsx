@@ -5,29 +5,36 @@ import { CompanySignals } from "@/components/company-signals";
 import { FAMILY_LABELS, locationSummary, WORKPLACE_LABELS, ago, displayTitle, hasSalary, payParts, slugify } from "@/lib/format";
 import { shownDate, type Card } from "@/lib/jobs";
 
+export function companyPath(slug: string) {
+  return `/companies/${slug}`;
+}
+
 export function jobPath(c: { id: string; title: string }) {
   return `/jobs/${c.id}-${slugify(c.title)}`;
 }
 
 export function JobRow({ card, showSignals = true }: { card: Card; now?: number; showSignals?: boolean }) {
-  const meta = [card.company.name, locationSummary(card.locations)].filter(Boolean);
+  const where = locationSummary(card.locations);
   return (
     <li className="relative">
-      <Link
-        href={jobPath(card)}
-        className="group flex min-h-16 items-start gap-3 rounded-lg py-3 pl-3 pr-11 md:pr-16 md:items-center outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
-      >
-        <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
+      {/* The whole row opens the role (a stretched link on the title); the logo and the company name are their own links above it. */}
+      <div className="group relative flex min-h-16 items-start gap-3 rounded-lg py-3 pl-3 pr-11 transition-colors hover:bg-accent sm:gap-4 md:items-center md:pr-16">
+        <Link href={companyPath(card.company.slug)} tabIndex={-1} aria-hidden className="relative z-10 shrink-0 rounded-lg">
+          <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
+        </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2 md:items-center">
             {/* Title and meta share one left edge. */}
             <h3 className="min-w-0 text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">
-              {displayTitle(card.title)}
+              <Link href={jobPath(card)} className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring">{displayTitle(card.title)}</Link>
             </h3>
             {card.is_founding && <span className="hidden shrink-0 rounded bg-muted px-1.5 text-[11px] font-medium text-brand sm:inline">Founding</span>}
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
-            <span className="truncate">{meta.join(" · ")}</span>
+            <span className="truncate">
+              <Link href={companyPath(card.company.slug)} className="relative z-10 rounded-sm outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">{card.company.name}</Link>
+              {where ? ` · ${where}` : ""}
+            </span>
             {card.workplace !== "unknown" && (
               <span className="rounded bg-muted px-1.5 text-[11px]">{WORKPLACE_LABELS[card.workplace]}</span>
             )}
@@ -47,7 +54,7 @@ export function JobRow({ card, showSignals = true }: { card: Card; now?: number;
           <p className="min-h-5 text-[14px] font-semibold tabular-nums">{hasSalary(card) ? <Pay card={card} /> : null}</p>
           <p className="text-xs tabular-nums text-muted-foreground">Posted {ago(shownDate(card))}</p>
         </div>
-      </Link>
+      </div>
       <div className="absolute right-0 top-2 md:right-1 md:top-1/2 md:-translate-y-1/2"><SaveButton jobId={card.id} title={card.title} /></div>
     </li>
   );
