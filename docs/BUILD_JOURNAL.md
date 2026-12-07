@@ -418,6 +418,8 @@ New rule for Claude chat: after every batch, an unprompted verdict (score, top 3
 - **Checked** at 390 and 1280, light and dark (screenshots in test-results/polish).
 - **Lesson:** two numbers that "mean the same" must come from one query, not two caches that happen to agree most of the time.
 
+- 8 Dec ~1:55 AM, Claude chat checked the polish live (phone size, light mode): the job page shows the logo in the new uniform box, "Verified live · checked 1h ago · from Grafana Labs' careers page" (possessive fixed), a sticky Apply bar with the pay, and the hero and list counts now come from one query (2,269 both). Recommendation sent: keep all four accounts (they are Sai's own), then freeze as v1.0.
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
