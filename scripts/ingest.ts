@@ -19,6 +19,7 @@ import { fetchAshby } from "../lib/ats/ashby";
 import { fetchGreenhouse, fetchGreenhousePay } from "../lib/ats/greenhouse";
 import { fetchLever } from "../lib/ats/lever";
 import { sleep } from "../lib/ats/http";
+import { PayBudget, boardHash, jittered, jobHash, logoDue, mapPool, payPlan, type PayPlan } from "../lib/ingest-plan";
 import type { RawJob } from "../lib/ats/types";
 
 try {
@@ -38,6 +39,7 @@ type JobInsert = Database["public"]["Tables"]["jobs"]["Insert"];
 const FAMILIES: RoleFamily[] = ["sales", "solutions", "devrel", "marketing", "revops", "customer_success", "partnerships"];
 const REOPEN_WINDOW_MS = 30 * 24 * 3600 * 1000;
 const GAP_MS = 300;
+const POOL_SIZE = 6; // companies in flight; lib/ats/http.ts also caps requests at 6 at once and 2 per ATS host
 const FORCE_PAY = process.env.FORCE_PAY === "1";
 
 // Must match the generated jobs.dedupe_key column (0002_suppression.sql).
@@ -113,30 +115,69 @@ async function main() {
   const stats = { checked: 0, listings: 0, seen: 0, new: 0, closed: closedUnlisted,  rejectedUrl: 0, rejectedTitle: 0, payConflicts: 0 };
   const rejected: { company: string; title: string; url: string | null }[] = [];
 
-  for (const [i, c] of companies.entries()) {
-    if (i > 0) await sleep(GAP_MS);
+  // What we knew about each board last time (hash, failures). A missing table means migration 0020 is not applied yet: stop, do not half-run.
+  const { data: bsRows, error: bsErr } = await supabase.from("board_state").select("company_id, content_hash, consecutive_failures");
+  if (bsErr) throw new Error(`board_state read failed (is migration 0020 applied?): ${bsErr.message}`);
+  const prevState = new Map((bsRows ?? []).map((r) => [r.company_id, r]));
+  type NextState = { company_id: string; content_hash?: string | null; listing_count?: number; kept_count?: number; rejected_title?: number; rejected_url?: number; last_checked_at: string; last_changed_at?: string; last_ok_at?: string; consecutive_failures: number; last_error: string | null; last_duration_ms: number };
+  const nextState: NextState[] = [];
+  const payBudget = new PayBudget();
+  const pay = { new: 0, recheck: 0, deferred: 0, stamped: 0 };
+  const boards = { unchanged: 0, changed: 0, failed: 0, jobsSkipped: 0, jobsProcessed: 0 };
+  const FORCE_ALL = process.env.FORCE_ALL === "1";
+  const t0 = Date.now();
+
+  async function processCompany(c: (typeof companies)[number]) {
+    const started = Date.now();
     stats.checked++;
     const ats = c.ats as keyof typeof FETCHERS;
+    const prevBoard = prevState.get(c.id);
+    const fail = (message: string) => {
+      boards.failed++;
+      nextState.push({ company_id: c.id, last_checked_at: new Date().toISOString(), consecutive_failures: (prevBoard?.consecutive_failures ?? 0) + 1, last_error: message.slice(0, 300), last_duration_ms: Date.now() - started });
+    };
     let raw: RawJob[];
     try {
       raw = await FETCHERS[ats](c.ats_slug!);
     } catch (e) {
-      errors.push({ company: c.slug, error: e instanceof Error ? e.message : "fetch failed" });
+      const message = e instanceof Error ? e.message : "fetch failed";
+      errors.push({ company: c.slug, error: message });
       console.warn(`  ! ${c.slug}: board fetch failed, nothing closed`);
-      continue; // layer 4: a failed fetch never closes jobs
+      fail(message);
+      return; // layer 4: a failed fetch never closes jobs
     }
     stats.listings += raw.length;
+    const hash = boardHash({ domain: c.domain, ats, ats_slug: c.ats_slug! }, raw);
+    const checkedAt = new Date().toISOString();
+
+    // Unchanged board: nothing to classify, sanitize, look up or write. Only say "we looked, they are still there".
+    if (!FORCE_ALL && prevBoard?.content_hash === hash) {
+      const { count, error } = await supabase.from("jobs").update({ last_seen_at: checkedAt, last_verified_at: checkedAt }, { count: "exact" }).eq("company_id", c.id).neq("source", "direct").eq("status", "live");
+      if (!error) {
+        boards.unchanged++;
+        stats.seen += count ?? 0;
+        const kept = await supabase.from("board_state").select("kept_count, rejected_title, rejected_url").eq("company_id", c.id).maybeSingle();
+        stats.rejectedTitle += kept.data?.rejected_title ?? 0;
+        stats.rejectedUrl += kept.data?.rejected_url ?? 0;
+        nextState.push({ company_id: c.id, last_checked_at: checkedAt, last_ok_at: checkedAt, consecutive_failures: 0, last_error: null, last_duration_ms: Date.now() - started });
+        console.log(`  ${c.slug.padEnd(18)} ${ats.padEnd(10)} listings ${String(raw.length).padStart(3)}  unchanged, ${count ?? 0} stamped`);
+        return;
+      }
+      console.warn(`  ! ${c.slug}: stamping failed (${error.message}), processing in full`); // fall through to the full path
+    }
+    boards.changed++;
 
     // Existing non-direct rows for this company (any status) for first_seen_at and closing logic.
     const { data: existingRows, error: eErr } = await supabase
       .from("jobs")
-      .select("id, external_id, status, first_seen_at, closed_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, salary_basis, source")
+      .select("id, external_id, status, first_seen_at, closed_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, salary_basis, source, content_hash, pay_checked_at")
       .eq("company_id", c.id)
       .neq("source", "direct")
       .limit(5000);
     if (eErr) {
       errors.push({ company: c.slug, error: `existing query: ${eErr.message}` });
-      continue;
+      fail(`existing query: ${eErr.message}`);
+      return;
     }
     const existing = new Map((existingRows ?? []).filter((r) => r.source === ats).map((r) => [r.external_id, r]));
     const closedByKey = new Map<string, string>(); // dedupe_key -> first_seen_at of a recently closed copy
@@ -147,36 +188,58 @@ async function main() {
     }
 
     const now = new Date().toISOString();
+    const nowMs = Date.now();
     const rows = new Map<string, JobInsert>();
+    const stampIds: string[] = [];          // unchanged jobs on a changed board: not re-processed, only stamped
+    const seenExternal = new Set<string>(); // every job still on the board and kept, processed or stamped
+    let rejTitle = 0, rejUrl = 0;
     for (const j of raw) {
       const cls = classifyTitle(j.title);
       if (!cls) {
-        stats.rejectedTitle++;
+        stats.rejectedTitle++; rejTitle++;
         rejected.push({ company: c.slug, title: j.title, url: j.apply_url });
         continue;
       }
       if (!isAllowedApplyUrl(j.apply_url, c.domain)) {
-        stats.rejectedUrl++;
+        stats.rejectedUrl++; rejUrl++;
         continue;
       }
       const prev = existing.get(j.external_id);
       if (prev && (prev.status === "rejected" || prev.status === "pending")) continue; // admin decision stands
+      const h = jobHash(j);
+      const hashChanged = prev?.content_hash != null && prev.content_hash !== h;
+      const hasPay = !!(prev?.salary_min && prev.salary_max && prev.salary_currency && prev.salary_period);
+      const plan: PayPlan = ats === "greenhouse" ? payPlan({ isNew: !prev, hashChanged, hasPay, payCheckedAt: prev?.pay_checked_at ?? null, now: nowMs, force: FORCE_PAY || FORCE_ALL }) : "keep";
+
+      // Same content as last time, still live, nothing to look up: do not recompute or rewrite the row.
+      if (!FORCE_ALL && prev && prev.status === "live" && prev.content_hash === h && (plan === "keep")) {
+        stampIds.push(prev.id);
+        seenExternal.add(j.external_id);
+        boards.jobsSkipped++;
+        continue;
+      }
+      boards.jobsProcessed++;
 
       const html = sanitizeJobHtml(j.description_html);
       const text = htmlToText(html);
-      // Pay: the ATS's structured figure wins (already vetted in the mapper). Greenhouse needs one extra request per job;
-      // a job that already has a stored figure keeps it unless FORCE_PAY=1 (used after a pay-rule change to re-vet everything).
+      // Pay: the ATS's structured figure wins (already vetted in the mapper). Greenhouse needs one extra request per job, so it is only made
+      // for new or changed jobs, and as a weekly recheck while the run's budget lasts (payPlan). A lookup that fails keeps what is stored.
       let salary: Salary | null = j.salary;
+      let payCheckedAt = prev?.pay_checked_at ?? null;
       if (!salary && ats === "greenhouse") {
-        if (prev?.salary_min && prev.salary_max && prev.salary_currency && prev.salary_period && !FORCE_PAY) {
-          salary = { min: prev.salary_min, max: prev.salary_max, currency: prev.salary_currency, period: prev.salary_period as Salary["period"], basis: (prev.salary_basis as Salary["basis"]) ?? null };
-        } else {
-          await sleep(GAP_MS);
+        const storedPay = hasPay ? { min: prev!.salary_min!, max: prev!.salary_max!, currency: prev!.salary_currency!, period: prev!.salary_period as Salary["period"], basis: (prev!.salary_basis ?? null) as Salary["basis"] } : null;
+        if ((plan === "lookup-new" || plan === "lookup-recheck") && payBudget.take(plan)) {
           try {
             salary = await fetchGreenhousePay(c.ats_slug!, j.external_id);
+            payCheckedAt = jittered(nowMs);
+            if (plan === "lookup-new") pay.new++; else pay.recheck++;
           } catch {
-            /* pay is optional; keep going */
+            salary = storedPay; // pay is optional and a failed lookup must not erase a known figure; it stays due
           }
+        } else {
+          salary = storedPay;
+          if (plan === "stamp-only") { payCheckedAt = jittered(nowMs); pay.stamped++; }
+          else if (plan !== "keep") pay.deferred++;
         }
       }
       // The description may state pay too. If it disagrees with the ATS figure we do not know which is right: show none.
@@ -190,6 +253,7 @@ async function main() {
 
       const workplace = extractWorkplace(j.location, j.workplace_hint, text);
       const key = dedupeKey(c.id, j.title, workplace);
+      seenExternal.add(j.external_id);
       rows.set(j.external_id, {
         company_id: c.id,
         source: ats,
@@ -217,27 +281,45 @@ async function main() {
         last_verified_at: now,
         closed_at: null,
         status: "live",
+        content_hash: h,
+        pay_checked_at: payCheckedAt,
       });
     }
 
     const list = [...rows.values()];
-    stats.seen += list.length;
+    stats.seen += list.length + stampIds.length;
     stats.new += list.filter((r) => !existing.has(r.external_id)).length;
     if (list.length) {
       const { error } = await supabase.from("jobs").upsert(list, { onConflict: "source,external_id" });
       if (error) {
         errors.push({ company: c.slug, error: `upsert: ${error.message}` });
-        continue; // do not close anything if we could not write
+        fail(`upsert: ${error.message}`);
+        return; // do not close anything if we could not write
       }
     }
+    for (let i = 0; i < stampIds.length; i += 200) {
+      const { error } = await supabase.from("jobs").update({ last_seen_at: now, last_verified_at: now }).in("id", stampIds.slice(i, i + 200));
+      if (error) { errors.push({ company: c.slug, error: `stamp: ${error.message}` }); fail(`stamp: ${error.message}`); return; }
+    }
     // Close live jobs that are no longer on a board we fetched successfully.
-    const gone = [...existing.values()].filter((r) => r.status === "live" && !rows.has(r.external_id)).map((r) => r.id);
+    const gone = [...existing.values()].filter((r) => r.status === "live" && !seenExternal.has(r.external_id)).map((r) => r.id);
     if (gone.length) {
       const { error } = await supabase.from("jobs").update({ status: "closed", closed_at: now }).in("id", gone);
       if (error) errors.push({ company: c.slug, error: `close: ${error.message}` });
       else stats.closed += gone.length;
     }
-    console.log(`  ${c.slug.padEnd(18)} ${ats.padEnd(10)} listings ${String(raw.length).padStart(3)}  kept ${String(list.length).padStart(3)}`);
+    nextState.push({ company_id: c.id, content_hash: hash, listing_count: raw.length, kept_count: seenExternal.size, rejected_title: rejTitle, rejected_url: rejUrl, last_checked_at: now, last_changed_at: now, last_ok_at: now, consecutive_failures: 0, last_error: null, last_duration_ms: Date.now() - started });
+    console.log(`  ${c.slug.padEnd(18)} ${ats.padEnd(10)} listings ${String(raw.length).padStart(3)}  kept ${String(seenExternal.size).padStart(3)}  (rewrote ${list.length}, stamped ${stampIds.length})`);
+  }
+
+  await mapPool(companies, POOL_SIZE, processCompany);
+  const boardsSeconds = (Date.now() - t0) / 1000;
+  console.log(`\nBoards: ${boards.changed} processed, ${boards.unchanged} unchanged, ${boards.failed} failed. Jobs: ${boards.jobsProcessed} processed, ${boards.jobsSkipped} unchanged. Pay lookups: ${pay.new} new/changed + ${pay.recheck} rechecks (${pay.deferred} deferred to a later run, ${pay.stamped} figures already stored). ${boardsSeconds.toFixed(1)} s`);
+
+  // Remember what we saw: hashes (only for boards written successfully) and health (every board).
+  if (nextState.length) {
+    const { error } = await supabase.from("board_state").upsert(nextState, { onConflict: "company_id" });
+    if (error) console.warn("WARN: board_state upsert failed:", error.message);
   }
 
   if (REJECTED_LOG) writeFileSync(REJECTED_LOG, rejected.map((r) => `${r.company}\t${r.title}\t${r.url ?? ""}`).join("\n"));
@@ -310,23 +392,27 @@ async function main() {
   for (const [n, k] of top.slice(0, 5)) console.log(`  ${n.padEnd(14)} ${String(k).padStart(4)}  ${((100 * k) / total).toFixed(1)}%`);
   console.log(`  top 5 together ${((100 * top.slice(0, 5).reduce((a, [, k]) => a + k, 0)) / total).toFixed(1)}%`);
 
-  // Logos: fetched once per company from its own domain and stored in our public bucket, so visitors never call a third party.
+  // Logos: fetched from the company's own domain and stored in our public bucket, so visitors never call a third party.
+  // Only when missing (or not ours yet) or last checked 7+ days ago; check dates are staggered so they do not all fall due on one day.
   try {
     const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/logos/`;
-    const { data: cos } = await supabase.from("companies").select("id, slug, domain, logo_url");
-    let cached = 0, missing = 0;
+    const { data: cos } = await supabase.from("companies").select("id, slug, domain, logo_url, logo_checked_at");
+    const nowMs = Date.now();
+    let cached = 0, missing = 0, skipped = 0;
     for (const co of cos ?? []) {
-      if (co.logo_url?.startsWith(base) && process.env.FORCE_LOGOS !== "1") continue;
+      const ours = !!co.logo_url?.startsWith(base);
+      if (ours && !logoDue(co, nowMs) && process.env.FORCE_LOGOS !== "1") { skipped++; continue; }
       await sleep(GAP_MS);
       const logo = await fetchLogo(co.domain);
-      if (!logo) { missing++; if (co.logo_url && !co.logo_url.startsWith(base)) await supabase.from("companies").update({ logo_url: null }).eq("id", co.id); continue; }
+      const checked = { logo_checked_at: jittered(nowMs) };
+      if (!logo) { missing++; await supabase.from("companies").update(ours ? checked : { ...checked, logo_url: null }).eq("id", co.id); continue; }
       const path = `${co.slug}.${logo.ext}`;
       const up = await supabase.storage.from("logos").upload(path, logo.bytes, { contentType: logo.mime, upsert: true });
       if (up.error) { missing++; continue; }
-      await supabase.from("companies").update({ logo_url: `${base}${path}?v=${new Date().toISOString().slice(0, 10)}` }).eq("id", co.id);
+      await supabase.from("companies").update({ ...checked, logo_url: `${base}${path}?v=${new Date().toISOString().slice(0, 10)}` }).eq("id", co.id);
       cached++;
     }
-    console.log(`Logos: ${cached} cached, ${missing} without one (initials are shown)`);
+    console.log(`Logos: ${cached} refreshed, ${skipped} not due, ${missing} without one (initials are shown)`);
   } catch (e) {
     console.warn("WARN: logo cache failed:", e instanceof Error ? e.message : e);
   }

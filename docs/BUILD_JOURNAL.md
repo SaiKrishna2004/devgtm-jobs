@@ -297,6 +297,21 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - **Fix / what testing found:** I overwrote the existing lib/countries.test.ts with a new file (unit count fell 262 to 214; caught by the number, restored, my test appended). The migration data-fix cannot be seen by the SQL suite (empty tables), so I ran 0019 on PGlite with real-looking values: "united kingdom" and "  GERMANY " were fixed, "UK", "Narnia", "Anywhere" and "Côte" became NULL. A unit test fails if the CHECK list and lib/countries.ts drift. The design critic (light and dark) found the dark menu panel the same colour as the page, an email-driven width that ran to the screen edge at 360 px, and a trigger with no resting border; all fixed. I skipped its taste-only notes (avatar saturation, placeholder contrast that already measures about 6:1).
 - **Lesson:** Never write a new test file without checking the name is free. When a count drops, find out why before going on. A native select, styled with the design system's chevron, is the right searchable-country control on a phone.
 
+### 7.33 Restored chat-side entries (Claude chat, 7 Dec evening)
+These were written by Claude chat on 7 Dec but did not land: its script inserted them before a "---" line that a later commit had removed, and the script did not check that the insert happened. Fixed: inserts now assert they matched. Restored here:
+- ~4 PM, smoke test after 0016 (function grants), on Sai's phone: posting a new role worked (went to review, so the insert triggers still fire with EXECUTE revoked) and admin approve worked. CI #27 green with the new test:sql step.
+- Supabase Security Advisor after 0017: 20 warnings, 0 errors (from 39), each documented in SECURITY.md as intended. Performance Advisor: 0 errors, 0 warnings. CI green on f345d2f.
+- The account itself was missing (Sai: no profile page, no name, no visible Sign out). Why: the plan and UX_STANDARD were written page by page; the account that ties them together was never a page, and signOut() existed with no button. Fix: UX_STANDARD F2 + FIX_QUEUE 34/36. Lesson: "Check the journeys, not just the pages."
+- Scope frozen in docs/FINAL_SCOPE.md, then re-prioritised the same evening (sourcing first, because Part 1 is judged on it): Account polish -> Sourcing at scale -> Admin essentials -> Job-board basics + Grok items 37a-d -> Final QA. Moved to roadmap: Grok 37e-g, notifications, post expiry, CSV exports. The Grok gap analysis was reviewed: most of its gaps were already built, because it read the site without running JavaScript.
+- Batch 1 verified live by Claude chat in Chrome: /me/applications redirects to /me/jobs?tab=searches, "My jobs" tabs, name nudge, "Account" menu with chevron, Reo tracker banner.
+
+### 7.34 Measure before scaling: the bottleneck was not where we assumed
+- Assumption (FINAL_SCOPE Batch S, written by Claude chat): fetching boards one after another is the limit (~4 min for 45).
+- Measured (7 Dec, scripts/measure-scale.ts): all 45 boards fetch in 31 s (median 311 ms each). CI runs take 250-305 s. The rest is Greenhouse pay lookups repeated every run for ~450 jobs with no stored pay (est. ~5 min), re-uploading all 45 logos every run (40 s+), and ~100 database round trips.
+- Second finding: the cached feed object is 1.68 MB for 1,402 jobs, 80-84% of Vercel's 2 MB cache item limit. About 300 more jobs and the cache silently stops working (every request would pay a 1.3 s database read). Adding 60 companies first would have broken the feed.
+- Decision (Sai via Claude chat): cut per-run ingest work first, then move filtering into Postgres (proving identical results on 20 real URLs), and only then add companies.
+- Lesson: "I wrote down where I thought it would break, then measured. I was wrong about the bottleneck, and the measurement found a cliff I hadn't seen."
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.

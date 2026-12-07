@@ -164,6 +164,7 @@ export type Database = {
           github_org: string | null
           github_stars: number | null
           id: string
+          logo_checked_at: string | null
           logo_url: string | null
           name: string
           one_liner: string | null
@@ -186,6 +187,7 @@ export type Database = {
           github_org?: string | null
           github_stars?: number | null
           id?: string
+          logo_checked_at?: string | null
           logo_url?: string | null
           name: string
           one_liner?: string | null
@@ -207,6 +209,7 @@ export type Database = {
           github_org?: string | null
           github_stars?: number | null
           id?: string
+          logo_checked_at?: string | null
           logo_url?: string | null
           name?: string
           one_liner?: string | null
@@ -235,6 +238,12 @@ export type Database = {
           email?: string
           reason?: string
         }
+        Relationships: []
+      }
+      board_state: {
+        Row: { company_id: string; consecutive_failures: number; content_hash: string | null; kept_count: number; last_changed_at: string | null; last_checked_at: string | null; last_duration_ms: number | null; last_error: string | null; last_ok_at: string | null; listing_count: number; rejected_title: number; rejected_url: number }
+        Insert: { company_id: string; consecutive_failures?: number; content_hash?: string | null; kept_count?: number; last_changed_at?: string | null; last_checked_at?: string | null; last_duration_ms?: number | null; last_error?: string | null; last_ok_at?: string | null; listing_count?: number; rejected_title?: number; rejected_url?: number }
+        Update: { company_id?: string; consecutive_failures?: number; content_hash?: string | null; kept_count?: number; last_changed_at?: string | null; last_checked_at?: string | null; last_duration_ms?: number | null; last_error?: string | null; last_ok_at?: string | null; listing_count?: number; rejected_title?: number; rejected_url?: number }
         Relationships: []
       }
       fx_rates: {
@@ -317,6 +326,8 @@ export type Database = {
         Row: {
           apply_url: string | null
           closed_at: string | null
+          content_hash: string | null
+          pay_checked_at: string | null
           company_id: string
           created_at: string
           dedupe_key: string | null
@@ -350,6 +361,8 @@ export type Database = {
         Insert: {
           apply_url?: string | null
           closed_at?: string | null
+          content_hash?: string | null
+          pay_checked_at?: string | null
           company_id: string
           created_at?: string
           dedupe_key?: never
@@ -382,6 +395,8 @@ export type Database = {
         Update: {
           apply_url?: string | null
           closed_at?: string | null
+          content_hash?: string | null
+          pay_checked_at?: string | null
           company_id?: string
           created_at?: string
           dedupe_key?: never
