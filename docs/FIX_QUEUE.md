@@ -96,6 +96,16 @@ Rules
 
 - [x] 33. Supabase Security Advisor, 40 function-grant warnings: fixed what is ours in migration 0016 (trigger functions private, poster_owns_domain not for anon, private-by-default for new functions), explained the rest in docs/SECURITY.md. Test 14. NOT YET APPLIED: apply 0016, then push.
 
+- [ ] 34. ACCOUNT BASICS (Sai, 7 Dec: "how can one sign up, no profile page, name, sign out"). Claude chat's miss: UX_STANDARD covered every page but never the account itself. Verified in code: signOut() exists in app/login/actions.ts but NO UI calls it; profiles.full_name is never set or shown; there is no account page and no onboarding.
+  - Sign in = sign up: label "Sign in / Sign up"; login copy "New here? The same link creates your account."
+  - First sign-in goes to /welcome: name (required), "I'm here to: find a job / hire / both", optional current title, country, LinkedIn URL. Hirers see their company detected from the email domain (or the free-mail note). Skippable except name. Then send them to `next`.
+  - Header account menu (initials avatar): name + email, My applications, Saved searches, Dashboard (if hiring), Account, Admin (n) (if admin), Sign out. Mobile: the same menu in the sheet.
+  - /account: edit profile; default resume (private bucket, PDF, 5 MB, reused to prefill Apply); email shown read-only; Sign out; Sign out of all devices; Download my data (JSON: profile, applications, saved jobs, searches); Delete account (typed confirmation, deletes profile, saved items, searches and the user's own resumes; applications already sent stay with the employer until the 180-day purge, as the privacy page says; done server-side with the service role in one place, audit-logged).
+  - Apply form prefills name, email and default resume.
+  - Privacy page updated to match.
+
+- [x] 34. Migration 0017 (revoke the unused confirm_subscription / unsubscribe RPCs), SECURITY.md lists the 20 remaining Advisor warnings, README for reviewers. Also fixed in the same pass: /privacy still described email alerts (not built) and did not mention saved searches (built). NOT YET APPLIED: apply 0017, then push.
+
 ## Then
 - [ ] Phase 6: saved jobs + tracker, alerts, resume quick match
 - [ ] Phase 7: admin, audit log, sitemap, about, privacy, Security Advisor, ship-check, README

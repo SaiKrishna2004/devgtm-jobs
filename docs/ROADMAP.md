@@ -5,6 +5,8 @@ Everything here is deliberately NOT built (see docs/SPEC.md §6). Ordered by val
 ## 1. Email job alerts (about 4 days)
 Saved searches (item 30, built) already store the filters. Alerts turn them into email.
 
+- **Re-grant first.** Migration 0017 revoked EXECUTE on `confirm_subscription(uuid)` and `unsubscribe(uuid)` from anon and signed-in users,
+  because nothing calls them yet. The alerts migration must grant both back (`grant execute ... to anon, authenticated`) and update test 14.
 - **Double opt-in.** Signing up creates a `subscribers` row with `confirmed = false`. We send one email with a confirm link
   (`confirm_token`, a uuid). Nothing else is sent until the link is clicked (`confirm_subscription`, already in 0001).
   Unconfirmed rows are purged after 7 days.

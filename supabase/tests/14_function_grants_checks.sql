@@ -1,4 +1,4 @@
--- Run after 01-13 and migration 0016 on the same LOCAL test database. LOCAL ONLY.
+-- Run after 01-13 and migrations 0016 and 0017 on the same LOCAL test database. LOCAL ONLY.
 -- Proves: trigger-only functions are not callable over the API, the intended RPCs and policy helpers still are,
 -- and a new function is private by default.
 reset role;
@@ -18,7 +18,12 @@ select 'poster_owns_domain: anon no, signed-in yes' as case,
 select 'public pages and policies keep their functions (anon + signed-in)' as case,
        bool_and(has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute')) as all_ok,
        case when bool_and(has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute')) then 'ok' else '(bad)' end as verdict
-from unnest(array['public.is_admin()','public.company_listed(uuid)','public.confirm_subscription(uuid)','public.unsubscribe(uuid)','public.closed_job_stub(uuid)','public.last_ingest_at()']) f;
+from unnest(array['public.is_admin()','public.company_listed(uuid)','public.closed_job_stub(uuid)','public.last_ingest_at()']) f;
+
+select 'unused subscription RPCs are private until alerts exist' as case,
+       bool_or(has_function_privilege('anon', f, 'execute') or has_function_privilege('authenticated', f, 'execute')) as someone_can,
+       case when not bool_or(has_function_privilege('anon', f, 'execute') or has_function_privilege('authenticated', f, 'execute')) then 'ok' else '(bad)' end as verdict
+from unnest(array['public.confirm_subscription(uuid)','public.unsubscribe(uuid)']) f;
 
 select 'signed-in RPCs keep working, anon cannot call them' as case,
        bool_and(has_function_privilege('authenticated', f, 'execute') and not has_function_privilege('anon', f, 'execute')) as all_ok,

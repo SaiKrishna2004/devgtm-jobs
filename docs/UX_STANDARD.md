@@ -40,5 +40,11 @@ Every item below is a rule. /ship-check and the design-critic agent check agains
 - Closed roles in their own section or filter.
 - Applicants page: name, email, date, resume download, empty state.
 
+## F2. Account (added 7 Dec after Sai found it missing)
+- Signing in also signs you up, and the page says so.
+- First sign-in asks for a name and why you're here, then gets out of the way.
+- Every signed-in page shows who you are and offers Sign out in one tap.
+- /account lets you edit your profile, keep a default resume, download your data and delete your account.
+
 ## G. Done means
 Every page passes A1-A9 at 390 px and 1280 px, light and dark, and the Playwright smoke test covers: browse, filter, sort, open a job, sign in page, post with preview, close with confirm.

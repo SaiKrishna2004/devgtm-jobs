@@ -274,6 +274,11 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - **Found on the way:** test 08 ran `grant execute on all functions in schema public to anon, authenticated`, which silently undid every revoke for the rest of the run, so tests 09+ ran with more access than production. Removed; nothing depended on it. A mutation check (drop one revoke) now makes test 14 fail.
 - **Lesson:** A test fixture that grants everything hides the permission bugs the tests exist to find. Triage warnings by purpose before fixing: a blanket revoke would have broken the public feed.
 
+### 7.29 Close unused RPCs, list the remaining Advisor warnings, reviewer README (FIX_QUEUE 34)
+- **What happened:** After 0016 the Advisor showed 24 warnings, all intended. Two of the "kept" functions (`confirm_subscription`, `unsubscribe`) turned out to be unused, because email alerts were cut to saved searches. Migration 0017 revokes them; test 14 checks it; ROADMAP says alerts must grant them back. SECURITY.md now lists the 20 remaining warnings with one-line reasons. Wrote the reviewer README with numbers from a fresh `npm run audit:data`.
+- **Found while writing the README:** /privacy still said "Job alerts: your email and the search you want alerts for", but alerts are not built, and it did not mention saved searches, which are. Fixed the copy. (Same lesson as 7.24: every sentence you cannot honestly write is a bug.) Also: the board shows 1,258 roles but the database has 1,402 live postings, because one role posted in several cities is one card. The README says both, with the reason.
+- **Lesson:** An unused public function is attack surface with no benefit. Close it now and write down where to reopen it. A README is the last audit: each claim in it was checked against the code or a command, and two claims I had drafted too strongly were corrected (suppression list, test counts).
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
@@ -297,3 +302,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-h: SQL test hardening. Prompt: "Fix SQL test 11's two (bad) lines... assert the row is unchanged... confirm the test fails if you grant update/delete... audit tests 01-13 for the same pattern. Then run Playwright, push."
 - P6-i: SQL runner into repo + CI. Prompt: "commit the SQL test runner into the repo (scripts/test-sql.ts, npm run test:sql) with the fixed behaviour... add it to CI if it can run there without production credentials. Then the Advisor warnings below."
 - P6-j: Advisor warnings. Prompt: pasted Security Advisor output (40 SECURITY DEFINER function warnings + leaked password protection); "Then the Advisor warnings below."
+- P6-k: 0017 + Advisor list + reviewer README. Prompt: "Advisor re-check after 0016: 24 warnings left... Migration 0017: revoke EXECUTE on both... update test 14 and SECURITY.md... Then write README.md for reviewers... Commit with the 0017 push. Hold the push until I apply it."

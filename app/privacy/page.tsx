@@ -24,14 +24,14 @@ export default function Privacy() {
         <Row what="Your account" detail="your email address, so you can sign in with a magic link. No password." />
         <Row what="Applications you send through us" detail="your name, email, an optional LinkedIn link and note, and your resume (PDF). Only roles posted directly on DevGTM Jobs use this. For every other role, you apply on the company's own site and we never see your application." />
         <Row what="Saved jobs and your tracker" detail="the roles you save, and the status you set on roles you applied to elsewhere." />
-        <Row what="Job alerts" detail="your email and the search you want alerts for, only after you confirm by email. Every email has an unsubscribe link." />
+        <Row what="Saved searches" detail="the name and filters of searches you choose to save (up to 20), so you can reopen them. We do not email you about them. You can delete each one from your account." />
         <Row what="Apply clicks" detail="we count a click on Apply (which role, and your account if you are signed in) to see whether the board is useful." />
         <Row what="Abuse protection" detail="a scrambled (hashed) form of your IP address, kept for 2 days, to stop spam. We cannot turn it back into your IP." />
       </ul>
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">How long we keep it</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-        Applications and the resume files that go with them are deleted automatically after 180 days. Alerts stay until you unsubscribe. Your account and saved jobs stay until you ask us to delete them.
+        Applications and the resume files that go with them are deleted automatically after 180 days. Your account, saved jobs and saved searches stay until you delete them or ask us to.
       </p>
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">Who sees what</h2>

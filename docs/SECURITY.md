@@ -109,16 +109,32 @@ Known limitation: script-src keeps 'unsafe-inline' because Next.js needs it; a n
 - Errors shown to users are generic; details go to server logs only.
 
 ## Supabase Advisor triage (7 Dec 2026)
-Security Advisor showed 40 WARNs. Fixed in migration 0016, explained below. Test `14_function_grants_checks.sql` pins the result.
+Security Advisor first showed 40 warnings. Migration 0016 fixed what is ours (trigger-only functions are private, `poster_owns_domain`
+is closed to anon, new functions are private by default). Migration 0017 closed `confirm_subscription` and `unsubscribe`, which nothing
+uses until email alerts exist. **20 warnings remain. All are intended.** Test `14_function_grants_checks.sql` pins the result.
 
-| Warning | Functions | Decision |
-|---|---|---|
-| anon / signed-in can execute SECURITY DEFINER (0028, 0029) | `block_suppressed_signup`, `cap_direct_posts`, `guard_company_update`, `guard_direct_jobs`, `handle_new_user`, `hold_duplicate_direct_post`, `rls_auto_enable` | **Fixed.** Trigger-only: EXECUTE revoked from public, anon, authenticated. Triggers fire without it. |
-| same | `poster_owns_domain` | **Fixed for anon**, kept for signed-in (used by policies and triggers for posters). |
-| same | `is_admin`, `company_listed` | **Accepted.** The `jobs_read` / `companies_read` policies call them while anon reads the public feed; revoking would break the board. `is_admin()` only answers about the caller, `company_listed` only about public data. |
-| same | `confirm_subscription`, `unsubscribe`, `closed_job_stub`, `last_ingest_at` | **Accepted, by design.** Public links/pages. Token-based or return public data only. |
-| signed-in can execute | `admin_*`, `my_applications`, `my_saved_jobs`, `set_application_status` | **Accepted, by design.** They are the signed-in API. Each admin function checks `is_admin()` inside; the others filter on `auth.uid()`. Anon cannot call them. |
-| Leaked password protection disabled | Auth setting | **Not applicable.** Sign-in is by magic link only, no password exists to leak. (The setting is also a Pro-plan feature.) |
+Why they remain: Supabase lists every SECURITY DEFINER function that a signed-in or anonymous role can call over the API. These are the API,
+or Row Level Security needs them. Each one checks the caller itself.
 
-New functions are private by default from 0016 (default privileges): a migration must grant EXECUTE on purpose.
+**Callable by anon and signed-in users (4 functions, 8 warnings)**
+| Function | Why it must stay |
+|---|---|
+| `is_admin()` | Called inside the public `jobs_read` / `companies_read` policies while anon reads the feed. It only answers about the caller. |
+| `company_listed(uuid)` | Called inside the public `jobs_read` policy. Returns whether a company has not opted out: public data. |
+| `closed_job_stub(uuid)` | Powers the "this job has closed" page for old links. Returns a title and company name only. |
+| `last_ingest_at()` | Shows "last checked" on the board and /about. Returns one timestamp. |
 
+**Callable by signed-in users only (11 functions, 11 warnings)**
+| Function | Why it must stay |
+|---|---|
+| `admin_pending_count`, `admin_review_queue`, `admin_approve_job`, `admin_reject_job`, `admin_resolve_report`, `admin_set_company_opt_out`, `admin_audit_log` | The admin console. Each starts with `is_admin()` and refuses anyone else; every action is written to the audit log. |
+| `my_applications()`, `my_saved_jobs()` | The /me pages. Rows are filtered by `auth.uid()`. |
+| `set_application_status(uuid, text)` | Lets a poster move an applicant through the stages. Checks the poster owns the job and enforces the allowed transitions. |
+| `poster_owns_domain(uuid)` | Used by the policies and triggers that decide whether a poster's job goes live or to review. Closed to anon in 0016. |
+
+**Auth setting (1 warning):** *Leaked password protection disabled.* Not applicable: sign-in is by magic link only, so no password exists to leak.
+(The setting is also a Pro-plan feature.)
+
+Fixed and no longer listed: `block_suppressed_signup`, `cap_direct_posts`, `guard_company_update`, `guard_direct_jobs`, `handle_new_user`,
+`hold_duplicate_direct_post`, `rls_auto_enable` (trigger-only), `confirm_subscription`, `unsubscribe` (unused). New functions are private by
+default: a migration must grant EXECUTE on purpose.
