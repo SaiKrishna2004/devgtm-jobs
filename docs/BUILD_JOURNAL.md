@@ -262,6 +262,11 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - **Also:** e2e "title and meta share one left edge" indexed rows blindly and hit a "more roles at this company" row (no title) once live data changed; it now selects `li:has(h3)`.
 - **Lesson:** A security test must prove the outcome (data intact), not the absence of an error, and the harness that runs it must surface every failure channel.
 
+### 7.27 SQL test runner in the repo, run by CI
+- **What happened:** The runner that found 7.26's blind spot lived in a scratch folder. Moved it into the repo as `scripts/test-sql.ts` (`npm run test:sql`, PGlite as a dev dependency) and added it to `.github/workflows/ci.yml`. It discovers migrations and `NN_*_checks.sql` files by name, so new ones are picked up automatically.
+- **Why:** A check that only runs on one laptop is a habit, not a guard.
+- **Fix/Lesson:** Proved it by feeding it a "(bad)" row, a "(bad)" NOTICE and a SQL error: each fails the run. The NOTICE case did NOT fail at first: PGlite delivers notices to the handler passed to exec(), not the constructor. Test the failure path of a test runner, not just the happy path. Check count went 73 -> 127 once notices were counted.
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
@@ -283,3 +288,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-f: FIX_QUEUE 29a + 24. Prompt: "Native currency never gets an approximation sign; then about, privacy, sitemap, robots, OG images, cached logos, real 307 for /admin; migration if needed, hold the push." Result: committed, push held for 0014.
 - P6-g: FIX_QUEUE 30, 25, 31 + Security Advisor. Prompt: "Next task: FIX_QUEUE items 30, 25, 31, plus the Security Advisor check... saved searches (0015, hold the push), leftovers, Geist in next/og, strip location suffix from titles, ROADMAP.md."
 - P6-h: SQL test hardening. Prompt: "Fix SQL test 11's two (bad) lines... assert the row is unchanged... confirm the test fails if you grant update/delete... audit tests 01-13 for the same pattern. Then run Playwright, push."
+- P6-i: SQL runner into repo + CI. Prompt: "commit the SQL test runner into the repo (scripts/test-sql.ts, npm run test:sql) with the fixed behaviour... add it to CI if it can run there without production credentials. Then the Advisor warnings below."

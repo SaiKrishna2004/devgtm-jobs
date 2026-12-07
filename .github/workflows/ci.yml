@@ -21,6 +21,8 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test --if-present
+      # Database tests on in-memory Postgres (PGlite): no credentials, never touches Supabase. Fails on any "(bad)" or SQL error.
+      - run: npm run test:sql
       - run: npm audit --audit-level=high
       - name: Service role key must never reach client code
         run: |

@@ -1,5 +1,9 @@
 # Database tests
 
+**Quickest way: `npm run test:sql`.** It runs every migration and every test file in order on an in-memory Postgres (PGlite),
+needs no credentials, prints a summary, and exits 1 on any `(bad)` (NOTICE or result row) or SQL error. CI runs it on every push.
+The psql route below does the same on a real local Postgres.
+
 Proves the security and "never twice" rules on plain Postgres, before anything touches Supabase.
 ```bash
 createdb devgtm_test
