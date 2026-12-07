@@ -39,8 +39,3 @@ export async function sendMagicLink(_prev: FormState, fd: FormData): Promise<For
   }
   return { ok: true, message: "Check your inbox. The link works for 15 minutes.", fields: { email: parsed.data.email }, n: Date.now() };
 }
-
-export async function signOut() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-}

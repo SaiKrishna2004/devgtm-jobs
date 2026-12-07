@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { jobPath } from "@/components/job-row";
-import { FlashToast } from "@/components/flash-toast";
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/query-error";
 import { queryState } from "@/lib/query-state";
@@ -82,7 +80,6 @@ export default async function Dashboard() {
 
   return (
     <main className="mx-auto max-w-[900px] px-4 py-8 sm:px-6 sm:py-10">
-      <Suspense><FlashToast /></Suspense>
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Your roles</h1>
         <Button asChild className="h-11 md:h-9"><Link href="/post">Post a role</Link></Button>

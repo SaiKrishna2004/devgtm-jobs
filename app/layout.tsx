@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "next-themes";
@@ -8,6 +9,7 @@ import "./globals.css";
 import { SavedProvider } from "@/components/saved-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { FlashToast } from "@/components/flash-toast";
 
 import { siteUrl } from "@/lib/site";
 
@@ -36,6 +38,7 @@ export default function RootLayout({
           <ToastProvider>
             <SavedProvider>
               <SiteHeader />
+              <Suspense><FlashToast /></Suspense>
               {children}
               <SiteFooter />
             </SavedProvider>

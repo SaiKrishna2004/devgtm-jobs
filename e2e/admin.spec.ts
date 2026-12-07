@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("/admin sends a signed-out visitor to the login page and keeps the way back", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login\?next=(%2F|\/)admin/);
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in or sign up" })).toBeVisible();
 });
 
 test("every admin tab redirects a signed-out visitor and shows no admin content", async ({ page }) => {

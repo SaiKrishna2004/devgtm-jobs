@@ -5,6 +5,7 @@ import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form
 import { allow } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { looksLikePdf, resumePathFor } from "@/lib/profile";
 import { verifyTurnstile } from "@/lib/turnstile";
 
 const MAX_PDF = 5 * 1024 * 1024;
@@ -33,11 +34,24 @@ export async function applyToJob(_prev: FormState, fd: FormData): Promise<FormSt
   if (!p.success) return fail(p.error.issues[0]?.message ?? "Check the form");
 
   const file = fd.get("resume");
-  if (!(file instanceof File) || file.size === 0) return fail("Attach your resume as a PDF.");
-  if (file.size > MAX_PDF) return fail("The resume must be under 5 MB.");
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  let bytes: Uint8Array;
+  if (f.use_default_resume === "1" && !(file instanceof File && file.size > 0)) {
+    // "Use my saved resume": read it with THIS user's own session from THEIR own folder (the path is never taken from the request).
+    const supabase = await createClient();
+    const { data: auth } = await supabase.auth.getClaims();
+    const uid = auth?.claims?.sub;
+    if (!uid) return fail("Sign in to use your saved resume, or attach a PDF.");
+    const dl = await supabase.storage.from("profile-resumes").download(resumePathFor(uid));
+    if (dl.error || !dl.data) return fail("We couldn't load your saved resume. Attach a PDF instead.");
+    if (dl.data.size > MAX_PDF) return fail("The resume must be under 5 MB.");
+    bytes = new Uint8Array(await dl.data.arrayBuffer());
+  } else {
+    if (!(file instanceof File) || file.size === 0) return fail("Attach your resume as a PDF.");
+    if (file.size > MAX_PDF) return fail("The resume must be under 5 MB.");
+    bytes = new Uint8Array(await file.arrayBuffer());
+  }
   // Trust the file's bytes, not its name or declared type.
-  if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return fail("That file isn't a PDF.");
+  if (!looksLikePdf(bytes)) return fail("That file isn't a PDF.");
 
   if (!(await allow("apply", 5))) return fail(RATE_ERROR);
 

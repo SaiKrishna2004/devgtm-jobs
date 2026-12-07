@@ -34,3 +34,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Feed upgrade: sort bar, country/pay/level/experience filters, FX rates, company signals (0013 pending).
 - Launch readiness: about, privacy, sitemap, robots, OG images, cached logos, /admin 307; pay display fix (0014 pending).
 - Saved searches (0015 pending), display titles, Geist in OG images, UI leftovers, Advisor fixes in 0015, docs/ROADMAP.md.
+- Accounts (0018 pending): sign in = sign up, /welcome, /account (profile, default resume, export, delete), avatar menu with Sign out, apply prefill, tracker Reo banner; security review fixed an open-redirect bypass and made delete failure-safe.

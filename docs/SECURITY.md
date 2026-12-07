@@ -138,3 +138,13 @@ or Row Level Security needs them. Each one checks the caller itself.
 Fixed and no longer listed: `block_suppressed_signup`, `cap_direct_posts`, `guard_company_update`, `guard_direct_jobs`, `handle_new_user`,
 `hold_duplicate_direct_post`, `rls_auto_enable` (trigger-only), `confirm_subscription`, `unsubscribe` (unused). New functions are private by
 default: a migration must grant EXECUTE on purpose.
+
+## Accounts (FIX_QUEUE 34, migration 0018)
+- **Profile:** own row only (RLS). The database validates every field: LinkedIn link must be `https://linkedin.com/...` or `https://www.linkedin.com/...`, no spaces, 300 characters; name 120; title 100; country 60; intent one of three; the default resume path must be `<your id>/resume.pdf`.
+- **Role:** the `role` column cannot be changed through the API by anyone, admins included (trigger `guard_profile_update`). Admins are made in the SQL editor or with the service role, where `auth.uid()` is null.
+- **Default resume:** private `profile-resumes` bucket, PDF only, 5 MB, one folder per user. Storage policies allow a user to read, write, replace and delete only `<their id>/resume.pdf`. Applying with it reads the file with the user's own session from their own folder (never a path from the request) and copies it into the private `resumes` bucket for the employer.
+- **Export:** a server action. Reads with the user's own session, each query also filtered to their id, and the result is filtered once more before it is returned. Applications to roles the user posted are not included.
+- **Delete:** a server action that acts only on the session's own user. Needs the typed phrase and a rate limit (3 a day), refuses admin accounts, then: remove files, write the audit row, close the roles they posted, delete the auth user (cascades remove the profile, saved jobs, saved searches). If deleting the user fails the audit row is taken back. Removing files twice is harmless, so a retry after any failure is safe.
+- **What stays:** applications already sent (employers keep them until the 180-day purge; detached from the account), apply clicks (detached), companies the user created (detached) and roles they posted (closed, detached). Foreign keys are `ON DELETE SET NULL` for these (0018). `admin_actions.admin_id` stays restrictive.
+- **Audit table:** `account_audit` holds a random id, the date and counts. No name, no email. Admin read only; written by the server with the service role.
+

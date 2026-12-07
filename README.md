@@ -25,6 +25,15 @@ Right now: 45 verified companies and 1,402 live postings, 700 of them with a sal
 | Nice to have: email capture and new-job alerts | **Replaced by saved searches** (no email): save a search, see "N new since you last looked". Email alerts are designed in [docs/ROADMAP.md](docs/ROADMAP.md), not built. |
 | Nice to have: saved jobs and tracking | Save a job, or track one you applied to elsewhere, and move it through stages under My applications. |
 
+### Accounts
+
+- **Sign up.** There is no separate sign-up. Sign in with your email and a one-time link; the same link creates your account the first time. No password.
+- **Welcome.** On your first sign-in you land on `/welcome`. It asks for your name (required) and, if you like, why you are here (find a job, hire or both), your current title, country and LinkedIn link. If you say you hire, it shows the company it found for your email domain, or says that a personal email means your posts go to review. You are asked once.
+- **The menu.** Every signed-in page has an avatar menu in the header with your name and email, My applications, Saved searches, Dashboard (if you hire), Account, Admin (admins only) and Sign out. It is the same on phones and desktops.
+- **Account page** (`/account`). Edit your profile. Keep a default resume (a private PDF, up to 5 MB) that prefills the Apply form, name and email included. Sign out, or sign out of all devices.
+- **Download my data.** One click gives you a JSON file with your profile, the applications you sent here, saved jobs, saved searches and roles you posted. Only your own rows. Nobody else's data is in it, including applicants to roles you posted.
+- **Delete my account.** You type "delete my account" to confirm. One server action, using only your own session, then removes your default resume, writes an audit row (a random id and counts, no name or email), closes the roles you posted, and deletes your user. The database removes your profile, saved jobs and saved searches with it. Applications you already sent stay with the employer until the 180-day purge. Admin accounts cannot be deleted this way.
+
 Not built on purpose (reasons in [docs/SPEC.md](docs/SPEC.md) section 6): AI scoring, scraping aggregators, passwords, paid listings, talent profiles. Resume quick match is on the roadmap.
 
 ## 2. How jobs are sourced and kept accurate
@@ -55,8 +64,9 @@ Full design: [docs/SECURITY.md](docs/SECURITY.md).
 - **Row Level Security is on for every table.** The public key can only read. Anonymous writes go through Server Actions that validate with zod, check a rate limit on a salted hash of the IP, and only then write with a server-only service key. Applying, reporting a job, posting and signing in also verify Cloudflare Turnstile. Apply clicks are rate limited only. That key is never in client code, and CI fails the build if it appears there.
 - **The database enforces the rules, not the UI.** Triggers cap and review direct posts, hold duplicates, guard status changes and stop forged fields. Applicant stages move only through one checked function. Saved searches are limited to 20 per user.
 - **Function grants.** Postgres lets everyone run a function by default. Trigger-only functions are private, unused API functions are closed, and new functions are private until a migration grants them. The Supabase Security Advisor's remaining 20 warnings are each explained in [docs/SECURITY.md](docs/SECURITY.md).
+- **Accounts.** Your profile is readable and editable only by you. The database checks every field (name, LinkedIn link, lengths) and a trigger stops anyone changing their own role through the API. The default resume is in a private bucket, one folder per user. Export and delete act only on the signed-in user's own session; there is no user id in the request to forge. Delete asks for a typed confirmation and is rate limited.
 - **HTML and links.** All job HTML is sanitized with an allowlist at ingest. The server never fetches a user-supplied URL. Errors shown to users are generic.
-- **Tests.** 14 SQL test files (137 checks) run on every push in CI, on an in-memory Postgres, with no credentials: `npm run test:sql`. Beside them: 250 unit tests and 83 Playwright tests (13 of them write to the real database and run only with `npm run test:e2e:write`).
+- **Tests.** 15 SQL test files (180 checks) run on every push in CI, on an in-memory Postgres, with no credentials: `npm run test:sql`. Beside them: 261 unit tests and about 100 Playwright tests (the ones that write to the real database, such as the full account flow, run only with `npm run test:e2e:write`).
 - **We tested the tests.** An early SQL test passed because a blocked UPDATE that matches zero rows raises no error. Now every such check also asserts the data is unchanged afterwards. To prove the tests can fail, we temporarily opened a hole (a grant plus a permissive policy, a dropped revoke) and watched them go red. The runner fails on any "(bad)" line, in notices and in result rows. This found two real problems: a test fixture that granted every function to every role, and a runner that never printed result rows. Both are written up in [docs/BUILD_JOURNAL.md](docs/BUILD_JOURNAL.md).
 
 ## 4. Stack and how it was built
@@ -98,7 +108,7 @@ Environment variables (names only, never commit values):
 | `npm run test:e2e` | Playwright against a local dev server (write tests skipped) |
 | `npm run build` | Production build |
 
-**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0017). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
+**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0018). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
 
 ## 6. With two more weeks
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -21,7 +22,9 @@ export default function Privacy() {
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">What we store</h2>
       <ul className="mt-3 space-y-4">
-        <Row what="Your account" detail="your email address, so you can sign in with a magic link. No password." />
+        <Row what="Your account" detail="your email address, so you can sign in with a magic link. No password. The same link creates your account the first time." />
+        <Row what="Your profile" detail="the name you give us, and only if you choose to: why you are here (find a job, hire or both), your current title, your country and your LinkedIn link. You can edit or clear all of it in your account." />
+        <Row what="A default resume" detail="if you choose to save one: a PDF in private storage that only you can open. It is used only to prefill the apply form for roles posted directly here. Remove it any time." />
         <Row what="Applications you send through us" detail="your name, email, an optional LinkedIn link and note, and your resume (PDF). Only roles posted directly on DevGTM Jobs use this. For every other role, you apply on the company's own site and we never see your application." />
         <Row what="Saved jobs and your tracker" detail="the roles you save, and the status you set on roles you applied to elsewhere." />
         <Row what="Saved searches" detail="the name and filters of searches you choose to save (up to 20), so you can reopen them. We do not email you about them. You can delete each one from your account." />
@@ -31,7 +34,7 @@ export default function Privacy() {
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">How long we keep it</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-        Applications and the resume files that go with them are deleted automatically after 180 days. Your account, saved jobs and saved searches stay until you delete them or ask us to.
+        Applications and the resume files that go with them are deleted automatically after 180 days. Your account, profile, saved jobs, saved searches and default resume stay until you delete your account. Account deletion keeps one record for accountability: a random id, the date and counts (for example how many files were removed), with no name or email.
       </p>
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">Who sees what</h2>
@@ -48,7 +51,7 @@ export default function Privacy() {
 
       <h2 className="mt-10 text-lg font-semibold tracking-tight">Your choices and contact</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-        To see, correct or delete your data, or to ask us to remove your company, email{" "}
+        You can do the main things yourself, signed in, on your <Link href="/account" className="text-foreground underline underline-offset-4">account page</Link>: edit your profile, download everything we hold about you as a JSON file, or delete your account. Deleting removes your profile, saved jobs, saved searches and default resume and signs you out everywhere. Applications you already sent stay with the employer until the 180-day purge. To see, correct or delete anything else, or to ask us to remove your company, email{" "}
         <a href="mailto:saikrishnacoc2004@gmail.com" className="text-foreground underline underline-offset-4">saikrishnacoc2004@gmail.com</a>. To report a wrong or closed job, use the “Report this job” button on that job.
       </p>
 

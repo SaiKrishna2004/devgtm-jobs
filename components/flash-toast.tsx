@@ -9,6 +9,7 @@ const MESSAGES: Record<string, { title: string; description?: string }> = {
   "posted=pending": { title: "Sent to review", description: "Usually within 24 hours." },
   "saved=1": { title: "Changes saved" },
   "saved=review": { title: "Changes saved, back in review", description: "Edits to a live role are checked before they appear." },
+  "account=deleted": { title: "Your account was deleted", description: "Your profile, saved data and default resume are gone." },
 };
 
 /** Shows a toast for a one-off ?posted= / ?saved= param set by a redirect, then removes it from the URL. */
@@ -21,7 +22,7 @@ export function FlashToast() {
 
   useEffect(() => {
     if (done.current) return;
-    for (const key of ["posted", "saved"]) {
+    for (const key of ["posted", "saved", "account"]) {
       const val = sp.get(key);
       const m = val && MESSAGES[`${key}=${val}`];
       if (m) {

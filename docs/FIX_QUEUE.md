@@ -96,7 +96,7 @@ Rules
 
 - [x] 33. Supabase Security Advisor, 40 function-grant warnings: fixed what is ours in migration 0016 (trigger functions private, poster_owns_domain not for anon, private-by-default for new functions), explained the rest in docs/SECURITY.md. Test 14. NOT YET APPLIED: apply 0016, then push.
 
-- [ ] 34. ACCOUNT BASICS (Sai, 7 Dec: "how can one sign up, no profile page, name, sign out"). Claude chat's miss: UX_STANDARD covered every page but never the account itself. Verified in code: signOut() exists in app/login/actions.ts but NO UI calls it; profiles.full_name is never set or shown; there is no account page and no onboarding.
+- [x] 34. (built; migration 0018 NOT YET APPLIED, push held; design-critic not yet run) ACCOUNT BASICS (Sai, 7 Dec: "how can one sign up, no profile page, name, sign out"). Claude chat's miss: UX_STANDARD covered every page but never the account itself. Verified in code: signOut() exists in app/login/actions.ts but NO UI calls it; profiles.full_name is never set or shown; there is no account page and no onboarding.
   - Sign in = sign up: label "Sign in / Sign up"; login copy "New here? The same link creates your account."
   - First sign-in goes to /welcome: name (required), "I'm here to: find a job / hire / both", optional current title, country, LinkedIn URL. Hirers see their company detected from the email domain (or the free-mail note). Skippable except name. Then send them to `next`.
   - Header account menu (initials avatar): name + email, My applications, Saved searches, Dashboard (if hiring), Account, Admin (n) (if admin), Sign out. Mobile: the same menu in the sheet.

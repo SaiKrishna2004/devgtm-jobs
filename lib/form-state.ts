@@ -16,5 +16,12 @@ export const RATE_ERROR = "Too many attempts. Please wait a bit and try again.";
 
 /** Same-site relative paths only (no open redirect). */
 export function safeNext(raw: unknown, fallback = "/dashboard"): string {
-  return typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\") ? raw.slice(0, 200) : fallback;
+  if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//")) return fallback;
+  // No control characters, spaces or backslashes: browsers strip tabs/newlines and treat "\\" as "/", so "/\t/evil.com" would become "//evil.com".
+  if (/[\u0000-\u0020\u007f\\]/.test(raw) || /%(0[0-9a-d]|1[0-9a-f]|20|7f|5c)/i.test(raw)) return fallback;
+  try {
+    const u = new URL(raw, "http://same.invalid");
+    if (u.origin !== "http://same.invalid") return fallback;
+    return (u.pathname + u.search).slice(0, 200);
+  } catch { return fallback; }
 }

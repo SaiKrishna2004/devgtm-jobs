@@ -9,6 +9,7 @@ import { STAGE_LABELS, STAGE_TONE, STATUS_HINTS, STATUS_LABELS, STATUS_TONE, isA
 import { queryState } from "@/lib/query-state";
 import { loose } from "@/lib/supabase/loose";
 import { createClient } from "@/lib/supabase/server";
+import { ReoBanner } from "@/components/reo-banner";
 import { countNewSince } from "@/lib/jobs";
 import { describeFilters, jsonToFilters } from "@/lib/saved-searches";
 import { openSearch } from "../actions";
@@ -156,6 +157,7 @@ export default async function MyApplications({ searchParams }: { searchParams: P
         ))}
       </nav>
       <div className="mt-6">{body}</div>
+      <div className="mt-10"><ReoBanner campaign="tracker" /></div>
     </main>
   );
 }
