@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LocalTime } from "@/components/local-time";
 import { createClient } from "@/lib/supabase/server";
-import { REO_URL } from "@/lib/format";
+import { ReoLink } from "@/components/reo-link";
 import { getStats } from "@/lib/jobs";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default async function About() {
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">About DevGTM Jobs</h1>
       <p className="mt-3 text-base leading-relaxed text-muted-foreground">
         A job board for go-to-market people at developer-tool and infrastructure companies: sales, solutions, developer relations, marketing, revenue operations, customer success and partnerships. Built by{" "}
-        <a href={REO_URL("about")} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">Reo.Dev</a>.
+        <ReoLink campaign="about" className="text-foreground underline underline-offset-4">Reo.Dev</ReoLink>.
       </p>
       {roles > 0 && (
         <p className="mt-4 text-sm text-muted-foreground">
@@ -61,7 +61,7 @@ export default async function About() {
       <h2 className="mt-10 text-lg font-semibold tracking-tight">About Reo.Dev</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
         DevGTM Jobs is a free project from Reo.Dev, which builds go-to-market software for developer-tool companies. Landed your next role at a top tech company?{" "}
-        <a href={REO_URL("about")} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">Try Reo free to sell better</a>.
+        <ReoLink campaign="about" className="text-foreground underline underline-offset-4">Try Reo free to sell better</ReoLink>.
       </p>
 
 

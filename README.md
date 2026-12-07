@@ -108,7 +108,7 @@ Environment variables (names only, never commit values):
 | `npm run test:e2e` | Playwright against a local dev server (write tests skipped) |
 | `npm run build` | Production build |
 
-**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0024). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
+**Migration workflow.** The schema lives in `supabase/migrations/`, and only there. Never change a table in the dashboard. A change is a new numbered file (now at 0025). Write it, run `npm run test:sql`, apply it with `npx supabase db push --linked`, then deploy the app. Row Level Security stays on for every table, and every new table gets a test in `supabase/tests/`.
 
 ## 6. With two more weeks
 

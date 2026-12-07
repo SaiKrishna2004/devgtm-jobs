@@ -8,7 +8,7 @@ test("/admin sends a signed-out visitor to the login page and keeps the way back
 });
 
 test("every admin tab redirects a signed-out visitor and shows no admin content", async ({ page }) => {
-  for (const tab of ["review", "reports", "ingest", "companies", "audit"]) {
+  for (const tab of ["overview", "review", "reports", "jobs", "users", "blocklist", "ingest", "boards", "companies", "audit"]) {
     await page.goto(`/admin?tab=${tab}`);
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByText("Audit log")).toHaveCount(0);

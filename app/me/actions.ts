@@ -1,5 +1,6 @@
 "use server";
 
+import { isSuspendedError, SUSPENDED_MESSAGE } from "@/lib/suspended";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { filtersToJson, isSavable, jsonToFilters, MAX_SAVED_SEARCHES, nameSchema, openHref } from "@/lib/saved-searches";
@@ -10,6 +11,7 @@ import { loose } from "@/lib/supabase/loose";
 
 export type MeResult = { ok: boolean; limited?: boolean; error?: string };
 const FAIL: MeResult = { ok: false, error: "That didn't work. Please try again." };
+const failFor = (e: { message?: string }): MeResult => (isSuspendedError(e) ? { ok: false, error: SUSPENDED_MESSAGE } : FAIL);
 const id = z.string().uuid();
 
 async function me() {
@@ -28,7 +30,7 @@ export async function saveJob(jobId: string): Promise<MeResult> {
   if (!u) return { ok: false, error: "Sign in to save jobs." };
   if (!(await within(u.uid))) return { ok: false, limited: true };
   const { error } = await u.supabase.from("saved_jobs").upsert({ user_id: u.uid, job_id: jobId, stage: "saved" }, { onConflict: "user_id,job_id", ignoreDuplicates: true });
-  return error ? FAIL : { ok: true };
+  return error ? failFor(error) : { ok: true };
 }
 
 /** Remove a save. Only plain saves can be removed this way; a job you applied to stays tracked. */
@@ -47,7 +49,7 @@ export async function setStage(jobId: string, stage: Stage): Promise<MeResult> {
   if (!u) return FAIL;
   if (!(await within(u.uid))) return { ok: false, limited: true };
   const { data, error } = await u.supabase.from("saved_jobs").update({ stage, updated_at: new Date().toISOString() }).eq("user_id", u.uid).eq("job_id", jobId).select("job_id");
-  return error || !data?.length ? FAIL : { ok: true };
+  return error ? failFor(error) : !data?.length ? FAIL : { ok: true };
 }
 
 /** Stop tracking a job (applied elsewhere by mistake, changed your mind). */
@@ -90,7 +92,7 @@ export async function saveSearch(name: string, params: unknown): Promise<MeResul
   const { count } = await db.from("saved_searches").select("id", { count: "exact", head: true }).eq("user_id", u.uid);
   if ((count ?? 0) >= MAX_SAVED_SEARCHES) return { ok: false, error: `You can keep ${MAX_SAVED_SEARCHES} searches. Delete one first.` };
   const { error } = await db.from("saved_searches").insert({ user_id: u.uid, name: n.data, params: filtersToJson(f) });
-  return error ? FAIL : { ok: true };
+  return error ? failFor(error) : { ok: true };
 }
 
 export async function deleteSearch(searchId: string): Promise<MeResult> {

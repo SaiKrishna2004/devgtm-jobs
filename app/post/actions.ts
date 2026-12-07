@@ -1,5 +1,6 @@
 "use server";
 
+import { isSuspendedError, SUSPENDED_MESSAGE } from "@/lib/suspended";
 import { redirect } from "next/navigation";
 import { refreshJobs } from "@/lib/revalidate";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractYearsMin } from "@/lib/facts";
@@ -106,7 +107,7 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
     .single();
   if (error || !row) {
     const limit = /daily posting limit/i.test(error?.message ?? "");
-    return { error: limit ? "You've reached today's limit of 10 posts. Try again tomorrow." : GENERIC_ERROR, preview: html, fields: f, n };
+    return { error: limit ? "You've reached today's limit of 10 posts. Try again tomorrow." : isSuspendedError(error) ? SUSPENDED_MESSAGE : GENERIC_ERROR, preview: html, fields: f, n };
   }
   refreshJobs();
   redirect(`/dashboard?posted=${row.status === "live" ? "live" : "pending"}`);

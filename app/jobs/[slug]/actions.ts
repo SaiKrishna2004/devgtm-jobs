@@ -1,5 +1,6 @@
 "use server";
 
+import { isSuspendedError, SUSPENDED_MESSAGE } from "@/lib/suspended";
 import { z } from "zod";
 import { BOT_ERROR, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
 import { allow } from "@/lib/rate-limit";
@@ -80,7 +81,7 @@ export async function applyToJob(_prev: FormState, fd: FormData): Promise<FormSt
   });
   if (error) {
     await admin.storage.from("resumes").remove([path]);
-    return fail(error.code === "23505" ? "You've already applied to this role with that email." : GENERIC_ERROR);
+    return fail(error.code === "23505" ? "You've already applied to this role with that email." : isSuspendedError(error) ? SUSPENDED_MESSAGE : GENERIC_ERROR);
   }
   return { ok: true, message: "Application sent. The hiring team will see it in their dashboard.", n };
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { isSuspendedError, SUSPENDED_MESSAGE } from "@/lib/suspended";
 import { redirect } from "next/navigation";
 import { refreshJobs } from "@/lib/revalidate";
 import { fieldErrors, GENERIC_ERROR, type FormState } from "@/lib/form-state";
@@ -83,7 +84,7 @@ export async function updateJob(_prev: FormState, fd: FormData): Promise<FormSta
     .eq("id", id)
     .eq("source", "direct")
     .select("id, status");
-  if (error || !data?.length) return { error: GENERIC_ERROR, fields: f, n };
+  if (error || !data?.length) return { error: isSuspendedError(error) ? SUSPENDED_MESSAGE : GENERIC_ERROR, fields: f, n };
   refreshJobs();
   // The database decides whether an edited live role stays live (migration 0008); tell the user what happened.
   redirect(before?.status === "live" && data[0].status === "pending" ? "/dashboard?saved=review" : "/dashboard?saved=1");
