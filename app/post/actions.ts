@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refreshJobs } from "@/lib/revalidate";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractYearsMin } from "@/lib/facts";
 import { BOT_ERROR, fieldErrors, GENERIC_ERROR, RATE_ERROR, type FormState } from "@/lib/form-state";
+import { parseCountries } from "@/lib/countries";
 import { slugify } from "@/lib/format";
 import { plainTextToHtml } from "@/lib/plaintext";
 import { companySchema, domainCandidates, isFreeMailDomain, jobSchema } from "@/lib/post-schema";
@@ -95,6 +96,7 @@ export async function submitJob(_prev: PostState, fd: FormData): Promise<PostSta
       salary_period: d.salary_min != null || d.salary_max != null ? "year" : (sal?.period ?? null),
       description_html: html,
       region: extractRegion(d.location, text),
+      countries: parseCountries(d.location),
       is_founding: extractFounding(d.title, text),
       years_min: extractYearsMin(text),
       visa_sponsorship: extractVisa(text),

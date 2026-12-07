@@ -25,3 +25,11 @@ test("an empty location is never shown empty", () => {
   assert.equal(locationSummary(splitLocations(null)), "Location not listed");
   assert.equal(locationSummary(splitLocations("Distributed")), "Distributed");
 });
+
+test("compactCount for GitHub stars", async () => {
+  const { compactCount } = await import("./format");
+  assert.equal(compactCount(48123), "48k");
+  assert.equal(compactCount(4812), "4.8k");
+  assert.equal(compactCount(4000), "4k");
+  assert.equal(compactCount(812), "812");
+});

@@ -107,3 +107,10 @@ export function locationSummary(locations: string[]): string {
   if (locations.length === 0) return NO_LOCATION;
   return locations.length === 1 ? locations[0] : `${locations[0]} +${locations.length - 1} more`;
 }
+
+/** 48123 -> "48k", 4812 -> "4.8k", 812 -> "812". */
+export function compactCount(n: number): string {
+  if (n >= 10_000) return `${Math.round(n / 1000)}k`;
+  if (n >= 1000) return `${(Math.round(n / 100) / 10).toString().replace(/\.0$/, "")}k`;
+  return String(n);
+}

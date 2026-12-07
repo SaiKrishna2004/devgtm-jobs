@@ -6,7 +6,7 @@ import { JobRow } from "@/components/job-row";
 import { MobileFilters } from "@/components/mobile-filters";
 import { ReoInline } from "@/components/reo-inline";
 import { SearchBox } from "@/components/search-box";
-import { SortSelect } from "@/components/sort-select";
+import { PostedSelect, SortSelect } from "@/components/sort-select";
 import { getFeed, parseFilters } from "@/lib/jobs";
 import { activeCount, CLEARED, href } from "@/lib/url";
 
@@ -41,7 +41,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       <div className="flex flex-wrap gap-2">
         <div className="basis-full sm:basis-0 sm:flex-1"><Suspense fallback={<div className="h-11 rounded-lg border" />}><SearchBox initial={f.q} /></Suspense></div>
-        <div className="flex-1 sm:flex-none"><SortSelect f={f} /></div>
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none"><SortSelect f={f} /></div>
+        <div className="min-w-0 flex-1 sm:w-44 sm:flex-none"><PostedSelect f={f} /></div>
         <MobileFilters f={f} facets={feed.facets} total={feed.total} />
       </div>
 
@@ -54,6 +55,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="mb-3 space-y-2">
             <p aria-live="polite" data-testid="count" className="text-sm text-muted-foreground">
               <span className="font-medium tabular-nums text-foreground">{feed.total.toLocaleString("en-US")}</span> role{feed.total === 1 ? "" : "s"}
+              {feed.noPay > 0 && (
+                <>
+                  {" "}·{" "}
+                  <Link href={href(f, { nopay: true })} scroll={false} className="underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                    +{feed.noPay.toLocaleString("en-US")} role{feed.noPay === 1 ? "" : "s"} don&apos;t list pay
+                  </Link>
+                </>
+              )}
             </p>
             <ActiveChips f={f} companyName={feed.companyName} />
           </div>

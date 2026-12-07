@@ -227,6 +227,17 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Why: OTE was hidden only because a card could not label it; with `salary_basis` ('base' | 'ote' | null) the same data is shown honestly ("$150k-$180k OTE", "$120k base"). Pay of unknown basis next to commission stays hidden. JSON-LD baseSalary is never emitted for OTE.
 - Fix: migration 0012 (salary_basis, ingest_runs.jobs_listed). Vercel Cron (vercel.json, daily) calls /api/cron/ingest-watchdog (Bearer CRON_SECRET, rate limited, constant-time compare). If the newest run started over 20 h ago it dispatches the workflow with a fine-grained token; unfinished runs older than 20 min are marked failed. Admin table now has Listings, Kept, New, Closed, Result.
 - Lesson: "A schedule you cannot see fail is not a schedule. Add a second trigger that checks the result, not the clock."
+- 7 Dec 14:26 IST: the ingest watchdog was run by hand from Vercel Cron Jobs and returned 200 in production (CRON_SECRET and the fine-grained GITHUB_DISPATCH_TOKEN, scoped to devgtm-jobs with Actions read/write only, are set). The last run was recent, so it correctly did nothing. 0012 applied before the push this time; Claude Code held the push until it was.
+
+- 7 Dec: FORCE_PAY ingest (run 11, 0 errors). Jobs with pay went 763 (with known bad figures) -> 503 (strict gate) -> 699 (OTE back with a label): 120 base, 195 OTE, 384 unlabelled; 701 with no pay shown. Locations missing went 296 -> 6. Lesson: "Accuracy first cost us coverage; labelling OTE won most of it back without being wrong."
+
+### 7.23 Feed upgrade: sort bar, country, pay, level, experience, company signals (FIX_QUEUE 28)
+- What happened: outside feedback plus our own gap review said the filter sheet mixed "how to order" (a radio) with "what to show" (checkboxes), had no country or pay filter, and the title/meta alignment shifted when the "new" dot appeared.
+- Why / how: Sort and Date posted moved to two selects beside search. Country is parsed at ingest (jobs.countries, migration 0013) from real location strings, including Cloudflare's; unknown places add nothing. Pay filter converts to USD with daily ECB rates (fx_rates, fetched in ingest); Base/OTE/Either never guesses an unlabelled figure's basis. Level reuses the stored seniority (managers are Mid, SDR/BDR Entry). Experience was built because years_min coverage is 59%. Visa stays a chip; star ratings are replaced by sourced company signals (DECISIONS). audit:data now splits outliers by currency + basis + family.
+- Fix along the way: the "new" dot moved inline after the title; Level exposed that the old classifier made every team manager "lead".
+- Lesson: "Filters are promises about the data. Each one needs its coverage measured first (years 59%, visa 1%), and its blind spot said out loud (no pay hidden, but offered back)."
+- Held: push waits for migration 0013 to be applied; design-critic screenshots need the new columns live, so they run after the apply + ingest.
+
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -246,3 +257,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-b: polish task. Prompt: "FIX_QUEUE 12 part 3, 14, 16, 20, 22: job page (share, report form), filter sheet order, login hint, dashboard meta, header decisions, withdraw copy, migration 0011 written not applied; design-critic at 360/390/1280." Result: pushed; 0011 NOT applied.
 - P6-c: FIX_QUEUE 23. Prompt: "Data quality: pull raw ATS payloads for the salary, location, duplicate and classifier suspects, find real causes, fix with unit tests on real strings, build npm run audit:data, run ingest once against production and give before/after." Result: pushed; collapse OFF pending approval.
 - P6-d: FIX_QUEUE 26-27. Prompt: "All approved: collapse on, classifier table, salary_basis (migration 0012, not applied), pay labels, Vercel Cron watchdog with GitHub dispatch, admin columns." Result: committed, push held until 0012 is applied.
+- P6-e: FIX_QUEUE 28. Prompt: "Feed upgrade: sort bar, country filter (0013), pay filter with FX, seniority, experience, alignment, company signals, audit by basis; hold the push until 0013 is applied." Result: committed locally, push held.

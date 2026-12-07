@@ -1,27 +1,56 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowDownUp } from "lucide-react";
-import { SORTS, SORT_LABELS, type Sort } from "@/lib/feed-sort";
+import { ArrowDownUp, CalendarClock } from "lucide-react";
+import { POSTED, POSTED_LABELS, SORT_CHOICES, SORT_LABELS, type Posted, type Sort } from "@/lib/feed-sort";
 import type { Filters } from "@/lib/jobs";
 import { href } from "@/lib/url";
 
-export function SortSelect({ f }: { f: Filters }) {
-  const router = useRouter();
+const base =
+  "h-11 w-full cursor-pointer appearance-none rounded-lg border bg-background pl-9 pr-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function Select({ id, label, icon, value, onChange, title, children }: { id: string; label: string; icon: React.ReactNode; value: string; onChange: (v: string) => void; title?: string; children: React.ReactNode }) {
   return (
     <div className="relative">
-      <label htmlFor="sort" className="sr-only">Sort roles by</label>
-      <ArrowDownUp aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <select
-        id="sort"
-        title="Highest salary compares base pay where a job lists it, otherwise OTE (on-target earnings)."
-        value={f.sort}
-        onChange={(e) => router.push(href(f, { sort: e.target.value as Sort }), { scroll: false })}
-        className="h-11 w-full cursor-pointer appearance-none rounded-lg border bg-background pl-9 pr-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {SORTS.map((s) => <option key={s} value={s}>{SORT_LABELS[s]}</option>)}
-      </select>
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{icon}</span>
+      <select id={id} value={value} title={title} onChange={(e) => onChange(e.target.value)} className={base}>{children}</select>
       <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">▾</span>
     </div>
+  );
+}
+
+/** How to order the list. "Highest pay" compares yearly USD (base where a role lists it, otherwise OTE). */
+export function SortSelect({ f }: { f: Filters }) {
+  const router = useRouter();
+  const choices: readonly Sort[] = SORT_CHOICES.includes(f.sort) ? SORT_CHOICES : [...SORT_CHOICES, f.sort];
+  return (
+    <Select
+      id="sort"
+      label="Sort roles by"
+      icon={<ArrowDownUp className="size-4" />}
+      value={f.sort}
+      title="Highest pay compares yearly pay in USD: base where a role lists it, otherwise OTE. Other currencies are converted at the latest daily rate (approx.)."
+      onChange={(v) => router.push(href(f, { sort: v as Sort }), { scroll: false })}
+    >
+      {choices.map((s) => <option key={s} value={s}>{SORT_LABELS[s]}</option>)}
+    </Select>
+  );
+}
+
+/** How recent. Separate from Filters: it is a window on time, not a property of the role. */
+export function PostedSelect({ f }: { f: Filters }) {
+  const router = useRouter();
+  return (
+    <Select
+      id="posted"
+      label="Date posted"
+      icon={<CalendarClock className="size-4" />}
+      value={f.posted}
+      onChange={(v) => router.push(href(f, { posted: v as Posted }), { scroll: false })}
+    >
+      <option value="">Any time</option>
+      {POSTED.map((p) => <option key={p} value={p}>{POSTED_LABELS[p]}</option>)}
+    </Select>
   );
 }

@@ -5,8 +5,8 @@ import { classifyFamily, classifyTitle, classifySeniority } from "./classify";
 const keep: Array<[string, string, string]> = [
   ["Account Executive, Commercial", "sales", "mid"],
   ["Senior Enterprise Account Executive", "sales", "senior"],
-  ["Sales Development Representative", "sales", "mid"],
-  ["BDR, EMEA", "sales", "mid"],
+  ["Sales Development Representative", "sales", "entry"],
+  ["BDR, EMEA", "sales", "entry"],
   ["Account Manager, Strategic", "sales", "mid"],
   ["Solutions Engineer", "solutions", "mid"],
   ["Staff Solutions Architect", "solutions", "lead"],
@@ -34,7 +34,7 @@ const keep: Array<[string, string, string]> = [
   ["Director, Channel & Alliances", "partnerships", "exec"],
   ["Sales Intern", "sales", "entry"],
   ["Associate Account Executive", "sales", "entry"],
-  ["Sales Development Manager", "sales", "lead"],
+  ["Sales Development Manager", "sales", "mid"],
 ];
 
 for (const [title, family, seniority] of keep) {
@@ -75,7 +75,7 @@ test("seniority rules", () => {
   assert.equal(classifySeniority("Principal Solutions Architect"), "lead");
   assert.equal(classifySeniority("Junior SDR"), "entry");
   assert.equal(classifySeniority("Customer Success Manager"), "mid");
-  assert.equal(classifySeniority("Manager, Sales Development"), "lead");
+  assert.equal(classifySeniority("Manager, Sales Development"), "mid"); // managers are Mid on the Level filter
 });
 
 // Regression cases found by auditing real rejected/kept titles from the first live ingest.

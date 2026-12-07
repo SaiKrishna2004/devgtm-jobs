@@ -13,7 +13,7 @@ import { splitLocations } from "../lib/format";
 
 type Job = {
   id: string; title: string; role_family: string; location: string | null; workplace: string; company_id: string; posted_at: string | null; first_seen_at: string; dedupe_key: string;
-  salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null; companies: { name: string } | null;
+  salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null; salary_basis: string | null; countries: string[]; companies: { name: string } | null;
 };
 
 const percentile = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))))];
@@ -33,7 +33,7 @@ export async function loadLive(sb: SupabaseClient): Promise<Job[]> {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await sb
       .from("jobs")
-      .select("id, title, role_family, location, workplace, company_id, posted_at, first_seen_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, companies(name)")
+      .select("id, title, role_family, location, workplace, company_id, posted_at, first_seen_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, salary_basis, countries, companies(name)")
       .eq("status", "live").order("id").range(from, from + 999);
     if (error) throw new Error(`audit read failed: ${error.message}`);
     out.push(...((data ?? []) as unknown as Job[]));
@@ -50,7 +50,7 @@ export function audit(jobs: Job[]): Audit {
     if (j.salary_min == null || !j.salary_currency) continue;
     salaryJobs++;
     if (j.salary_period !== "year") continue;
-    const k = `${j.salary_currency} ${j.role_family}`;
+    const k = `${j.salary_currency} ${j.salary_basis ?? "unlabelled"} ${j.role_family}`;
     (groups.get(k) ?? groups.set(k, []).get(k)!).push(j);
   }
   const mid = (j: Job) => ((j.salary_min ?? 0) + (j.salary_max ?? j.salary_min ?? 0)) / 2;
@@ -78,12 +78,12 @@ export function audit(jobs: Job[]): Audit {
   const dupCards = nearDuplicates.reduce((n, g) => n + g.length - 1, 0);
   return {
     live: jobs.length, salaryJobs, salaryOutliers, noLocation, nearDuplicates, weakTitles,
-    summary: `Data audit of ${jobs.length} live jobs: ${salaryJobs} with salary (${salaryOutliers.length} outside p5-p95), ${noLocation.length} without a usable location, ${nearDuplicates.length} near-duplicate groups (${dupCards} extra cards), ${weakTitles.length} low-confidence titles.`,
+    summary: `Data audit of ${jobs.length} live jobs: ${salaryJobs} with salary (${salaryOutliers.length} outside p5-p95), ${noLocation.length} without a usable location, ${nearDuplicates.length} near-duplicate groups (${dupCards} extra cards), ${weakTitles.length} low-confidence titles. Pay basis: ${jobs.filter((j) => j.salary_min != null && j.salary_basis === "base").length} base, ${jobs.filter((j) => j.salary_min != null && j.salary_basis === "ote").length} OTE, ${jobs.filter((j) => j.salary_min != null && !j.salary_basis).length} unlabelled. Countries: ${jobs.filter((j) => j.countries?.length).length} of ${jobs.length} jobs have one (${jobs.filter((j) => j.countries?.includes("Anywhere")).length} anywhere).`,
   };
 }
 
 const co = (j: Job) => j.companies?.name ?? "?";
-const pay = (j: Job) => `${j.salary_currency} ${j.salary_min}-${j.salary_max}/${j.salary_period}`;
+const pay = (j: Job) => `${j.salary_currency} ${j.salary_min}-${j.salary_max}/${j.salary_period}${j.salary_basis ? ` ${j.salary_basis}` : ""}`;
 
 async function main() {
   try { process.loadEnvFile(resolve(process.cwd(), ".env.local")); } catch { /* CI */ }
@@ -92,7 +92,7 @@ async function main() {
   const full = process.argv.includes("--full");
   console.log(a.summary + "\n");
 
-  console.log(`SALARY OUTLIERS (yearly, below p5 / above p95 per currency + family): ${a.salaryOutliers.length}`);
+  console.log(`SALARY OUTLIERS (yearly, below p5 / above p95 per currency + basis + family): ${a.salaryOutliers.length}`);
   for (const o of a.salaryOutliers.sort((x, y) => x.group.localeCompare(y.group))) console.log(`  ${o.side.padEnd(4)} ${o.group.padEnd(24)} ${co(o.job).padEnd(14)} ${o.job.title.slice(0, 48).padEnd(48)} ${pay(o.job)}  (${o.side === "low" ? "p5" : "p95"} ${Math.round(o.bound)})`);
 
   console.log(`\nNO USABLE LOCATION: ${a.noLocation.length}`);

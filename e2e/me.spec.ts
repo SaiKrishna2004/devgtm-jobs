@@ -69,14 +69,14 @@ test("job page: salary, workplace and posted date are above the fold, with Share
   await expect(page.getByRole("button", { name: /^Save / }).first()).toBeInViewport();
 });
 
-test("filter sheet order: Role, Posted within, Territory, Workplace, then More", async ({ page }) => {
+test("filter sheet order: Country, Role, Territory, Workplace, Level, Experience, Pay, then More", async ({ page }) => {
   await page.goto("/");
   const legends = async (scope: import("@playwright/test").Locator) => scope.locator("legend").allInnerTexts();
   const isMobile = (page.viewportSize()?.width ?? 1280) < 1024;
   let scope = page.getByRole("complementary", { name: "Filters" });
   if (isMobile) { await page.getByRole("button", { name: /^Filters/ }).tap(); scope = page.getByRole("dialog"); }
   const l = (await legends(scope)).map((t) => t.trim().toLowerCase());
-  const order = ["role", "posted within", "territory", "workplace", "more"].map((k) => l.indexOf(k));
+  const order = ["country", "role", "territory", "workplace", "level", "experience", "pay", "more"].map((k) => l.indexOf(k));
   expect(order.every((i) => i >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
 });

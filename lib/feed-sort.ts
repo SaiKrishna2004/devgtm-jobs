@@ -2,7 +2,9 @@ import { hasSalary } from "@/lib/format";
 
 export const SORTS = ["newest", "salary", "company"] as const;
 export type Sort = (typeof SORTS)[number];
-export const SORT_LABELS: Record<Sort, string> = { newest: "Newest", salary: "Highest salary", company: "Company A–Z" };
+export const SORT_LABELS: Record<Sort, string> = { newest: "Newest", salary: "Highest pay", company: "Company A–Z" };
+/** The two choices offered in the sort bar. "company" still parses so old links keep working. */
+export const SORT_CHOICES: readonly Sort[] = ["newest", "salary"];
 
 export const POSTED = ["24h", "7d", "30d"] as const;
 export type Posted = (typeof POSTED)[number] | "";
@@ -34,14 +36,14 @@ export function annualUsd(p: Pay): number | null {
   return top * (PER_YEAR[p.salary_period ?? "year"] ?? 1) * (USD_PER[(p.salary_currency ?? "").toUpperCase()] ?? 1);
 }
 
-type Sortable = Dated & Pay & { id: string; company: { name: string } };
+type Sortable = Dated & Pay & { pay_usd?: number | null; id: string; company: { name: string } };
 const newer = (a: Dated, b: Dated) => (b.posted_at ?? b.first_seen_at).localeCompare(a.posted_at ?? a.first_seen_at);
 
 /** Highest salary first; jobs without a salary go last (newest first among them). */
 export function sortBySalary<T extends Sortable>(cards: T[]): T[] {
   return [...cards].sort((a, b) => {
-    const x = annualUsd(a);
-    const y = annualUsd(b);
+    const x = a.pay_usd !== undefined ? a.pay_usd : annualUsd(a);
+    const y = b.pay_usd !== undefined ? b.pay_usd : annualUsd(b);
     if (x == null && y == null) return newer(a, b) || a.id.localeCompare(b.id);
     if (x == null) return 1;
     if (y == null) return -1;

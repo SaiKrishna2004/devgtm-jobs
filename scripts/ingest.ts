@@ -9,6 +9,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../lib/database.types";
 import { classifyTitle, type RoleFamily } from "../lib/classify";
 import { audit, loadLive } from "./data-audit";
+import { parseCountries } from "../lib/countries";
+import { fetchFrankfurter } from "../lib/fx";
 import { samePay } from "../lib/pay";
 import { extractFounding, extractRegion, extractSalary, extractVisa, extractWorkplace, extractYearsMin, type Salary } from "../lib/facts";
 import { htmlToText, isAllowedApplyUrl, sanitizeJobHtml } from "../lib/sanitize";
@@ -95,6 +97,13 @@ async function main() {
       closedUnlisted = shut?.length ?? 0;
     }
   }
+
+  // Daily FX rates for the pay filter (frankfurter.app = ECB reference rates, no key). If the fetch fails we keep yesterday's rows.
+  const fx = await fetchFrankfurter();
+  if (fx) {
+    const { error: fxErr } = await supabase.from("fx_rates").upsert(fx.rows.map((r) => ({ ...r, rate_date: fx.date, fetched_at: new Date().toISOString() })), { onConflict: "currency" });
+    console.log(fxErr ? `WARN: fx_rates upsert failed: ${fxErr.message}` : `FX: ${fx.rows.length} rates for ${fx.date}`);
+  } else console.warn("WARN: could not fetch FX rates; keeping the stored ones");
 
   const { data: run, error: rErr } = await supabase.from("ingest_runs").insert({}).select("id").single();
   if (rErr || !run) throw new Error(`ingest_runs insert failed: ${rErr?.message}`);
@@ -188,6 +197,7 @@ async function main() {
         role_family: cls.family,
         seniority: cls.seniority,
         location: j.location,
+        countries: parseCountries(j.location),
         workplace,
         region: extractRegion(j.location, text),
         is_founding: extractFounding(j.title, text),

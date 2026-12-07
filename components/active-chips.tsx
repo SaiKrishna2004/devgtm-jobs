@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { X } from "lucide-react";
+import { BASIS_LABELS, LEVEL_LABELS, YEARS_LABELS } from "@/lib/feed-filters";
 import { POSTED_LABELS } from "@/lib/feed-sort";
 import { FAMILY_LABELS, REGION_LABELS, WORKPLACE_LABELS } from "@/lib/format";
 import type { Filters } from "@/lib/jobs";
@@ -14,6 +15,12 @@ export function ActiveChips({ f, companyName }: { f: Filters; companyName: strin
   for (const v of f.region) chips.push({ key: `region-${v}`, label: REGION_LABELS[v] ?? v, to: href(f, { region: f.region.filter((x) => x !== v) }) });
   for (const v of f.workplace) chips.push({ key: `wp-${v}`, label: WORKPLACE_LABELS[v] ?? v, to: href(f, { workplace: f.workplace.filter((x) => x !== v) }) });
   for (const v of f.category) chips.push({ key: `cat-${v}`, label: v, to: href(f, { category: f.category.filter((x) => x !== v) }) });
+  for (const v of f.country) chips.push({ key: `country-${v}`, label: v === "Anywhere" ? "Anywhere (remote)" : v, to: href(f, { country: f.country.filter((x) => x !== v) }) });
+  for (const v of f.level) chips.push({ key: `level-${v}`, label: LEVEL_LABELS[v as keyof typeof LEVEL_LABELS] ?? v, to: href(f, { level: f.level.filter((x) => x !== v) }) });
+  for (const v of f.years) chips.push({ key: `years-${v}`, label: YEARS_LABELS[v as keyof typeof YEARS_LABELS] ?? v, to: href(f, { years: f.years.filter((x) => x !== v) }) });
+  if (f.minpay) chips.push({ key: "minpay", label: `$${f.minpay}k+`, to: href(f, { minpay: 0 }) });
+  if (f.basis) chips.push({ key: "basis", label: `${BASIS_LABELS[f.basis]} pay`, to: href(f, { basis: "" }) });
+  if (f.nopay && (f.minpay || f.basis)) chips.push({ key: "nopay", label: "Incl. roles with no pay", to: href(f, { nopay: false }) });
   if (f.company) chips.push({ key: "company", label: companyName ?? f.company, to: href(f, { company: "" }) });
   if (f.posted) chips.push({ key: "posted", label: POSTED_LABELS[f.posted], to: href(f, { posted: "" }) });
   if (f.founding) chips.push({ key: "founding", label: "Founding roles", to: href(f, { founding: false }) });

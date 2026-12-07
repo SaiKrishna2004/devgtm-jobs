@@ -1,7 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { collapseNearDuplicates } from "@/lib/near-duplicates";
+import { ANYWHERE, COUNTRY_LABEL } from "@/lib/countries";
+import { LEVEL_LABELS, LEVELS, levelOf, parseBasis, parseMinPay, passesPay, payFilterOn, YEARS, YEARS_LABELS, yearsBucket, type Basis } from "@/lib/feed-filters";
+import { ratesFromRows, toAnnualUsd } from "@/lib/fx";
 import { createClient as createAnon } from "@supabase/supabase-js";
-import { POSTED_LABELS, parsePosted, parseSort, sortByCompany, sortBySalary, withinPosted, type Posted, type Sort } from "@/lib/feed-sort";
+import { parsePosted, parseSort, sortByCompany, sortBySalary, withinPosted, type Posted, type Sort } from "@/lib/feed-sort";
 import { hasSalary, splitLocations, FAMILY_LABELS, REGION_LABELS, WORKPLACE_LABELS } from "@/lib/format";
 
 /** Anon-key, cookie-free client: reads are public and cacheable (data changes once a day). */
@@ -23,6 +26,9 @@ export type Company = {
   github_org: string | null;
   docs_url: string | null;
   github_stars: number | null;
+  /** Computed from the live list (not stored): distinct live roles, and those first listed in the last 30 days. */
+  open_roles?: number;
+  added_30d?: number;
 };
 
 export type JobRow = {
@@ -34,6 +40,12 @@ export type JobRow = {
   region: string | null;
   is_founding: boolean;
   years_min: number | null;
+  seniority: string | null;
+  countries: string[];
+  /** Top of the pay range in USD a year (converted at the latest daily rate), null when no pay. */
+  pay_usd: number | null;
+  /** true when the stored currency is not USD, so the figure is approximate. */
+  pay_converted: boolean;
   visa_sponsorship: boolean | null;
   salary_min: number | null;
   salary_max: number | null;
@@ -53,7 +65,7 @@ export type Card = JobRow & { locations: string[] };
 const COMPANY_COLS =
   "id, slug, name, domain, website, logo_url, one_liner, category, github_org, docs_url, github_stars, opted_out";
 const JOB_COLS =
-  "id, title, role_family, location, workplace, region, is_founding, years_min, visa_sponsorship, salary_min, salary_max, salary_currency, salary_period, salary_basis, first_seen_at, posted_at, last_verified_at, dedupe_key, company_id";
+  "id, title, role_family, location, workplace, region, is_founding, years_min, seniority, countries, visa_sponsorship, salary_min, salary_max, salary_currency, salary_period, salary_basis, first_seen_at, posted_at, last_verified_at, dedupe_key, company_id";
 
 /**
  * Near-duplicates (same company + title + city, different workplace) collapse to one card, the newest (lib/near-duplicates.ts).
@@ -66,6 +78,8 @@ export const getLiveJobs = unstable_cache(
   async (): Promise<JobRow[]> => {
     const sb = anon();
     const out: JobRow[] = [];
+    const { data: fx } = await sb.from("fx_rates").select("currency, usd_per");
+    const rates = ratesFromRows(fx);
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb
         .from("jobs")
@@ -78,13 +92,23 @@ export const getLiveJobs = unstable_cache(
       for (const r of (data ?? []) as unknown as (JobRow & { company: Company & { opted_out?: boolean } })[]) {
         const { opted_out, ...company } = r.company as Company & { opted_out?: boolean };
         void opted_out;
-        out.push({ ...r, company });
+        const usd = toAnnualUsd({ min: r.salary_min, max: r.salary_max, currency: r.salary_currency, period: r.salary_period }, rates);
+        out.push({ ...r, company, pay_usd: usd, pay_converted: usd != null && (r.salary_currency ?? "").toUpperCase() !== "USD", countries: r.countries ?? [] });
       }
       if (!data || data.length < 1000) break;
     }
-    return COLLAPSE_NEAR_DUPLICATES ? collapseNearDuplicates(out) : out;
+    const rows = COLLAPSE_NEAR_DUPLICATES ? collapseNearDuplicates(out) : out;
+    // Company signals, counted from this list (distinct roles, so a role in five cities is one).
+    const cutoff = Date.now() - 30 * 24 * 3600e3;
+    const open = new Map<string, Set<string>>();
+    const fresh = new Map<string, Set<string>>();
+    for (const r of rows) {
+      (open.get(r.company_id) ?? open.set(r.company_id, new Set()).get(r.company_id)!).add(r.dedupe_key);
+      if (new Date(r.posted_at ?? r.first_seen_at).getTime() >= cutoff) (fresh.get(r.company_id) ?? fresh.set(r.company_id, new Set()).get(r.company_id)!).add(r.dedupe_key);
+    }
+    return rows.map((r) => ({ ...r, company: { ...r.company, open_roles: open.get(r.company_id)?.size ?? 0, added_30d: fresh.get(r.company_id)?.size ?? 0 } }));
   },
-  ["live-jobs-v3"],
+  ["live-jobs-v4"],
   { revalidate: 3600, tags: ["jobs"] },
 );
 
@@ -99,13 +123,21 @@ export type Filters = {
   founding: boolean;
   salary: boolean;
   category: string[];
+  country: string[];
+  level: string[];
+  years: string[];
+  /** Minimum pay in thousands of USD a year (0 = off), and which pay basis counts. */
+  minpay: number;
+  basis: Basis;
+  /** "Show them": keep jobs with no pay in the list while a pay filter is on. */
+  nopay: boolean;
   company: string;
   posted: Posted;
   sort: Sort;
   page: number;
 };
 
-type Facet = "family" | "region" | "workplace" | "category" | "company" | "posted";
+type Facet = "family" | "region" | "workplace" | "category" | "company" | "posted" | "country" | "level" | "years" | "pay";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 /** "?family=sales,devrel" -> ["sales","devrel"] (a repeated param works too). Capped so a URL cannot blow up the work done. */
@@ -124,6 +156,12 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
     founding: one(sp.founding) === "1",
     salary: one(sp.salary) === "1",
     category: many(sp.category),
+    country: many(sp.country),
+    level: many(sp.level).filter((v) => (LEVELS as readonly string[]).includes(v)),
+    years: many(sp.years).filter((v) => (YEARS as readonly string[]).includes(v)),
+    minpay: parseMinPay(one(sp.minpay)),
+    basis: parseBasis(one(sp.basis)),
+    nopay: one(sp.nopay) === "1",
     company: one(sp.company).slice(0, 60),
     posted: parsePosted(one(sp.posted)),
     sort: parseSort(one(sp.sort)),
@@ -136,6 +174,10 @@ function matches(j: JobRow, f: Filters, now: number, skip?: Facet | "founding" |
   if (skip !== "region" && f.region.length && !(j.region && f.region.includes(j.region))) return false;
   if (skip !== "workplace" && f.workplace.length && !f.workplace.includes(j.workplace)) return false;
   if (skip !== "category" && f.category.length && !(j.company.category && f.category.includes(j.company.category))) return false;
+  if (skip !== "country" && f.country.length && !j.countries.some((c) => f.country.includes(c))) return false;
+  if (skip !== "level" && f.level.length && !(levelOf(j.seniority) && f.level.includes(levelOf(j.seniority)!))) return false;
+  if (skip !== "years" && f.years.length && !(yearsBucket(j.years_min) && f.years.includes(yearsBucket(j.years_min)!))) return false;
+  if (skip !== "pay" && !passesPay(j, f)) return false;
   if (skip !== "company" && f.company && j.company.slug !== f.company) return false;
   if (skip !== "posted" && !withinPosted(j, f.posted, now)) return false;
   if (skip !== "founding" && f.founding && !j.is_founding) return false;
@@ -212,7 +254,9 @@ export type Feed = {
   page: number;
   pages: number;
   total: number;
-  facets: { family: Option[]; region: Option[]; workplace: Option[]; category: Option[]; posted: Option[]; founding: number; salary: number };
+  facets: { family: Option[]; region: Option[]; workplace: Option[]; category: Option[]; country: Option[]; level: Option[]; years: Option[]; founding: number; salary: number };
+  /** While a pay filter is on: matching roles that list no pay (hidden), for the "+N roles don't list pay" link. */
+  noPay: number;
   companyName: string | null;
 };
 
@@ -227,6 +271,20 @@ function countBy(rows: JobRow[], key: (j: JobRow) => string | null | undefined):
     if (seen.has(k)) continue;
     seen.add(k);
     m.set(v, (m.get(v) ?? 0) + 1);
+  }
+  return m;
+}
+
+function countByMulti(rows: JobRow[], keys: (j: JobRow) => string[]): Map<string, number> {
+  const seen = new Set<string>();
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    for (const v of keys(r)) {
+      const k = `${v}|${r.dedupe_key}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      m.set(v, (m.get(v) ?? 0) + 1);
+    }
   }
   return m;
 }
@@ -248,16 +306,18 @@ export async function getFeed(f: Filters): Promise<Feed> {
     region: opts("region", (j) => j.region, (v) => REGION_LABELS[v] ?? v, Object.keys(REGION_LABELS)),
     workplace: opts("workplace", (j) => (j.workplace === "unknown" ? null : j.workplace), (v) => WORKPLACE_LABELS[v] ?? v, Object.keys(WORKPLACE_LABELS)),
     category: opts("category", (j) => j.company.category, (v) => v),
-    posted: (["24h", "7d", "30d"] as const).map((w) => ({
-      value: w,
-      label: POSTED_LABELS[w],
-      count: toCards(all.filter((j) => matches(j, f, now, "posted") && withinPosted(j, w, now))).length,
-    })),
+    country: (() => {
+      const m = countByMulti(all.filter((j) => matches(j, f, now, "country")), (j) => j.countries);
+      return [...m.entries()].map(([value, count]) => ({ value, label: COUNTRY_LABEL(value), count })).sort((a, b) => (a.value === ANYWHERE ? -1 : b.value === ANYWHERE ? 1 : b.count - a.count || a.label.localeCompare(b.label)));
+    })(),
+    level: opts("level", (j) => levelOf(j.seniority), (v) => LEVEL_LABELS[v as keyof typeof LEVEL_LABELS] ?? v, [...LEVELS]),
+    years: opts("years", (j) => yearsBucket(j.years_min), (v) => YEARS_LABELS[v as keyof typeof YEARS_LABELS] ?? v, [...YEARS]),
     founding: toCards(all.filter((j) => matches(j, f, now, "founding") && j.is_founding)).length,
     salary: toCards(all.filter((j) => matches(j, f, now, "salary") && hasSalary(j))).length,
   };
 
   const matched = toCards(all.filter((j) => matches(j, f, now)));
+  const noPay = payFilterOn(f) && !f.nopay ? toCards(all.filter((j) => matches(j, { ...f, nopay: true }, now) && j.pay_usd == null)).length : 0;
   const cards = f.sort === "salary" ? sortBySalary(matched) : f.sort === "company" ? sortByCompany(matched) : sortCards(matched);
   // The "max 2 cards per company" rule exists so one company cannot own a NEWEST feed. For Highest salary and
   // Company A-Z the user asked for that exact ordering, and collapsing would hide the top-paid roles (or break A-Z
@@ -304,7 +364,7 @@ export async function getFeed(f: Filters): Promise<Feed> {
 
   const page = Math.min(f.page, pages.length);
   const companyName = f.company ? (all.find((j) => j.company.slug === f.company)?.company.name ?? null) : null;
-  return { items: pages[page - 1], page, pages: pages.length, total: cards.length, facets, companyName };
+  return { items: pages[page - 1], page, pages: pages.length, total: cards.length, facets, companyName, noPay };
 }
 
 // ---------------------------------------------------------------------------
@@ -338,7 +398,9 @@ export async function getJobDetail(id: string): Promise<JobDetail | null> {
   void opted_out;
   const all = await getLiveJobs();
   const locations = uniqLocations(all.filter((j) => j.dedupe_key === row.dedupe_key).map((j) => j.location));
-  return { ...row, company, locations };
+  const stats = all.find((j) => j.company_id === row.company_id)?.company;
+  const live = all.find((j) => j.id === row.id);
+  return { ...row, pay_usd: live?.pay_usd ?? null, pay_converted: live?.pay_converted ?? false, countries: live?.countries ?? [], seniority: live?.seniority ?? null, company: { ...company, open_roles: stats?.open_roles, added_30d: stats?.added_30d }, locations };
 }
 
 export type ClosedStub = { id: string; title: string; role_family: string; company_id: string; company_name: string; company_slug: string };

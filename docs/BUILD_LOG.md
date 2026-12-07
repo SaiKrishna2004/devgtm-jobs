@@ -31,3 +31,4 @@ One line per step: what was built, one decision and why. This becomes the "How y
 - Polish pass: job page share + report form, filter order, header Sign in / 44px Reo link / compact banner, login hint, dashboard meta; 0011 written (not applied).
 - Data quality: pay gate (OTE/commission/implausible dropped), Cloudflare locations from metadata, audit:data, near-duplicate collapse built (off).
 - Approved decisions: collapse on, classifier table, salary_basis labels (0012), ingest watchdog (Vercel Cron + GitHub dispatch).
+- Feed upgrade: sort bar, country/pay/level/experience filters, FX rates, company signals (0013 pending).

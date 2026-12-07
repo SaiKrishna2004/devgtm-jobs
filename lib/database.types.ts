@@ -237,6 +237,12 @@ export type Database = {
         }
         Relationships: []
       }
+      fx_rates: {
+        Row: { currency: string; fetched_at: string; rate_date: string; usd_per: number }
+        Insert: { currency: string; fetched_at?: string; rate_date: string; usd_per: number }
+        Update: { currency?: string; fetched_at?: string; rate_date?: string; usd_per?: number }
+        Relationships: []
+      }
       ingest_runs: {
         Row: {
           companies_checked: number | null
@@ -331,6 +337,7 @@ export type Database = {
           salary_min: number | null
           salary_period: string | null
           salary_basis: string | null
+          countries: string[]
           seniority: string | null
           source: string
           status: string
@@ -363,6 +370,7 @@ export type Database = {
           salary_min?: number | null
           salary_period?: string | null
           salary_basis?: string | null
+          countries?: string[]
           seniority?: string | null
           source: string
           status?: string
@@ -394,6 +402,7 @@ export type Database = {
           salary_min?: number | null
           salary_period?: string | null
           salary_basis?: string | null
+          countries?: string[]
           seniority?: string | null
           source?: string
           status?: string

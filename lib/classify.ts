@@ -40,9 +40,7 @@ export function classifyFamily(title: string): RoleFamily | null {
   return null;
 }
 
-// "Manager" is only a lead signal for people/team managers, not for "Account Manager" style titles.
-const NON_LEAD_MANAGER =
-  /\b(account|success|community|project|program|partner|partnerships?|alliances?|channel|territory|relationship|customer|event|events|content|social|product marketing|lifecycle|marketing|growth|demand gen\w*|seo|brand|communications|implementation|onboarding|technical account|operations|ops) manager\b/i;
+// Managers are "mid": the Level filter keeps Senior for Senior/Staff/Principal/Lead and Leadership for Director and up (owner call, 7 Dec 2026).
 
 export function classifySeniority(title: string): Seniority {
   const t = title.toLowerCase();
@@ -50,7 +48,8 @@ export function classifySeniority(title: string): Seniority {
   if (/\b(intern|internship|junior|jr|associate|entry|graduate|apprentice)\b/.test(t) && !/associate director/.test(t)) return "entry";
   if (/\b(senior|sr)\b/.test(t)) return "senior";
   if (/\b(lead|principal|staff)\b/.test(t)) return "lead";
-  if (/\bmanager\b/.test(t) && !NON_LEAD_MANAGER.test(t)) return "lead";
+  // SDR/BDR are the entry rung of a sales team, even without the word "junior" (owner spec, item 28).
+  if (/\b(sdr|bdr|adr|(sales|business|account) development (representative|rep))\b/.test(t)) return "entry";
   return "mid";
 }
 

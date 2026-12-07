@@ -58,6 +58,15 @@ Use this to answer "why X and not Y" on the call. Each line: choice, alternative
 | `security-reviewer` and `design-critic` subagents | Independent review before shipping, in parallel |
 | Spec, schema and tests written before code | Claude builds against decisions instead of making them |
 
+## Feed filters (item 28, 7 Dec 2026)
+- **Sort bar vs filters.** Sort (Newest, Highest pay) and Date posted are two selects next to search: they say how to order and how recent, not what the role is. "Company A-Z" is gone from the UI; `?sort=company` still parses so old links work.
+- **Country** is parsed from `location` at ingest into `jobs.countries` (lib/countries.ts, tables, no AI). A place not in the tables adds nothing: no country, never a guess. Regions (EMEA, APAC, North America) are not countries; they stay under Territory. "Anywhere (remote)" only when the posting says anywhere/global/worldwide/international, or the whole location is the bare word "Remote".
+- **Pay filter.** Minimum pay compares the TOP of the range, yearly, in USD. Non-USD is converted with ECB reference rates from frankfurter.app, fetched during ingest into `fx_rates` (one row per currency, with the rate date); converted figures are marked "≈" with an "approx." tooltip. Base keeps only figures the posting calls base, OTE only OTE; unlabelled figures count under Either, because guessing their basis would break "if unsure, show nothing". While a pay filter is on, roles with no pay are hidden and the count line offers them back ("+N roles don't list pay").
+- **Level** (Entry / Mid / Senior / Leadership) is the stored `jobs.seniority` from the title, grouped: lead -> Senior, exec -> Leadership. Managers are Mid, SDR/BDR are Entry (classify.ts, tested on real titles). Roles whose title says nothing are Mid by default; that is the one soft spot.
+- **Experience** is built because `years_min` is stated on 59% of live jobs (827 of 1,400 on 7 Dec), above the 50% bar. Roles that state no years are hidden while it is on (tooltip says so). Re-measure with `npm run audit:data` if coverage drops below 50%, and remove the filter if it does.
+- **Visa stays a chip, never a filter.** Only about 1% of postings state it (10 yes / 4 no of 1,400), so a filter would silently hide the other 99% and look like an answer. A chip appears only when the posting says it.
+- **No star ratings.** There is no trustworthy source (scraping Glassdoor breaks its terms; invented ratings break our accuracy promise). Company signals instead, each with its source in a tooltip: GitHub stars (GitHub's public API, stored on companies), open GTM roles and roles added in the last 30 days (both counted from this site's live list, which comes from the company's own careers page).
+
 ## Known limits (say them before they ask)
 - ~50 companies, so a few hundred jobs, not thousands. The brief asked for a working loop, not volume.
 - Workday and custom careers pages aren't covered yet (adapter per ATS is the next step).

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
 import { AtsApplyButton } from "@/components/ats-apply-button";
 import { CompanyLogo } from "@/components/company-logo";
+import { approxNote } from "@/lib/feed-filters";
+import { CompanySignals } from "@/components/company-signals";
 import { JobRow, jobPath } from "@/components/job-row";
 import { FAMILY_LABELS, REGION_LABELS, UUID_RE, WORKPLACE_LABELS, ago, formatSalary, hasSalary, locationSummary } from "@/lib/format";
 import { ReportJob } from "@/components/report-job";
@@ -139,7 +141,7 @@ export default async function JobPage({ params }: Props) {
             <li className="rounded bg-muted px-2 py-0.5">{FAMILY_LABELS[job.role_family]}</li>
             {job.is_founding && <li className="rounded border border-brand/40 px-2 py-0.5 font-medium text-brand">Founding role</li>}
             {chips.map((x) => <li key={x} className="rounded bg-muted px-2 py-0.5">{x}</li>)}
-            {hasSalary(job) && <li className="rounded bg-muted px-2 py-0.5 font-mono">{formatSalary(job)}</li>}
+            {hasSalary(job) && <li className="rounded bg-muted px-2 py-0.5 font-mono" title={job.pay_converted && job.pay_usd ? approxNote(job.pay_usd) : undefined}>{formatSalary(job)}</li>}
             <li className="rounded bg-muted px-2 py-0.5">Posted {ago(job.posted_at ?? job.first_seen_at)}</li>
           </ul>
 
@@ -183,10 +185,11 @@ export default async function JobPage({ params }: Props) {
               </div>
             </div>
             {c.one_liner && <p className="mt-3 text-sm text-muted-foreground">{c.one_liner}</p>}
+            <CompanySignals company={c} />
             <dl className="mt-3 space-y-1 text-sm">
-              {c.github_stars != null && c.github_org && (
+              {c.github_org && (
                 <div className="flex justify-between"><dt className="text-muted-foreground">GitHub</dt>
-                  <dd><a className="hover:underline" href={`https://github.com/${c.github_org}`} target="_blank" rel="noopener noreferrer">★ <span className="font-mono">{c.github_stars.toLocaleString("en-US")}</span></a></dd></div>
+                  <dd><a className="hover:underline" href={`https://github.com/${c.github_org}`} target="_blank" rel="noopener noreferrer">{c.github_org}</a></dd></div>
               )}
               {c.docs_url && (
                 <div className="flex justify-between"><dt className="text-muted-foreground">Docs</dt>

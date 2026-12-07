@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { SaveButton } from "@/components/save-button";
 import { CompanyLogo } from "@/components/company-logo";
+import { CompanySignals } from "@/components/company-signals";
 import { FAMILY_LABELS, locationSummary, NEW_WINDOW_MS, WORKPLACE_LABELS, ago, formatSalary, hasSalary, slugify } from "@/lib/format";
+import { approxNote } from "@/lib/feed-filters";
 import { shownDate, type Card } from "@/lib/jobs";
 
 export function jobPath(c: { id: string; title: string }) {
@@ -21,9 +23,12 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
         <CompanyLogo name={card.company.name} domain={card.company.domain} logoUrl={card.company.logo_url} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2 md:items-center">
-            {/* The dot's slot is reserved on every row so titles line up whether or not a role is new. */}
-            <span className="mt-2 size-1.5 shrink-0 md:mt-0" aria-hidden={!isNew}>{isNew && <span title="New in the last 48 hours" aria-label="New" className="block size-1.5 rounded-full bg-brand" />}</span>
-            <h3 className="text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">{card.title}</h3>
+            {/* Title and meta share one left edge; the "new" dot sits after the title (inline on mobile, beside it when the title truncates). */}
+            <h3 className="min-w-0 text-[15px] font-medium leading-snug group-hover:text-brand md:truncate">
+              {card.title}
+              {isNew && <span title="New in the last 48 hours" role="img" aria-label="New" className="ml-1.5 inline-block size-1.5 rounded-full bg-brand align-middle md:hidden" />}
+            </h3>
+            {isNew && <span title="New in the last 48 hours" role="img" aria-label="New" className="hidden size-1.5 shrink-0 rounded-full bg-brand md:block" />}
             {card.is_founding && <span className="hidden shrink-0 rounded border border-brand/40 px-1.5 text-[11px] font-medium text-brand sm:inline">Founding</span>}
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
@@ -36,13 +41,14 @@ export function JobRow({ card, now }: { card: Card; now: number }) {
             {card.visa_sponsorship === true && <span className="rounded bg-muted px-1.5 text-[11px]">Visa sponsorship</span>}
             {card.visa_sponsorship === false && <span className="rounded bg-muted px-1.5 text-[11px]">No visa sponsorship</span>}
           </p>
+          <CompanySignals company={card.company} compact />
           <p className="mt-1 flex items-center gap-3 font-mono text-xs text-muted-foreground md:hidden">
-            {hasSalary(card) && <span className="text-foreground">{formatSalary(card)}</span>}
+            {hasSalary(card) && <span className="text-foreground" title={card.pay_converted && card.pay_usd ? approxNote(card.pay_usd) : undefined}>{formatSalary(card)}{card.pay_converted ? " ≈" : ""}</span>}
             <span>Posted {ago(shownDate(card))}</span>
           </p>
         </div>
         <div className="hidden shrink-0 text-right md:block">
-          {hasSalary(card) && <p className="font-mono text-[13px]">{formatSalary(card)}</p>}
+          {hasSalary(card) && <p className="font-mono text-[13px]" title={card.pay_converted && card.pay_usd ? approxNote(card.pay_usd) : undefined}>{formatSalary(card)}{card.pay_converted ? " ≈" : ""}</p>}
           <p className="font-mono text-xs text-muted-foreground">Posted {ago(shownDate(card))}</p>
         </div>
       </Link>
