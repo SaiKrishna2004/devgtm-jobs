@@ -18,15 +18,14 @@ export function FlashToast() {
   const router = useRouter();
   const path = usePathname();
   const toast = useToast();
-  const done = useRef(false);
+  const handled = useRef(""); // the query string already shown; this lives in the layout, so it must not block a later, different flash
 
   useEffect(() => {
-    if (done.current) return;
     for (const key of ["posted", "saved", "account"]) {
       const val = sp.get(key);
       const m = val && MESSAGES[`${key}=${val}`];
-      if (m) {
-        done.current = true;
+      if (m && handled.current !== sp.toString()) {
+        handled.current = sp.toString();
         toast(m);
         const rest = new URLSearchParams(sp.toString());
         rest.delete(key);

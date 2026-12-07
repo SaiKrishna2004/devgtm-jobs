@@ -47,7 +47,7 @@ const PAGES: Record<Kind, string[]> = {
 
 for (const width of [360, 390, 1280]) {
   for (const kind of KINDS) {
-    test(`${kind} at ${width}px: account menu, identity and Sign out on every signed-in page, no overflow`, async ({ page }, info) => {
+    test(`${kind} at ${width}px: account menu, identity and Sign out on every signed-in page, no overflow`, async ({ page }) => {
       test.setTimeout(150_000);
       await page.setViewportSize({ width, height: 860 });
       await signIn(page, kind, PAGES[kind][0]);
@@ -61,6 +61,7 @@ for (const width of [360, 390, 1280]) {
         expect(box.width, `${path}: avatar width`).toBeGreaterThanOrEqual(44);
         expect(box.height, `${path}: avatar height`).toBeGreaterThanOrEqual(44);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path}: horizontal overflow`).toBe(true);
+        if (path === PAGES[kind][1] || kind === "new") await page.screenshot({ path: `test-results/account-matrix/${kind}-${width}-${path.replace(/\W+/g, "_")}-page.png`, fullPage: true });
         await btn.click();
         await expect(page.getByTestId("account-identity")).toContainText(label.includes("@") ? label : NAMES[kind]);
         await expect(page.getByRole("menuitem", { name: "Sign out" }), `${path}: Sign out`).toBeVisible();
@@ -70,7 +71,8 @@ for (const width of [360, 390, 1280]) {
         if (kind === "hirer" || kind === "admin") await expect(dash).toBeVisible(); else await expect(dash).toHaveCount(0);
         const adminItem = page.getByRole("menuitem", { name: /^Admin/ });
         if (kind === "admin") await expect(adminItem).toBeVisible(); else await expect(adminItem).toHaveCount(0);
-        if (path === PAGES[kind][1] || kind === "new") await page.screenshot({ path: info.outputPath(`../account-matrix/${kind}-${width}-${path.replace(/\W+/g, "_")}.png`) });
+        await page.waitForTimeout(400); // let the open animation finish so the shot shows the settled menu
+        if (path === PAGES[kind][1] || kind === "new") await page.screenshot({ path: `test-results/account-matrix/${kind}-${width}-${path.replace(/\W+/g, "_")}-menu.png` });
         await page.keyboard.press("Escape");
       }
       // Sign out in one tap from the menu ends signed out, on the home page.

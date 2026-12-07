@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((t) => t.id !== id)), []);
   const toast = useCallback((t: ToastInput) => {
     const id = next.current++;
-    setItems((l) => [...l.slice(-2), { ...t, id, path: pathRef.current }]);
+    setItems((l) => [...l.slice(-2), { ...t, id, path: typeof window === "undefined" ? pathRef.current : window.location.pathname }]);
   }, []);
   const value = useMemo(() => toast, [toast]);
 

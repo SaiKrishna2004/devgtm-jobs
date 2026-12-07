@@ -20,6 +20,8 @@ test.beforeAll(async () => {
   const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error || !data.user) throw new Error("could not create the test user");
   userId = data.user.id;
+  // Already welcomed, so signing in goes straight to the page under test (first-time users are sent to /welcome; see account.spec.ts).
+  await admin.from("profiles").update({ full_name: "E2E Tester", onboarded_at: new Date().toISOString() }).eq("id", userId);
 });
 test.afterAll(async () => {
   if (userId) await admin.auth.admin.deleteUser(userId);

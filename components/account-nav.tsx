@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOutHere } from "@/app/account/actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -21,6 +22,7 @@ export function AccountNav() {
   const [me, setMe] = useState<Me | null>(null);
   const [n, setN] = useState<number | null>(null);        // admin: pending count
   const signOutForm = useRef<HTMLFormElement>(null);
+  const pathname = usePathname(); // the layout persists across client-side navigation, so look again after each one (name saved on /welcome, sign out, sign in)
 
   useEffect(() => {
     let live = true;
@@ -28,7 +30,7 @@ export function AccountNav() {
     (async () => {
       const { data: s } = await supabase.auth.getSession();
       const user = s.session?.user;
-      if (!user) { if (live) setKnown(true); return; }
+      if (!user) { if (live) { setMe(null); setKnown(true); } return; }
       const { data: p } = await supabase.from("profiles").select("role, full_name, intent").eq("id", user.id).maybeSingle();
       const admin = p?.role === "admin";
       if (live) { setMe({ name: p?.full_name ?? "", email: user.email ?? "", intent: p?.intent ?? null, admin }); setKnown(true); }
@@ -37,7 +39,7 @@ export function AccountNav() {
       if (live) setN(typeof data === "number" ? data : 0);
     })();
     return () => { live = false; };
-  }, []);
+  }, [pathname]);
 
   // Same width as the real link while we look, so the header never jumps.
   if (!known) return <span aria-hidden className={`${link} invisible`}><span className="sm:hidden">Sign in</span><span className="hidden sm:inline">Sign in / Sign up</span></span>;
