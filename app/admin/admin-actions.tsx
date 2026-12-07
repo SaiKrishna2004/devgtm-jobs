@@ -7,7 +7,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { REASON_MAX, REJECT_REASONS } from "@/lib/admin-review";
 import { approveJob, blockEmail, bulkReview, closeJobAsAdmin, rejectJob, reopenJobAsAdmin, resolveReport, setAdminRole, setCompanyOptOut, suspendUser, unblockEmail, unsuspendUser, type AdminResult } from "./actions";
 
-const small = "inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 md:h-9";
+const small = "inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 md:h-9";
 const primary = "inline-flex h-11 items-center justify-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60 md:h-9";
 
 /** Runs an admin action, toasts the outcome and refreshes the page data. */

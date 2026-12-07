@@ -115,7 +115,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     body = res.error || !o ? <QueryError what="the overview" /> : (
       <>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Live roles" value={o.live_roles.toLocaleString("en-US")} hint={`${o.new_today} new today · ${o.new_week} this week`} />
+          <Stat label="Live roles" value={o.live_roles.toLocaleString("en-US")} hint={`${o.new_today.toLocaleString("en-US")} today · ${o.new_week.toLocaleString("en-US")} this week`} />
           <Stat
             label="Waiting for review" value={o.pending} href="/admin?tab=review"
             hint={o.pending ? <>Oldest {ago(o.pending_oldest)}{sla !== "ok" ? ` · ${SLA_LABEL[sla]}` : ""}</> : "Nothing waiting"}
@@ -128,8 +128,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Stat label="Sign-ups this week" value={o.signups_week} href="/admin?tab=users" hint={o.suspended_users ? `${o.suspended_users} suspended` : undefined} />
           <Stat
             label="Last ingest" href="/admin?tab=ingest"
-            value={liState === "none" ? "Never" : liState === "ok" ? "OK" : liState === "errors" ? `${li?.errors} errors` : liState === "running" ? "Running" : "Failed"}
-            hint={li ? `Started ${ago(li.started_at)} ago${liStale ? " · overdue" : ""}` : "No runs yet"}
+            value={liState === "none" ? "Never" : liState === "ok" ? "OK" : liState === "errors" ? `${li?.errors} ${li?.errors === 1 ? "error" : "errors"}` : liState === "running" ? "Running" : "Failed"}
+            hint={li ? `Started ${ago(li.started_at)}${liStale ? " · overdue" : ""}` : "No runs yet"}
             tone={liState === "failed" || liState === "errors" || liStale ? "bad" : undefined}
           />
         </div>
@@ -175,7 +175,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <span className="text-muted-foreground">Posted {when(r.created_at)} · {ago(r.created_at)}</span>
                   <span className="basis-full text-muted-foreground">
                     {others === 0 ? "First role from this poster." : `Poster history: ${others} other ${others === 1 ? "role" : "roles"} (${r.poster_live ?? 0} live, ${r.poster_rejected ?? 0} rejected, ${r.poster_closed ?? 0} closed).`}
-                    {r.poster_signed_up ? <> Signed up {ago(r.poster_signed_up)} ago.</> : null}
+                    {r.poster_signed_up ? <> Signed up {ago(r.poster_signed_up)}.</> : null}
                   </span>
                 </div>
                 <article className="px-4 py-5">
@@ -242,13 +242,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <>
             <ul className="divide-y divide-border/60 rounded-lg border">
               {rows.map((j) => (
-                <li key={j.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
+                <li key={j.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:items-center">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
                       {j.status === "live" ? <Link href={jobPath({ id: j.id, title: j.title })} className="underline-offset-4 hover:underline">{j.title}</Link> : j.title}
                     </p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
-                      <span>{j.company_name}</span><span aria-hidden>·</span><span>{j.source}</span><span aria-hidden>·</span><span>first seen {ago(j.first_seen_at)} ago</span>
+                      <span>{j.company_name}</span><span aria-hidden>·</span><span>{j.source}</span><span aria-hidden>·</span><span>first seen {ago(j.first_seen_at)}</span>
                       <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_TONE[j.status] ?? "bg-muted"}`}>{j.status}{j.closed_by_admin ? " by admin" : ""}</span>
                     </p>
                     {j.closed_by_admin && j.admin_closed_reason ? <p className="mt-0.5 text-[13px] text-muted-foreground">Reason: {j.admin_closed_reason}</p> : null}
@@ -297,7 +297,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
                       {u.full_name ? `${u.full_name} · ` : ""}{u.intent ? `${u.intent} · ` : "no intent set · "}joined {when(u.created_at)} · {u.posts} {u.posts === 1 ? "post" : "posts"} · {u.applications} {u.applications === 1 ? "application" : "applications"}
                     </p>
-                    {u.suspended_at && u.suspended_reason ? <p className="mt-0.5 text-[13px] text-muted-foreground">Suspended {ago(u.suspended_at)} ago: {u.suspended_reason}</p> : null}
+                    {u.suspended_at && u.suspended_reason ? <p className="mt-0.5 text-[13px] text-muted-foreground">Suspended {ago(u.suspended_at)}: {u.suspended_reason}</p> : null}
                   </div>
                   <UserButtons id={u.id} email={u.email} isAdmin={u.role === "admin"} isSelf={u.id === uid} suspended={!!u.suspended_at} adminCount={adminCount ?? 0} />
                 </li>
@@ -465,11 +465,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <main className="mx-auto max-w-[1000px] px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
-      <nav aria-label="Admin sections" className="mt-5 flex flex-wrap gap-1 rounded-lg border bg-muted/40 p-1">
+      <nav aria-label="Admin sections" className="mt-5 flex gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1 [scrollbar-width:thin]">
         {TABS.map(([k, label]) => (
           <Link
             key={k} href={`/admin?tab=${k}`} aria-current={k === tab ? "page" : undefined}
-            className={`inline-flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:flex-none ${k === tab ? "bg-background font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex min-h-11 shrink-0 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:flex-none ${k === tab ? "bg-background font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}{badge(k) > 0 && <span className="rounded-full bg-brand px-1.5 text-xs font-medium text-brand-foreground">{badge(k)}</span>}
           </Link>

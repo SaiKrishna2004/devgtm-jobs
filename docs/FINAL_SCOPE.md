@@ -1,3 +1,10 @@
+# TIME-BOXED FINISH (decided 8 Dec ~1:10 AM: product must be final in 1.2 hours)
+1. (0-10 min)  Apply 0025, admin spec, push. Design-critic skipped for admin.
+2. (10-45 min) FINAL TASK in one Claude Code run: twice-daily cron; data-quality regression fixes (locations, outlier pay); design quick wins (Batch D items 1-7); Terms + custom 404; screen-reader duplicate fix; apply-type cue; remove test data (FIX_QUEUE 32); README numbers; full Playwright; push.
+3. (45-65 min) Claude chat walks the live site in Chrome (desktop) + Sai on phone; only critical fixes after that.
+4. (65-72 min) Freeze: tag v1.0.
+Cut for time (to ROADMAP): company pages, Batch 2 notifications/expiry/exports, Batch 4, Batch D motion polish and brand alignment beyond quick wins, admin design-critic, sign-in email moved off personal Gmail (mitigated by the spam note).
+
 # Final scope (frozen 7 Dec, Sai + Claude chat)
 
 ORDER (re-prioritised 7 Dec evening, because sourcing is what Part 1 is judged on):
@@ -5,7 +12,8 @@ ORDER (re-prioritised 7 Dec evening, because sourcing is what Part 1 is judged o
 2. Batch S  Sourcing at scale  <- the priority
 3. Batch 3  Admin console v2 (trimmed: overview, review v2, jobs tab, users + suspend, blocklist)
 4. Batch 2  Seeker/employer norms (trimmed: company pages, terms, 404 + Grok report items 37a freshness headline, 37b screen-reader duplicate fix, 37c apply-type cue, 37d empty-state broadeners)
-5. Batch 5  Final QA and freeze
+5. Batch D  Design direction pass (added 8 Dec after an honest review: the UI is correct but generic)
+6. Batch 5  Final QA and freeze
 Moved to ROADMAP: Batch 4 = Grok report items 37e hiring-fast sort, 37f For you, 37g landing pages, notifications bell, post expiry, CSV exports.
 
 ## Batch S: Sourcing at scale (replaces 2b)
@@ -64,6 +72,20 @@ the wrong company's board; Stytch and Graphite have no supported board).
 5. Run twice a day (03:17 and 15:17 UTC); the watchdog threshold becomes 14 h.
 6. Per-company health: store each board's result per run; the admin Ingest tab shows failing boards and flags any
    company failing 3 runs in a row; the run summary lists them.
+
+## Batch D: Design direction pass (Claude chat review of the live home page, 8 Dec ~1 AM)
+Verdict: clean, readable, consistent, but it looks like a well-made template, not a product with taste. The brief asks for design taste.
+Seen on the live desktop home page:
+1. Three stacked bars before any content (Reo banner, header, profile nudge). Merge the nudge into the account menu (dot + menu item) and keep one slim Reo strip.
+2. Plain hero. Replace with a live stats line ("2,267 GTM roles · 98 dev-tool companies · 412 new this week · refreshed 9:50 AM") and one sentence of promise.
+3. A grey "–" in the pay column when there is no pay reads like an error. Show nothing, or "Pay not listed" in muted text.
+4. The "new" dot is on nearly every card, so it carries no meaning. Show it only for under 24 h, or drop it.
+5. "13k ★ 7 open 7 new (30d)" is cryptic. Make it readable: "13k GitHub stars · 7 open roles · hiring fast" with icons and tooltips.
+6. Pay is the main thing GTM people scan for. Make it the strongest element on the right (with the Base/OTE tag), with the date under it in the same font family (the mono date clashes).
+7. Hierarchy: company name and logo slightly larger; chips quieter (one style, not two).
+8. Visual identity: align with Reo.Dev's own site (colours, type weight, accent use) so it feels like a Reo product, not a template. Light mode must look as intentional as dark.
+9. Small motion: hover on cards, smooth filter changes, skeletons that match. Nothing flashy.
+10. Before/after screenshots at 390 and 1280 px, light and dark, in the PR notes. Sai approves the direction from the first screenshot before the rest is built.
 
 ## Batch 3: Admin console v2 (the norm for job-board admins)
 1. Overview tab first: live roles, new today and this week, pending reviews (oldest age, red if over 24 h),

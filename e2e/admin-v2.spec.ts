@@ -65,7 +65,7 @@ test("screenshots: every new tab, light and dark, 390 and 1280 px, no overflow, 
       await page.goto(`/admin?tab=${tab}`);
       await expect(page.getByRole("heading", { name: "Admin", level: 1 })).toBeVisible();
       if (scheme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
-      if (tab === "overview") await expect(page.getByText("Reo banner clicks")).toBeVisible();
+      if (tab === "overview") await expect(page.getByRole("heading", { name: "Reo banner clicks" })).toBeVisible();
       if (tab === "review") await expect(page.getByText(TITLES.p1)).toBeVisible();
       await noLoadError(page);
       expect(await noOverflow(page), `${tab} at ${width}px ${scheme}: horizontal overflow`).toBe(true);
@@ -85,7 +85,8 @@ test("overview: the numbers and the four Reo placements are there", async ({ pag
 });
 
 test("review: bulk reject needs a reason, takes a canned one, rejects every selected role and audits each", async ({ page }) => {
-  await signIn(page, adminEmail, "/admin?tab=review");
+  await signIn(page, adminEmail, "/admin");
+  await page.goto("/admin?tab=review");
   await expect(page.getByText(TITLES.p1)).toBeVisible();
   await expect(page.getByText(/First role from this poster|Poster history/).first()).toBeVisible();
   await page.getByRole("checkbox", { name: `Select ${TITLES.p1}` }).check();
@@ -93,11 +94,11 @@ test("review: bulk reject needs a reason, takes a canned one, rejects every sele
   await expect(page.getByText("2 selected")).toBeVisible();
   await page.getByRole("button", { name: "Reject selected" }).click();
   const dlg = page.getByRole("alertdialog");
-  await expect(dlg.getByRole("button", { name: "Not a GTM role" })).toBeVisible();
+  await expect(dlg.getByRole("radio", { name: "Not a GTM role" })).toBeVisible();
   await dlg.getByRole("button", { name: "Reject 2" }).click();
   await expect(dlg.getByText(/Pick a reason or write one/)).toBeVisible();            // nothing chosen: the dialog stays open
   expect((await db.from("jobs").select("status").eq("id", jobIds.p1).single()).data?.status).toBe("pending");
-  await dlg.getByRole("button", { name: "Not a GTM role" }).click();
+  await dlg.getByRole("radio", { name: "Not a GTM role" }).click();
   await dlg.getByLabel(/Add detail/).fill("e2e check");
   await dlg.getByRole("button", { name: "Reject 2" }).click();
   await expect(page.getByText("2 rejected")).toBeVisible();
@@ -110,7 +111,8 @@ test("review: bulk reject needs a reason, takes a canned one, rejects every sele
 });
 
 test("jobs: close with a reason, the ingest cannot reopen it, reopen with a reason", async ({ page }) => {
-  await signIn(page, adminEmail, `/admin?tab=jobs&q=${encodeURIComponent(TITLES.live)}`);
+  await signIn(page, adminEmail, "/admin");
+  await page.goto(`/admin?tab=jobs&q=${encodeURIComponent(TITLES.live)}`);
   const row = page.getByRole("listitem").filter({ hasText: TITLES.live });
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: /^Close/ }).click();
@@ -134,7 +136,8 @@ test("jobs: close with a reason, the ingest cannot reopen it, reopen with a reas
 
 test("users: you cannot act on yourself; suspend shows the notice to that user and the database refuses; unsuspend lifts it; make and remove admin", async ({ page, browser }) => {
   test.setTimeout(120_000);
-  await signIn(page, adminEmail, `/admin?tab=users&q=${encodeURIComponent(`-${stamp}@gmail.com`)}`);
+  await signIn(page, adminEmail, "/admin");
+  await page.goto(`/admin?tab=users&q=${encodeURIComponent(`-${stamp}@gmail.com`)}`);
   const me = page.getByRole("listitem").filter({ hasText: adminEmail });
   await expect(me.getByText("You", { exact: true })).toBeVisible();
   await expect(me.getByRole("button")).toHaveCount(0);
@@ -179,8 +182,11 @@ test("users: you cannot act on yourself; suspend shows the notice to that user a
 
 test("blocklist: add an address, it cannot sign up, remove it, and each step is in the audit log", async ({ page }) => {
   const blocked = `blocked-${stamp}@e2e-block.dev`;
-  await signIn(page, adminEmail, "/admin?tab=blocklist");
+  await signIn(page, adminEmail, "/admin");
+  await page.goto("/admin?tab=blocklist");
+  await page.waitForLoadState("networkidle");   // the form is controlled: typing before hydration is lost
   await page.getByLabel(/Email or domain/).fill("nope");
+  await expect(page.getByLabel(/Email or domain/)).toHaveValue("nope");
   await page.getByRole("button", { name: "Block", exact: true }).click();
   await expect(page.getByText(/Enter an email address \(a@b.com\) or a domain/)).toBeVisible();   // refused in the database, shown in plain words
   await page.getByLabel(/Email or domain/).fill(blocked.toUpperCase());
