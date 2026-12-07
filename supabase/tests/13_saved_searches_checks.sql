@@ -11,11 +11,15 @@ do $$ begin insert into saved_searches(user_id,name,params) values ('bbbbbbbb-22
 
 select set_config('request.jwt.claim.sub','bbbbbbbb-2222-2222-2222-222222222222',false), set_config('request.jwt.claims','{"email":"s2@gmail.com"}',false);
 select 'other user sees none of it' as case, count(*) as rows, case when count(*) = 0 then 'ok' else '(bad)' end as verdict from saved_searches;
-do $$ declare n int; begin update saved_searches set name = 'hijacked'; get diagnostics n = row_count; if n > 0 then raise notice 'UPDATED SOMEONE ELSES SEARCH (bad)'; else raise notice 'blocked ok: update touches 0 foreign rows'; end if; end $$;
-do $$ declare n int; begin delete from saved_searches; get diagnostics n = row_count; if n > 0 then raise notice 'DELETED SOMEONE ELSES SEARCH (bad)'; else raise notice 'blocked ok: delete touches 0 foreign rows'; end if; end $$;
+do $$ declare n int; begin update saved_searches set name = 'hijacked'; get diagnostics n = row_count; if n > 0 then raise notice 'UPDATED SOMEONE ELSES SEARCH (bad)'; else raise notice 'blocked ok: update touches 0 foreign rows'; end if; exception when others then raise notice 'blocked ok: update errored'; end $$;
+do $$ declare n int; begin delete from saved_searches; get diagnostics n = row_count; if n > 0 then raise notice 'DELETED SOMEONE ELSES SEARCH (bad)'; else raise notice 'blocked ok: delete touches 0 foreign rows'; end if; exception when others then raise notice 'blocked ok: delete errored'; end $$;
 
+reset role;
+select 'owner row intact after the other user''s update and delete' as case, count(*) as rows, case when count(*) = 1 and bool_and(name = 'EMEA SDR' and user_id = 'aaaaaaaa-1111-1111-1111-111111111111') then 'ok' else '(bad)' end as verdict from saved_searches;
+set role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-1111-1111-1111-111111111111',false), set_config('request.jwt.claims','{"email":"s1@gmail.com"}',false);
 do $$ begin update saved_searches set user_id = 'bbbbbbbb-2222-2222-2222-222222222222'; raise notice 'GAVE A SEARCH AWAY (bad)'; exception when others then raise notice 'blocked ok: cannot reassign owner'; end $$;
+select 'owner unchanged after reassign attempt' as case, count(*) as rows, case when count(*) = 1 and bool_and(user_id = 'aaaaaaaa-1111-1111-1111-111111111111') then 'ok' else '(bad)' end as verdict from saved_searches;
 do $$ begin insert into saved_searches(user_id,name,params) values ('aaaaaaaa-1111-1111-1111-111111111111','','{}'); raise notice 'EMPTY NAME ACCEPTED (bad)'; exception when others then raise notice 'blocked ok: empty name'; end $$;
 do $$ begin insert into saved_searches(user_id,name,params) values ('aaaaaaaa-1111-1111-1111-111111111111',repeat('x',61),'{}'); raise notice 'LONG NAME ACCEPTED (bad)'; exception when others then raise notice 'blocked ok: name over 60'; end $$;
 do $$ begin insert into saved_searches(user_id,name,params) values ('aaaaaaaa-1111-1111-1111-111111111111','arr','[1,2]'); raise notice 'ARRAY PARAMS ACCEPTED (bad)'; exception when others then raise notice 'blocked ok: params must be an object'; end $$;

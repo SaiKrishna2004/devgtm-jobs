@@ -22,12 +22,14 @@ insert into jobs(company_id,source,external_id,title,role_family) select id,'dir
 select title,status from jobs where title='SDR';
 -- bob tries to self-publish
 do $$ begin update jobs set status='live' where title='SDR'; raise notice 'UPDATE ALLOWED (bad)'; exception when others then raise notice 'blocked ok: %', sqlerrm; end $$;
+select 'bob self-publish left the role pending' as case, status, case when status = 'pending' then 'ok' else '(bad)' end as verdict from jobs where title='SDR';
 -- bob tries to post on supabase -> should fail RLS
 do $$ begin insert into jobs(company_id,source,external_id,title,role_family) values ('aaaaaaaa-0000-0000-0000-000000000001','direct','x','Fake','sales'); raise notice 'INSERT ALLOWED (bad)'; exception when others then raise notice 'blocked ok: %', sqlerrm; end $$;
 -- bob tries to insert ingest-style row
 do $$ begin insert into jobs(company_id,source,external_id,title,role_family) select id,'greenhouse','z','x','sales' from companies where slug='bobco'; raise notice 'INSERT ALLOWED (bad)'; exception when others then raise notice 'blocked ok: %', sqlerrm; end $$;
 -- bob tries to make himself admin
 do $$ begin update profiles set role='admin' where id=auth.uid(); if found then raise notice 'ADMIN (bad)'; end if; exception when others then raise notice 'blocked ok: %', sqlerrm; end $$;
+select 'bob is still a member' as case, role, case when role = 'member' then 'ok' else '(bad)' end as verdict from profiles where id = '22222222-2222-2222-2222-222222222222';
 reset role;
 -- anon
 set role anon; select set_config('request.jwt.claim.sub','',false), set_config('request.jwt.claims','{}',false);

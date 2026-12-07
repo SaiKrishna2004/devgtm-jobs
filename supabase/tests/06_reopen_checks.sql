@@ -53,10 +53,14 @@ update jobs set status='pending' where title='Hal Role';
 update jobs set status='live' where title='Hal Role';
 select 'rejected stays rejected' as case, status, case when status = 'rejected' then 'ok' else '(bad)' end as verdict from jobs where title='Hal Role';
 
--- 6. Nobody can reopen someone else's role (RLS: zero rows touched).
+-- 6. Nobody can reopen someone else's role (RLS: zero rows touched). Zero rows alone is not proof, so the rows are snapshotted first and compared after.
+reset role;
+create temp table snap6 as select id, status from jobs where title='Reopen Me';
+set role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false), set_config('request.jwt.claims','{"email":"bob@gmail.com"}',false);
 with u as (update jobs set status='pending' where title='Reopen Me' and status='closed' returning 1) select 'bob reopens ana''s role' as case, count(*) as rows_touched, case when count(*) = 0 then 'ok' else '(bad)' end as verdict from u;
 reset role;
+select 'ana''s role rows unchanged after bob''s attempt' as case, count(*) as rows, case when count(*) > 0 and bool_and(j.status is not distinct from sn.status) then 'ok' else '(bad)' end as verdict from snap6 sn left join jobs j on j.id = sn.id;
 
 -- 7. A poster cannot dodge the guard by changing source in the same update (found by the security review).
 set role authenticated;

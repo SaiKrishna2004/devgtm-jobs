@@ -33,6 +33,7 @@ do $$ begin perform set_application_status((select id from applications where em
 do $$ begin perform set_application_status((select id from applications where email='cand2@gmail.com'), 'hired'); raise notice 'UNKNOWN STATUS (bad)'; exception when others then raise notice 'blocked ok: unknown status (%)', sqlerrm; end $$;
 -- 4. Direct UPDATE is impossible.
 do $$ begin update applications set status='offer'; raise notice 'DIRECT UPDATE WORKED (bad)'; exception when others then raise notice 'blocked ok: direct update (%)', sqlerrm; end $$;
+select 'no application became offer' as case, count(*) as offers, case when count(*) = 0 then 'ok' else '(bad)' end as verdict from applications where status = 'offer';
 select 'poster cannot read another job''s applicants' as case, count(*) as rows, case when count(*) = 0 then 'ok' else '(bad)' end as verdict from applications where job_id = (select id from jobs where title='Pat Hiring');
 
 -- 5. Candidate 1: sees only their own, cannot set an employer status, can withdraw.

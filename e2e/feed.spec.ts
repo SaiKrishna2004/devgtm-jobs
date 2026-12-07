@@ -156,7 +156,8 @@ test("level and experience filters narrow the list", async ({ page }) => {
 });
 
 test("title and meta share one left edge", async ({ page }) => {
-  const rows = page.locator("section[aria-label=Jobs] ul.divide-y > li");
+  // Only real job rows: a "more roles at this company" row has no title, and live data decides where it falls.
+  const rows = page.locator("section[aria-label=Jobs] ul.divide-y > li:has(h3)");
   for (let i = 0; i < 4; i++) {
     const row = rows.nth(i);
     const t = await row.locator("h3").boundingBox();
