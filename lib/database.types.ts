@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_audit: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          event: string
+          id: number
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event: string
+          id?: number
+          subject_id: string
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event?: string
+          id?: number
+          subject_id?: string
+        }
+        Relationships: []
+      }
       admin_actions: {
         Row: {
           action: string
@@ -68,6 +93,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "alert_sends_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "live_jobs"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "alert_sends_subscriber_id_fkey"
             columns: ["subscriber_id"]
             isOneToOne: false
@@ -87,6 +119,8 @@ export type Database = {
           name: string
           note: string | null
           resume_path: string | null
+          status: string
+          status_updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -99,6 +133,8 @@ export type Database = {
           name: string
           note?: string | null
           resume_path?: string | null
+          status?: string
+          status_updated_at?: string
         }
         Update: {
           applicant_user_id?: string | null
@@ -110,6 +146,8 @@ export type Database = {
           name?: string
           note?: string | null
           resume_path?: string | null
+          status?: string
+          status_updated_at?: string
         }
         Relationships: [
           {
@@ -117,6 +155,13 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "live_jobs"
             referencedColumns: ["id"]
           },
         ]
@@ -147,6 +192,74 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apply_clicks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "live_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_state: {
+        Row: {
+          company_id: string
+          consecutive_failures: number
+          content_hash: string | null
+          kept_count: number
+          last_changed_at: string | null
+          last_checked_at: string | null
+          last_duration_ms: number | null
+          last_error: string | null
+          last_ok_at: string | null
+          listing_count: number
+          rejected_title: number
+          rejected_url: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          consecutive_failures?: number
+          content_hash?: string | null
+          kept_count?: number
+          last_changed_at?: string | null
+          last_checked_at?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_ok_at?: string | null
+          listing_count?: number
+          rejected_title?: number
+          rejected_url?: number
+        }
+        Update: {
+          company_id?: string
+          consecutive_failures?: number
+          content_hash?: string | null
+          kept_count?: number
+          last_changed_at?: string | null
+          last_checked_at?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_ok_at?: string | null
+          listing_count?: number
+          rejected_title?: number
+          rejected_url?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_state_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_state_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_hiring_signals"
             referencedColumns: ["id"]
           },
         ]
@@ -240,16 +353,26 @@ export type Database = {
         }
         Relationships: []
       }
-      board_state: {
-        Row: { company_id: string; consecutive_failures: number; content_hash: string | null; kept_count: number; last_changed_at: string | null; last_checked_at: string | null; last_duration_ms: number | null; last_error: string | null; last_ok_at: string | null; listing_count: number; rejected_title: number; rejected_url: number }
-        Insert: { company_id: string; consecutive_failures?: number; content_hash?: string | null; kept_count?: number; last_changed_at?: string | null; last_checked_at?: string | null; last_duration_ms?: number | null; last_error?: string | null; last_ok_at?: string | null; listing_count?: number; rejected_title?: number; rejected_url?: number }
-        Update: { company_id?: string; consecutive_failures?: number; content_hash?: string | null; kept_count?: number; last_changed_at?: string | null; last_checked_at?: string | null; last_duration_ms?: number | null; last_error?: string | null; last_ok_at?: string | null; listing_count?: number; rejected_title?: number; rejected_url?: number }
-        Relationships: []
-      }
       fx_rates: {
-        Row: { currency: string; fetched_at: string; rate_date: string; usd_per: number }
-        Insert: { currency: string; fetched_at?: string; rate_date: string; usd_per: number }
-        Update: { currency?: string; fetched_at?: string; rate_date?: string; usd_per?: number }
+        Row: {
+          currency: string
+          fetched_at: string
+          rate_date: string
+          usd_per: number
+        }
+        ComputedFields: never
+        Insert: {
+          currency: string
+          fetched_at?: string
+          rate_date: string
+          usd_per: number
+        }
+        Update: {
+          currency?: string
+          fetched_at?: string
+          rate_date?: string
+          usd_per?: number
+        }
         Relationships: []
       }
       ingest_runs: {
@@ -296,6 +419,9 @@ export type Database = {
           job_id: string
           note: string | null
           reason: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -304,6 +430,9 @@ export type Database = {
           job_id: string
           note?: string | null
           reason: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
         }
         Update: {
           created_at?: string
@@ -311,6 +440,9 @@ export type Database = {
           job_id?: string
           note?: string | null
           reason?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
         }
         Relationships: [
           {
@@ -320,36 +452,45 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "job_reports_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "live_jobs"
+            referencedColumns: ["id"]
+          },
         ]
       }
       jobs: {
         Row: {
           apply_url: string | null
-          closed_at: string | null
           card_key: string | null
-          content_hash: string | null
-          pay_checked_at: string | null
+          closed_at: string | null
           company_id: string
+          content_hash: string | null
+          countries: string[]
           created_at: string
           dedupe_key: string | null
           description_html: string | null
           external_id: string
+          first_live_at: string | null
           first_seen_at: string
           id: string
           is_founding: boolean
           last_seen_at: string
           last_verified_at: string
           location: string | null
+          pay_checked_at: string | null
           posted_at: string | null
           posted_by: string | null
           region: string | null
+          rejection_reason: string | null
           role_family: string
+          salary_basis: string | null
           salary_currency: string | null
           salary_max: number | null
           salary_min: number | null
           salary_period: string | null
-          salary_basis: string | null
-          countries: string[]
           seniority: string | null
           source: string
           status: string
@@ -361,31 +502,33 @@ export type Database = {
         ComputedFields: never
         Insert: {
           apply_url?: string | null
-          closed_at?: string | null
           card_key?: string | null
-          content_hash?: string | null
-          pay_checked_at?: string | null
+          closed_at?: string | null
           company_id: string
+          content_hash?: string | null
+          countries?: string[]
           created_at?: string
           dedupe_key?: never
           description_html?: string | null
           external_id: string
+          first_live_at?: string | null
           first_seen_at?: string
           id?: string
           is_founding?: boolean
           last_seen_at?: string
           last_verified_at?: string
           location?: string | null
+          pay_checked_at?: string | null
           posted_at?: string | null
           posted_by?: string | null
           region?: string | null
+          rejection_reason?: string | null
           role_family: string
+          salary_basis?: string | null
           salary_currency?: string | null
           salary_max?: number | null
           salary_min?: number | null
           salary_period?: string | null
-          salary_basis?: string | null
-          countries?: string[]
           seniority?: string | null
           source: string
           status?: string
@@ -396,31 +539,33 @@ export type Database = {
         }
         Update: {
           apply_url?: string | null
-          closed_at?: string | null
           card_key?: string | null
-          content_hash?: string | null
-          pay_checked_at?: string | null
+          closed_at?: string | null
           company_id?: string
+          content_hash?: string | null
+          countries?: string[]
           created_at?: string
           dedupe_key?: never
           description_html?: string | null
           external_id?: string
+          first_live_at?: string | null
           first_seen_at?: string
           id?: string
           is_founding?: boolean
           last_seen_at?: string
           last_verified_at?: string
           location?: string | null
+          pay_checked_at?: string | null
           posted_at?: string | null
           posted_by?: string | null
           region?: string | null
+          rejection_reason?: string | null
           role_family?: string
+          salary_basis?: string | null
           salary_currency?: string | null
           salary_max?: number | null
           salary_min?: number | null
           salary_period?: string | null
-          salary_basis?: string | null
-          countries?: string[]
           seniority?: string | null
           source?: string
           status?: string
@@ -448,22 +593,40 @@ export type Database = {
       }
       profiles: {
         Row: {
+          country: string | null
           created_at: string
+          default_resume_path: string | null
           full_name: string | null
+          headline: string | null
           id: string
+          intent: string | null
+          linkedin_url: string | null
+          onboarded_at: string | null
           role: string
         }
         ComputedFields: never
         Insert: {
+          country?: string | null
           created_at?: string
+          default_resume_path?: string | null
           full_name?: string | null
+          headline?: string | null
           id: string
+          intent?: string | null
+          linkedin_url?: string | null
+          onboarded_at?: string | null
           role?: string
         }
         Update: {
+          country?: string | null
           created_at?: string
+          default_resume_path?: string | null
           full_name?: string | null
+          headline?: string | null
           id?: string
+          intent?: string | null
+          linkedin_url?: string | null
+          onboarded_at?: string | null
           role?: string
         }
         Relationships: []
@@ -515,7 +678,42 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "saved_jobs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "live_jobs"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      saved_searches: {
+        Row: {
+          created_at: string
+          id: string
+          last_viewed_at: string
+          name: string
+          params: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_viewed_at?: string
+          name: string
+          params: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_viewed_at?: string
+          name?: string
+          params?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
       }
       subscribers: {
         Row: {
@@ -550,17 +748,6 @@ export type Database = {
       }
     }
     Views: {
-      live_jobs: {
-        Row: {
-          id: string | null; title: string | null; role_family: string | null; location: string | null; workplace: string | null; region: string | null
-          is_founding: boolean | null; years_min: number | null; seniority: string | null; countries: string[] | null; visa_sponsorship: boolean | null
-          salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null; salary_basis: string | null
-          first_seen_at: string | null; posted_at: string | null; last_verified_at: string | null; dedupe_key: string | null; company_id: string | null
-          card_key: string | null; shown_at: string | null; pay_usd: number | null; company_slug: string | null; company_name: string | null; company_category: string | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
       company_hiring_signals: {
         Row: {
           category: string | null
@@ -576,27 +763,191 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      live_jobs: {
+        Row: {
+          card_key: string | null
+          company_category: string | null
+          company_id: string | null
+          company_name: string | null
+          company_slug: string | null
+          countries: string[] | null
+          dedupe_key: string | null
+          first_seen_at: string | null
+          id: string | null
+          is_founding: boolean | null
+          last_verified_at: string | null
+          location: string | null
+          pay_usd: number | null
+          posted_at: string | null
+          region: string | null
+          role_family: string | null
+          salary_basis: string | null
+          salary_currency: string | null
+          salary_max: number | null
+          salary_min: number | null
+          salary_period: string | null
+          seniority: string | null
+          shown_at: string | null
+          title: string | null
+          visa_sponsorship: boolean | null
+          workplace: string | null
+          years_min: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_hiring_signals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      feed: { Args: { p: Json }; Returns: Json }
-      feed_card: { Args: { rep: string; locs: string[] }; Returns: Json }
-      feed_new_since: { Args: { p: Json }; Returns: number }
-      feed_stats: { Args: Record<PropertyKey, never>; Returns: Json }
-      feed_top: { Args: { p: Json; lim: number }; Returns: Json }
+      admin_approve_job: { Args: { p_job: string }; Returns: undefined }
+      admin_audit_log: {
+        Args: { p_limit?: number }
+        Returns: {
+          action: string
+          admin_email: string
+          created_at: string
+          id: number
+          note: string
+          target_id: string
+          target_label: string
+        }[]
+      }
+      admin_pending_count: { Args: Record<PropertyKey, never>; Returns: number }
+      admin_reject_job: {
+        Args: { p_job: string; p_reason: string }
+        Returns: undefined
+      }
+      admin_resolve_report: {
+        Args: { p_close_job: boolean; p_report: number }
+        Returns: undefined
+      }
+      admin_review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_domain: string
+          company_id: string
+          company_name: string
+          created_at: string
+          description_html: string
+          domain_match: boolean
+          duplicate_live: boolean
+          free_mail: boolean
+          id: string
+          location: string
+          poster_email: string
+          role_family: string
+          salary_currency: string
+          salary_max: number
+          salary_min: number
+          salary_period: string
+          title: string
+          workplace: string
+        }[]
+      }
+      admin_set_company_opt_out: {
+        Args: { p_company: string; p_out: boolean }
+        Returns: undefined
+      }
+      application_status_rank: { Args: { p: string }; Returns: number }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window: string }
         Returns: boolean
       }
+      closed_job_stub: {
+        Args: { p_id: string }
+        Returns: {
+          company_id: string
+          company_name: string
+          company_slug: string
+          id: string
+          role_family: string
+          title: string
+        }[]
+      }
       company_listed: { Args: { p_company: string }; Returns: boolean }
       confirm_subscription: { Args: { p_token: string }; Returns: boolean }
+      feed: { Args: { p: Json }; Returns: Json }
+      feed_card: { Args: { locs: string[]; rep: string }; Returns: Json }
+      feed_count: {
+        Args: { kind: string; p: Json; skip: string }
+        Returns: number
+      }
+      feed_facet_counts: { Args: { facet: string; p: Json }; Returns: Json }
+      feed_new_since: { Args: { p: Json }; Returns: number }
+      feed_ordered: {
+        Args: { p: Json }
+        Returns: {
+          card_key: string
+          company_id: string
+          locs: string[]
+          pos: number
+          rep_id: string
+        }[]
+      }
+      feed_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      feed_top: { Args: { lim: number; p: Json }; Returns: Json }
+      feed_where: { Args: { p: Json; skip?: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_free_email_domain: { Args: { p_domain: string }; Returns: boolean }
       job_dedupe_key: {
         Args: { p_company: string; p_title: string; p_workplace: string }
         Returns: string
       }
+      job_level: { Args: { s: string }; Returns: string }
+      job_pay_usd: {
+        Args: { cur: string; period: string; pmax: number; pmin: number }
+        Returns: number
+      }
+      last_ingest_at: { Args: Record<PropertyKey, never>; Returns: string }
+      my_applications: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_name: string
+          company_slug: string
+          created_at: string
+          id: string
+          job_id: string
+          job_open: boolean
+          job_title: string
+          status: string
+          status_updated_at: string
+        }[]
+      }
+      my_saved_jobs: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_name: string
+          company_slug: string
+          job_id: string
+          job_open: boolean
+          job_title: string
+          stage: string
+          updated_at: string
+        }[]
+      }
       poster_owns_domain: { Args: { p_company: string }; Returns: boolean }
       purge_old_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      set_application_status: {
+        Args: { p_app: string; p_status: string }
+        Returns: string
+      }
       unsubscribe: { Args: { p_token: string }; Returns: boolean }
+      usd_per: { Args: { cur: string }; Returns: number }
+      years_bucket: { Args: { y: number }; Returns: string }
     }
     Enums: {
       [_ in never]: never

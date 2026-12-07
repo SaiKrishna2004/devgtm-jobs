@@ -320,6 +320,11 @@ These were written by Claude chat on 7 Dec but did not land: its script inserted
 - **Not yet measured:** the "after" p50/p95 needs 0020 and 0021 applied to Supabase and the app deployed. Before: TTFB p50 302 / p95 684 ms, total p50 552 / p95 876 ms (20 URLs x 3 rounds, production).
 - **Lesson:** A rewrite that must be identical needs the old code kept as an executable specification and a harness that runs both on real data. A defence that is doubled (RLS and the view both hide opted-out companies) needs a test per layer, or removing one goes unnoticed: my first mutation test stayed green until I checked the view as the table owner.
 
+### 7.36 Claude chat review of Batch S steps 1-2 (7 Dec evening)
+- Correction to 7.34: logos were NOT re-uploaded every run (cached logos were already skipped). Claude Code found this while implementing and said so. The 250-305 s run time is mostly the repeated Greenhouse pay lookups.
+- Claude chat read 0021 before Sai applied it: the dynamic SQL passes every filter value as a bound parameter ($1 jsonb), and ORDER BY comes from a fixed CASE, so no user text reaches SQL text. 0020 adds board_state, readable only by signed-in users and writable only by the service role.
+- Equivalence proof: 225/225 pages identical across 20 real filter URLs, and a deliberately flipped tie-break turned the harness red.
+
 ## Prompt log (Phase 5 onward)
 
 - P5-a: "Three fixes before I test: revalidate on publish or status change; give exact Magic Link + Confirm signup templates; push." Result: pushed 6f7bdb9.
