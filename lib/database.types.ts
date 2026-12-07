@@ -479,8 +479,10 @@ export type Database = {
           is_founding: boolean
           last_seen_at: string
           last_verified_at: string
+          level: string | null
           location: string | null
           pay_checked_at: string | null
+          pay_usd: number | null
           posted_at: string | null
           posted_by: string | null
           region: string | null
@@ -497,6 +499,7 @@ export type Database = {
           title: string
           visa_sponsorship: boolean | null
           workplace: string
+          years_bucket: string | null
           years_min: number | null
         }
         ComputedFields: never
@@ -517,8 +520,10 @@ export type Database = {
           is_founding?: boolean
           last_seen_at?: string
           last_verified_at?: string
+          level?: never
           location?: string | null
           pay_checked_at?: string | null
+          pay_usd?: number | null
           posted_at?: string | null
           posted_by?: string | null
           region?: string | null
@@ -535,6 +540,7 @@ export type Database = {
           title: string
           visa_sponsorship?: boolean | null
           workplace?: string
+          years_bucket?: never
           years_min?: number | null
         }
         Update: {
@@ -554,8 +560,10 @@ export type Database = {
           is_founding?: boolean
           last_seen_at?: string
           last_verified_at?: string
+          level?: never
           location?: string | null
           pay_checked_at?: string | null
+          pay_usd?: number | null
           posted_at?: string | null
           posted_by?: string | null
           region?: string | null
@@ -572,6 +580,7 @@ export type Database = {
           title?: string
           visa_sponsorship?: boolean | null
           workplace?: string
+          years_bucket?: never
           years_min?: number | null
         }
         Relationships: [
@@ -776,6 +785,7 @@ export type Database = {
           id: string | null
           is_founding: boolean | null
           last_verified_at: string | null
+          level: string | null
           location: string | null
           pay_usd: number | null
           posted_at: string | null
@@ -791,6 +801,7 @@ export type Database = {
           title: string | null
           visa_sponsorship: boolean | null
           workplace: string | null
+          years_bucket: string | null
           years_min: number | null
         }
         ComputedFields: never
@@ -880,14 +891,17 @@ export type Database = {
       }
       company_listed: { Args: { p_company: string }; Returns: boolean }
       confirm_subscription: { Args: { p_token: string }; Returns: boolean }
-      refresh_pay_usd: { Args: Record<PropertyKey, never>; Returns: number }
       feed: { Args: { p: Json }; Returns: Json }
-      feed_card: { Args: { locs: string[]; rep: string }; Returns: Json }
+      feed_card:
+        | { Args: { locs: string[]; rep: string }; Returns: Json }
+        | { Args: { locs: string[]; rep: string; sig: Json }; Returns: Json }
+      feed_cond: { Args: { name: string; p: Json }; Returns: string }
       feed_count: {
         Args: { kind: string; p: Json; skip: string }
         Returns: number
       }
       feed_facet_counts: { Args: { facet: string; p: Json }; Returns: Json }
+      feed_facets: { Args: { p: Json }; Returns: Json }
       feed_new_since: { Args: { p: Json }; Returns: number }
       feed_ordered: {
         Args: { p: Json }
@@ -899,6 +913,7 @@ export type Database = {
           rep_id: string
         }[]
       }
+      feed_signals: { Args: { company_ids: string[] }; Returns: Json }
       feed_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       feed_top: { Args: { lim: number; p: Json }; Returns: Json }
       feed_where: { Args: { p: Json; skip?: string }; Returns: string }
@@ -942,6 +957,7 @@ export type Database = {
       }
       poster_owns_domain: { Args: { p_company: string }; Returns: boolean }
       purge_old_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      refresh_pay_usd: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
         Args: { p_app: string; p_status: string }
         Returns: string
