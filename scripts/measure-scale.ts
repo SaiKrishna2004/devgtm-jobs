@@ -49,7 +49,7 @@ async function feed() {
     const { data, error } = await sb.from("jobs").select(`${JOB_COLS}, company:companies!inner(${COMPANY_COLS})`).eq("status", "live").eq("company.opted_out", false).order("id").range(from, from + 999);
     if (error) throw new Error(error.message);
     pages++;
-    for (const r of data ?? []) out.push({ ...(r as object), pay_usd: 123456, pay_converted: false, company: { ...(r as { company: object }).company, open_roles: 12, added_30d: 3 } });
+    for (const r of data ?? []) out.push({ ...(r as object), pay_usd: 123456, pay_converted: false, company: { ...(r as unknown as { company: object }).company, open_roles: 12, added_30d: 3 } });
     if (!data || data.length < 1000) break;
   }
   const ms = Date.now() - t;
