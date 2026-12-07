@@ -17,3 +17,5 @@ alter table public.fx_rates enable row level security;
 -- Public, non-sensitive reference data: anyone may read. No insert/update/delete policy exists, so only the service role (ingest) can write.
 create policy fx_rates_read on public.fx_rates for select to anon, authenticated using (true);
 grant select on public.fx_rates to anon, authenticated;
+-- Belt and braces: RLS already blocks writes, and the grants no longer allow them either.
+revoke insert, update, delete on public.fx_rates from anon, authenticated;

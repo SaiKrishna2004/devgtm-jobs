@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { collapseNearDuplicates } from "@/lib/near-duplicates";
-import { ANYWHERE, COUNTRY_LABEL } from "@/lib/countries";
+import { ANYWHERE, COUNTRY_LABEL, KNOWN_COUNTRIES } from "@/lib/countries";
 import { LEVEL_LABELS, LEVELS, levelOf, parseBasis, parseMinPay, passesPay, payFilterOn, YEARS, YEARS_LABELS, yearsBucket, type Basis } from "@/lib/feed-filters";
 import { ratesFromRows, toAnnualUsd } from "@/lib/fx";
 import { createClient as createAnon } from "@supabase/supabase-js";
@@ -156,7 +156,7 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
     founding: one(sp.founding) === "1",
     salary: one(sp.salary) === "1",
     category: many(sp.category),
-    country: many(sp.country),
+    country: many(sp.country).filter((c) => KNOWN_COUNTRIES.has(c)),
     level: many(sp.level).filter((v) => (LEVELS as readonly string[]).includes(v)),
     years: many(sp.years).filter((v) => (YEARS as readonly string[]).includes(v)),
     minpay: parseMinPay(one(sp.minpay)),

@@ -98,3 +98,6 @@ export function parseCountries(location: string | null | undefined): string[] {
 }
 
 export const COUNTRY_LABEL = (c: string) => (c === ANYWHERE ? "Anywhere (remote)" : c);
+
+/** Every country name this parser can produce, for validating the ?country= URL value. */
+export const KNOWN_COUNTRIES: ReadonlySet<string> = new Set([...Object.keys(PLACES), ANYWHERE]);

@@ -18,7 +18,9 @@ export function parseFrankfurter(body: unknown): { date: string; rows: { currenc
   if (!b || typeof b.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(b.date) || !b.rates || typeof b.rates !== "object") return null;
   const rows = Object.entries(b.rates)
     .filter(([c, v]) => /^[A-Z]{3}$/.test(c) && typeof v === "number" && v > 0)
-    .map(([currency, v]) => ({ currency, usd_per: 1 / (v as number) }));
+    .map(([currency, v]) => ({ currency, usd_per: 1 / (v as number) }))
+    // A rate more than 40% away from the built-in reference is a bad upstream value, not a market move: skip it (the old row stays).
+    .filter((r) => !FALLBACK_USD_PER[r.currency] || Math.abs(r.usd_per / FALLBACK_USD_PER[r.currency] - 1) < 0.4);
   if (rows.length < 5) return null;
   return { date: b.date, rows: [{ currency: "USD", usd_per: 1 }, ...rows] };
 }

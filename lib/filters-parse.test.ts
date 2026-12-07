@@ -12,8 +12,8 @@ test("hostile query values are dropped or capped, never trusted", () => {
   assert.equal(f.basis, "");
   assert.deepEqual(f.level, ["entry"]);
   assert.deepEqual(f.years, ["6plus"]);
-  assert.ok(f.country.length <= 12);
-  assert.ok(f.country.every((c) => c.length <= 60));
+  assert.deepEqual(f.country, []); // unknown names are dropped
+  assert.deepEqual(parseFilters({ country: "Germany,Atlantis,Anywhere" }).country, ["Germany", "Anywhere"]);
   assert.equal(f.sort, "newest");
   assert.equal(f.nopay, false);
   assert.equal(f.posted, "");
