@@ -244,6 +244,7 @@ export type Database = {
           finished_at: string | null
           id: number
           jobs_closed: number | null
+          jobs_listed: number | null
           jobs_new: number | null
           jobs_seen: number | null
           started_at: string
@@ -255,6 +256,7 @@ export type Database = {
           finished_at?: string | null
           id?: number
           jobs_closed?: number | null
+          jobs_listed?: number | null
           jobs_new?: number | null
           jobs_seen?: number | null
           started_at?: string
@@ -265,6 +267,7 @@ export type Database = {
           finished_at?: string | null
           id?: number
           jobs_closed?: number | null
+          jobs_listed?: number | null
           jobs_new?: number | null
           jobs_seen?: number | null
           started_at?: string
@@ -327,6 +330,7 @@ export type Database = {
           salary_max: number | null
           salary_min: number | null
           salary_period: string | null
+          salary_basis: string | null
           seniority: string | null
           source: string
           status: string
@@ -358,6 +362,7 @@ export type Database = {
           salary_max?: number | null
           salary_min?: number | null
           salary_period?: string | null
+          salary_basis?: string | null
           seniority?: string | null
           source: string
           status?: string
@@ -388,6 +393,7 @@ export type Database = {
           salary_max?: number | null
           salary_min?: number | null
           salary_period?: string | null
+          salary_basis?: string | null
           seniority?: string | null
           source?: string
           status?: string

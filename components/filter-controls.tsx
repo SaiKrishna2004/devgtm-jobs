@@ -105,7 +105,7 @@ export function FilterControls({ f, facets, idPrefix, showClear = false }: { f: 
         ] as const).map(([key, label, count]) => {
           const id = `${idPrefix}-${key}`;
           return (
-            <label key={key} htmlFor={id} className={cn(row, f[key] && selected)}>
+            <label key={key} htmlFor={id} title={key === "salary" ? "Jobs with a listed salary. Pay is base where the job lists it, otherwise OTE." : undefined} className={cn(row, f[key] && selected)}>
               <Checkbox id={id} checked={f[key]} onCheckedChange={(v) => go({ [key]: v === true } as Partial<Filters>)} onClick={stop} className="size-[18px] rounded-[4px] lg:size-4" />
               <span>{label}</span>
               <Count n={count} />

@@ -9,7 +9,7 @@ export type Seniority = "entry" | "mid" | "senior" | "lead" | "exec";
 
 // Never GTM, whatever else the title says.
 const HARD_EXCLUDE =
-  /\b(recruit\w*|talent|legal|counsel|finance|fp&a|accountant|accounting|designer|people|support engineer|technical writer|product (?:manager|management|owner)|(?:technical )?program manager)\b/i;
+  /\b(recruit\w*|talent|legal|counsel|finance|fp&a|accountant|accounting|designer|people|support engineer|technical writer|product (?:manager|management|owner)|(?:technical )?program manager|executive assistant|art director)\b/i;
 const HARD_EXCLUDE_CASED = /\b(IT|HR)\b/; // case-sensitive so "it" in prose never matches
 // Any "engineer" title is dropped unless it is one of the GTM engineering roles.
 const ENGINEER_OK =
@@ -19,6 +19,8 @@ const ENGINEERING_WORDS =
 
 // Order matters: the more specific family is checked first.
 const RULES: Array<[RoleFamily, RegExp]> = [
+  // "Operations Manager/Lead/Director" is RevOps whatever team it names (Exa "Operations Manager, Field Engineering"), owner decision 7 Dec 2026.
+  ["revops", /\boperations (manager|lead|director)\b|\bcommissions? analyst\b|\b(go-to-market|gtm) data\b/i],
   ["solutions", /\b(solutions? (engineer\w*|architect\w*|consultant\w*)|sales engineer\w*|pre-?sales|forward[- ]deployed|deployed engineer\w*|customer engineer\w*|field engineer\w*)\b/i],
   ["devrel", /\b(developer (advocate|relations|advocacy|evangelist)|devrel|evangelist|community (manager|lead|director|programs?)|head of community|(manager|lead|director|head)[ ,]+(of )?(developer )?community)\b|^community$/i],
   ["revops", /\b(business systems|systems analyst|revenue operations|sales operations|sales ops|revops|gtm (engineer|operations|systems|ops|strategy|enablement|planning)|go-to-market (engineer|operations|systems)|marketing operations|marketing ops|deal desk|deal strategy|(sales|field|technical gtm) enablement|sales strategy|commercial operations|field operations|revenue strateg\w*|gtm\b.*\b(?:strateg\w*|planning|ops|operations))\b/i],

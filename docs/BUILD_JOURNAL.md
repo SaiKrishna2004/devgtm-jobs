@@ -222,6 +222,11 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - Before -> after, production, after one FORCE_PAY ingest: salary 763 -> 503 of 1400/1394 live; outside p5-p95 60 -> 39; no usable location 296 -> 6; near-duplicate groups 7 -> 7 (collapse off); low-confidence titles 366 -> 110 (definition tightened, not a quality change).
 - Lesson: "A number that is correct but unlabelled is a wrong number to the reader. The fix for OTE is a label, and until we have one, silence."
 
+### 7.22 Approved decisions + ingest watchdog (FIX_QUEUE 26, 27)
+- What happened: owner approved all of item 27, so near-duplicate collapse is ON, the classifier table is applied (Executive Assistant and Art Director excluded; Operations Manager/Lead, commissions analyst and GTM data titles go to RevOps), and pay now carries a basis. The scheduled GitHub ingest never fired (only two manual runs), so a backup was needed.
+- Why: OTE was hidden only because a card could not label it; with `salary_basis` ('base' | 'ote' | null) the same data is shown honestly ("$150k-$180k OTE", "$120k base"). Pay of unknown basis next to commission stays hidden. JSON-LD baseSalary is never emitted for OTE.
+- Fix: migration 0012 (salary_basis, ingest_runs.jobs_listed). Vercel Cron (vercel.json, daily) calls /api/cron/ingest-watchdog (Bearer CRON_SECRET, rate limited, constant-time compare). If the newest run started over 20 h ago it dispatches the workflow with a fine-grained token; unfinished runs older than 20 min are marked failed. Admin table now has Listings, Kept, New, Closed, Result.
+- Lesson: "A schedule you cannot see fail is not a schedule. Add a second trigger that checks the result, not the clock."
 ---
 
 ## Prompt log (Phase 5 onward)
@@ -240,3 +245,4 @@ Dates showed first_seen instead of posted_at; the count rendered "1 , 261"; the 
 - P6-a: FIX_QUEUE 21. Prompt: "My applications for job seekers: employer-set status on in-app applications (0010, decided in the DB), tracker for ATS applications, Save buttons, /me/applications with In-app/Tracked/Saved tabs; SQL, unit and Playwright tests; security-reviewer and design-critic." Result: pushed; 0010 NOT applied.
 - P6-b: polish task. Prompt: "FIX_QUEUE 12 part 3, 14, 16, 20, 22: job page (share, report form), filter sheet order, login hint, dashboard meta, header decisions, withdraw copy, migration 0011 written not applied; design-critic at 360/390/1280." Result: pushed; 0011 NOT applied.
 - P6-c: FIX_QUEUE 23. Prompt: "Data quality: pull raw ATS payloads for the salary, location, duplicate and classifier suspects, find real causes, fix with unit tests on real strings, build npm run audit:data, run ingest once against production and give before/after." Result: pushed; collapse OFF pending approval.
+- P6-d: FIX_QUEUE 26-27. Prompt: "All approved: collapse on, classifier table, salary_basis (migration 0012, not applied), pay labels, Vercel Cron watchdog with GitHub dispatch, admin columns." Result: committed, push held until 0012 is applied.

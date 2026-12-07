@@ -40,6 +40,7 @@ type Pay = {
   salary_max: number | null;
   salary_currency: string | null;
   salary_period: string | null;
+  salary_basis?: string | null;
 };
 
 export function hasSalary(p: Pay): boolean {
@@ -60,7 +61,8 @@ export function formatSalary(p: Pay): string {
   const hi = p.salary_max;
   const range =
     lo != null && hi != null && lo !== hi ? `${num(lo)}–${num(hi)}` : num((lo ?? hi) as number);
-  return period === "month" ? `${range}/mo` : period === "hour" ? `${range}/hr` : range;
+  const unit = period === "month" ? `${range}/mo` : period === "hour" ? `${range}/hr` : range;
+  return p.salary_basis === "ote" ? `${unit} OTE` : p.salary_basis === "base" ? `${unit} base` : unit;
 }
 
 export function ago(iso: string | null | undefined): string {

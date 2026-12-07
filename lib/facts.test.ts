@@ -47,11 +47,11 @@ test("visa", () => {
 });
 
 test("salary text fallback", () => {
-  assert.deepEqual(extractSalary("Base pay: $150,000 - $200,000 per year"), { min: 150000, max: 200000, currency: "USD", period: "year" });
-  assert.equal(extractSalary("Range $140K–$180K OTE"), null); // OTE is not shown as a salary (lib/pay.ts)
-  assert.deepEqual(extractSalary("Salary: £70,000 to £90,000"), { min: 70000, max: 90000, currency: "GBP", period: "year" });
-  assert.deepEqual(extractSalary("$40 - $55 per hour"), { min: 40, max: 55, currency: "USD", period: "hour" });
-  assert.equal(extractSalary("OTE range is between $282,440 and 353,050 USD/year"), null);
+  assert.deepEqual(extractSalary("Base pay: $150,000 - $200,000 per year"), { min: 150000, max: 200000, currency: "USD", period: "year", basis: "base" });
+  assert.equal(extractSalary("Range $140K–$180K OTE")?.basis, "ote"); // kept, labelled OTE (lib/pay.ts)
+  assert.deepEqual(extractSalary("Salary: £70,000 to £90,000"), { min: 70000, max: 90000, currency: "GBP", period: "year", basis: null });
+  assert.deepEqual(extractSalary("$40 - $55 per hour"), { min: 40, max: 55, currency: "USD", period: "hour", basis: null });
+  assert.equal(extractSalary("OTE range is between $282,440 and 353,050 USD/year")?.max, 353050);
   assert.equal(extractSalary("We raised $10-20 million"), null);
   assert.equal(extractSalary("Competitive pay"), null);
 });

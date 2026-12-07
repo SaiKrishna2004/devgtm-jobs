@@ -14,6 +14,7 @@ export function SortSelect({ f }: { f: Filters }) {
       <ArrowDownUp aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <select
         id="sort"
+        title="Highest salary compares base pay where a job lists it, otherwise OTE (on-target earnings)."
         value={f.sort}
         onChange={(e) => router.push(href(f, { sort: e.target.value as Sort }), { scroll: false })}
         className="h-11 w-full cursor-pointer appearance-none rounded-lg border bg-background pl-9 pr-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"

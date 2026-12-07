@@ -59,7 +59,7 @@ function jsonLd(job: JobDetail, base: string) {
     ld.jobLocation = job.locations.map((l) => ({ "@type": "Place", address: { "@type": "PostalAddress", addressLocality: l } }));
   }
   if (job.workplace === "remote") ld.jobLocationType = "TELECOMMUTE";
-  if (hasSalary(job) && job.salary_period) {
+  if (hasSalary(job) && job.salary_period && job.salary_basis !== "ote") { // baseSalary means base: never emit OTE there
     ld.baseSalary = {
       "@type": "MonetaryAmount",
       currency: job.salary_currency,

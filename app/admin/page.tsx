@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { runState } from "@/lib/ingest-watchdog";
 import { WORKPLACE_LABELS, FAMILY_LABELS, ago, formatSalary, hasSalary } from "@/lib/format";
 import { LocalTime } from "@/components/local-time";
 import { QueryError } from "@/components/query-error";
@@ -108,8 +109,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   if (tab === "ingest") {
-    const res = await db.from("ingest_runs").select("id, started_at, finished_at, companies_checked, jobs_seen, jobs_new, jobs_closed, errors").order("started_at", { ascending: false }).limit(14);
-    type Run = { id: number; started_at: string; finished_at: string | null; companies_checked: number | null; jobs_seen: number | null; jobs_new: number | null; jobs_closed: number | null; errors: unknown };
+    const res = await db.from("ingest_runs").select("id, started_at, finished_at, companies_checked, jobs_listed, jobs_seen, jobs_new, jobs_closed, errors").order("started_at", { ascending: false }).limit(14);
+    type Run = { id: number; started_at: string; finished_at: string | null; companies_checked: number | null; jobs_listed: number | null; jobs_seen: number | null; jobs_new: number | null; jobs_closed: number | null; errors: unknown };
     const st = queryState<Run>(res);
     const rows = st.kind === "rows" ? st.rows : [];
     const last = rows[0];
@@ -119,9 +120,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <>
         {stale && <p role="alert" className="mb-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">The last ingest started {ago(last?.started_at)}. It should run every 24 hours. Check the GitHub Action.</p>}
         <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[560px] text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <caption className="sr-only">The last 14 ingest runs</caption>
-            <thead className="border-b bg-muted/40 text-xs text-muted-foreground"><tr>{["Started", "Boards", "Listings", "Kept (new)", "Closed", "Errors"].map((h) => <th key={h} scope="col" className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+            <thead className="border-b bg-muted/40 text-xs text-muted-foreground"><tr>{["Started", "Boards", "Listings", "Kept", "New", "Closed", "Result"].map((h) => <th key={h} scope="col" className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border/60">
               {rows.map((r, i) => {
                 const flag = i === 0 && stale;
@@ -129,10 +130,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <tr key={r.id}>
                     <td className="px-3 py-2">{flag && <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-destructive" />}{when(r.started_at)}{flag && <span className="sr-only"> (overdue)</span>}</td>
                     <td className="px-3 py-2 font-mono">{r.companies_checked ?? "–"}</td>
+                    <td className="px-3 py-2 font-mono">{r.jobs_listed ?? "–"}</td>
                     <td className="px-3 py-2 font-mono">{r.jobs_seen ?? "–"}</td>
                     <td className="px-3 py-2 font-mono">{r.jobs_new ?? "–"}</td>
                     <td className="px-3 py-2 font-mono">{r.jobs_closed ?? "–"}</td>
-                    <td className={`px-3 py-2 font-mono ${nErr(r.errors) ? "text-destructive" : ""}`}>{r.finished_at ? nErr(r.errors) : "unfinished"}</td>
+                    <td className={`px-3 py-2 font-mono ${nErr(r.errors) ? "text-destructive" : ""}`}>{(() => { const st = runState(r, Date.now()); return st === "running" ? "running" : st === "failed" ? "failed" : nErr(r.errors) ? `${nErr(r.errors)} errors` : "ok"; })()}</td>
                   </tr>
                 );
               })}

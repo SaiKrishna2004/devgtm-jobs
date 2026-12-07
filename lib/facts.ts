@@ -4,7 +4,9 @@ import { vetPay } from "./pay";
 
 export type Region = "north_america" | "emea" | "apac" | "latam" | "global";
 export type Workplace = "remote" | "hybrid" | "onsite" | "unknown";
-export type Salary = { min: number; max: number; currency: string; period: "year" | "month" | "hour" };
+export type SalaryBasis = "base" | "ote";
+/** `basis`: what the figure is. Absent/null = the source does not say (shown without a label). */
+export type Salary = { min: number; max: number; currency: string; period: "year" | "month" | "hour"; basis?: SalaryBasis | null };
 
 const REGION_PATTERNS: Array<[Exclude<Region, "global">, RegExp]> = [
   ["north_america", /\b(us|usa|u\.s\.|united states|canada|north america|amer|americas|new york|nyc|san francisco|sf|bay area|seattle|austin|boston|chicago|denver|los angeles|toronto|vancouver|atlanta|remote[- ]us)\b/i],
@@ -91,8 +93,8 @@ const OTHER_DOLLAR = /\b(canada|canadian|australia|new zealand|singapore|hong ko
 
 /**
  * Fallback when the ATS has no structured pay: a "$150,000 - $200,000" style range, but ONLY next to pay words and never
- * next to ARR/revenue/budget words (n8n's "typically EUR 20k-50k ARR" for customer accounts is not a salary), never an
- * OTE figure (see lib/pay.ts), and never a bare "$" in a country with its own dollar.
+ * next to ARR/revenue/budget words (n8n's "typically EUR 20k-50k ARR" for customer accounts is not a salary), and never a
+ * bare "$" in a country with its own dollar. An OTE figure is kept but marked basis "ote" (lib/pay.ts).
  */
 export function extractSalary(text: string, location?: string | null): Salary | null {
   const m = text.match(RANGE);
@@ -100,14 +102,15 @@ export function extractSalary(text: string, location?: string | null): Salary | 
   const at = m.index ?? 0;
   const near = text.slice(Math.max(0, at - 80), at + m[0].length + 80);
   const tight = text.slice(Math.max(0, at - 30), at + m[0].length + 30);
-  if (NOT_PAY.test(tight) || !PAY_WORDS.test(near) || /\bOTE\b|on[- ]target|total (?:cash|comp)/i.test(near)) return null;
+  if (NOT_PAY.test(tight) || !PAY_WORDS.test(near)) return null;
   if (m[1] === "$" && location && OTHER_DOLLAR.test(location)) return null;
   const currency = CUR_CODE[m[1]] ?? m[1].toUpperCase();
   const min = toNum(m[2], m[3]);
   const max = toNum(m[5], m[6]);
   if (!(min > 0) || max < min) return null;
   const around = near.toLowerCase();
-  if (/(per hour|\/ ?hr|\/ ?hour|hourly)/.test(around) && max < 1000) return vetPay({ min, max, currency, period: "hour" });
+  const ctx = { label: near };
+  if (/(per hour|\/ ?hr|\/ ?hour|hourly)/.test(around) && max < 1000) return vetPay({ min, max, currency, period: "hour" }, ctx);
   if (min < 20000) return null; // too small to be a yearly salary, avoids "$10-20 million" style noise
-  return vetPay({ min, max, currency, period: /(per month|\/ ?month|monthly)/.test(around) ? "month" : "year" });
+  return vetPay({ min, max, currency, period: /(per month|\/ ?month|monthly)/.test(around) ? "month" : "year" }, ctx);
 }

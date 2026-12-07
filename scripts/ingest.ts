@@ -120,7 +120,7 @@ async function main() {
     // Existing non-direct rows for this company (any status) for first_seen_at and closing logic.
     const { data: existingRows, error: eErr } = await supabase
       .from("jobs")
-      .select("id, external_id, status, first_seen_at, closed_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, source")
+      .select("id, external_id, status, first_seen_at, closed_at, dedupe_key, salary_min, salary_max, salary_currency, salary_period, salary_basis, source")
       .eq("company_id", c.id)
       .neq("source", "direct")
       .limit(5000);
@@ -159,7 +159,7 @@ async function main() {
       let salary: Salary | null = j.salary;
       if (!salary && ats === "greenhouse") {
         if (prev?.salary_min && prev.salary_max && prev.salary_currency && prev.salary_period && !FORCE_PAY) {
-          salary = { min: prev.salary_min, max: prev.salary_max, currency: prev.salary_currency, period: prev.salary_period as Salary["period"] };
+          salary = { min: prev.salary_min, max: prev.salary_max, currency: prev.salary_currency, period: prev.salary_period as Salary["period"], basis: (prev.salary_basis as Salary["basis"]) ?? null };
         } else {
           await sleep(GAP_MS);
           try {
@@ -197,6 +197,7 @@ async function main() {
         salary_max: salary?.max ?? null,
         salary_currency: salary?.currency ?? null,
         salary_period: salary?.period ?? null,
+        salary_basis: salary?.basis ?? null,
         description_html: html,
         apply_url: j.apply_url,
         posted_at: j.posted_at,
@@ -239,6 +240,7 @@ async function main() {
     .update({
       finished_at: new Date().toISOString(),
       companies_checked: stats.checked,
+      jobs_listed: stats.listings,
       jobs_seen: stats.seen,
       jobs_new: stats.new,
       jobs_closed: stats.closed,

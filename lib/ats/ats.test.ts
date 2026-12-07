@@ -6,7 +6,7 @@ import { mapLever, type LeverJob } from "./lever";
 
 test("greenhouse pay_input_ranges (shape from a live GitLab response)", () => {
   const ranges = [{ min_cents: 5900000, max_cents: 8400000, currency_type: "USD", title: "United States Salary Range", blurb: "<p>x</p>" }];
-  assert.deepEqual(payFromRanges(ranges), { min: 59000, max: 84000, currency: "USD", period: "year" });
+  assert.deepEqual(payFromRanges(ranges), { min: 59000, max: 84000, currency: "USD", period: "year", basis: null });
   assert.equal(payFromRanges([]), null);
   assert.equal(payFromRanges(undefined), null);
 });

@@ -39,6 +39,7 @@ export type JobRow = {
   salary_max: number | null;
   salary_currency: string | null;
   salary_period: string | null;
+  salary_basis: string | null;
   first_seen_at: string;
   posted_at: string | null;
   last_verified_at: string;
@@ -52,13 +53,13 @@ export type Card = JobRow & { locations: string[] };
 const COMPANY_COLS =
   "id, slug, name, domain, website, logo_url, one_liner, category, github_org, docs_url, github_stars, opted_out";
 const JOB_COLS =
-  "id, title, role_family, location, workplace, region, is_founding, years_min, visa_sponsorship, salary_min, salary_max, salary_currency, salary_period, first_seen_at, posted_at, last_verified_at, dedupe_key, company_id";
+  "id, title, role_family, location, workplace, region, is_founding, years_min, visa_sponsorship, salary_min, salary_max, salary_currency, salary_period, salary_basis, first_seen_at, posted_at, last_verified_at, dedupe_key, company_id";
 
 /**
  * Near-duplicates (same company + title + city, different workplace) collapse to one card, the newest (lib/near-duplicates.ts).
- * OFF until the owner has seen how many cards it removes (`npm run audit:data` prints them). Flip to true to ship.
+ * ON since the owner approved it (7 Dec 2026; it removed 7 cards that day). `npm run audit:data` lists the groups.
  */
-const COLLAPSE_NEAR_DUPLICATES = false;
+const COLLAPSE_NEAR_DUPLICATES = true;
 
 /** One cached read of every live job (~1.4k rows, no descriptions). Everything else is computed from it. */
 export const getLiveJobs = unstable_cache(
@@ -83,7 +84,7 @@ export const getLiveJobs = unstable_cache(
     }
     return COLLAPSE_NEAR_DUPLICATES ? collapseNearDuplicates(out) : out;
   },
-  ["live-jobs-v2"],
+  ["live-jobs-v3"],
   { revalidate: 3600, tags: ["jobs"] },
 );
 

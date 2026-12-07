@@ -115,3 +115,9 @@ test("Business Systems Analyst, Sales and Marketing is RevOps, not Marketing (La
   assert.equal(classifyFamily("Senior Growth Marketing Analyst"), "marketing");
   assert.equal(classifyFamily("Analyst Relations Manager | United States | Remote"), "marketing");
 });
+
+test("owner-approved classifier table (7 Dec 2026)", () => {
+  for (const t of ["Executive Assistant, Marketing", "Executive Assistant, Product and Marketing", "Art Director - Brand"]) assert.equal(classifyFamily(t), null, t);
+  const revops = ["Sales Commissions Analyst", "Senior Systems Engineer - Go-To-Market Data Team", "Operations Manager, Field Engineering", "Operations Manager, Strategic Partnerships", "Senior Customer Success Operations Manager", "Marketing Strategy and Operations Lead", "Senior Growth Operations Manager"];
+  for (const t of revops) assert.equal(classifyFamily(t), "revops", t);
+});
