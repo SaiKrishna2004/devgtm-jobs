@@ -1,12 +1,12 @@
 {
-  "finished_at": "2026-12-30T21:28:35.344Z",
+  "finished_at": "2026-12-31T11:08:05.529Z",
   "checked": 110,
-  "listings": 5728,
-  "seen": 2734,
-  "new": 54,
-  "closed": 10,
+  "listings": 5715,
+  "seen": 2728,
+  "new": 51,
+  "closed": 9,
   "rejectedUrl": 7,
-  "rejectedTitle": 2987,
-  "payConflicts": 3,
+  "rejectedTitle": 2980,
+  "payConflicts": 2,
   "errors": 2
 }
